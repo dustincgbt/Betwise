@@ -56,3 +56,9 @@
 .bg-redesign .game-team-themed .game-price:focus-visible {outline-color:#f6f9ff}
 .bg-redesign .game-team-themed .analysis {background:#192532}
 .bg-redesign .game-team-themed button:not(.game-price) {background:#263b50;color:#f1f7fc;border-color:#63809a}
+
+.bg-redesign .next-game-day {margin-top:1.2rem}
+.bg-redesign .next-game-date {margin:.28rem 0 .8rem;color:#c7d7e6}
+.bg-redesign .next-games-status:empty {display:none}
+.bg-redesign .next-game-list {display:grid;gap:12px}
+@media(min-width:850px){.bg-redesign .next-game-list {grid-template-columns:repeat(2,minmax(0,1fr))}}

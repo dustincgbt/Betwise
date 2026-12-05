@@ -26,3 +26,17 @@ test("previous and next days work over month and daylight saving boundaries",()=
   assert.deepEqual(days.nearby("2027-01-01"),["2026-12-31","2027-01-01","2027-01-02"]);
   assert.equal(days.parse("2026-02-29"),null);
 });
+test("future groups skip off days and list both games when they share a date",()=>{
+  const events=[e("today","2026-12-06T04:00Z","pre"),e("afterGap","2026-12-13T18:00Z","pre"),e("sameDate","2026-12-13T23:00Z","pre"),e("afterNext","2026-12-21T01:00Z","pre"),e("third","2026-12-25T18:00Z","pre")];
+  assert.deepEqual(days.upcoming([{events}], "2026-12-05").map(([d,items])=>[d,items.map(x=>x.id)]), [["2026-12-13",["afterGap","sameDate"]],["2026-12-20",["afterNext"]]]);
+});
+test("canceled and already-live events are not presented as upcoming",()=>{
+  const canceled=e("cancel","2026-12-07T18:00Z","pre");canceled.status.type.name="STATUS_CANCELED";
+  assert.deepEqual(days.upcoming([{events:[canceled,e("live","2026-12-07T20:00Z","in")]}],"2026-12-05"),[]);
+});
+test("calendar candidates can reach across a break without probing every intervening off day",()=>{
+  const calendar=Array.from({length:40},(_,i)=>days.shift("2027-01-12",i)+"T08:00Z");
+  const dates=days.candidateDays([{leagues:[{calendar}]}],"2026-12-05","hockey/nhl");
+  assert.equal(dates[0],"2026-12-06");
+  assert.equal(dates[1],"2027-01-12");
+});
