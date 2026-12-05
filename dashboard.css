@@ -97,3 +97,5 @@
  .bg-redesign #feed-list li a {grid-column:1/-1;min-height:38px;padding-top:4px}
 }
 @media(prefers-reduced-motion:reduce) {.bg-redesign *{transition:none!important;scroll-behavior:auto!important}}
+
+.bg-redesign .preview-banner{background:#2b251a;color:#ffdd96;border:1px solid #7d6841;border-radius:9px;padding:10px 13px;margin:0 0 12px;}

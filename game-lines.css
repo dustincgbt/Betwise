@@ -1,0 +1,120 @@
+.bg-redesign .game-lines-card {
+  --line-accent:#d6f875;
+  --line-edge:#35443c;
+  --line-muted:#bac7be;
+  background:#151e1a;
+  border:1px solid var(--line-edge);
+  border-radius:16px;
+  padding:clamp(12px,3vw,26px);
+  margin:0 0 16px;
+  min-width:0;
+  color:#f6f9f3;
+}
+.bg-redesign .game-lines-card .line-kicker {
+  display:block;color:var(--line-accent);letter-spacing:.12em;text-transform:uppercase;
+  font-size:.875rem;font-weight:800;
+}
+.bg-redesign .game-lines-card h3 {font-size:clamp(1.48rem,4vw,2.25rem);line-height:1.13;margin:.55rem 0}
+.bg-redesign .line-meta {margin:.4rem 0 1rem;color:var(--line-muted);font-size:.92rem}
+.bg-redesign .line-meta strong {color:#f6f9f3}
+.bg-redesign .game-market-grid {table-layout:fixed;width:100%;font-variant-numeric:tabular-nums}
+.bg-redesign .game-market-grid :is(th,td) {
+  padding:8px clamp(2px,1vw,8px);text-align:center;border-bottom:1px solid var(--line-edge);
+}
+.bg-redesign .game-market-grid th:first-child {width:22%;text-align:left;overflow-wrap:anywhere}
+.bg-redesign .game-market-grid th {font-weight:650;color:var(--line-muted);font-size:clamp(.8rem,2.45vw,1rem)}
+.bg-redesign .game-market-grid tbody th {color:#e5ede6;font-weight:800}
+.bg-redesign .game-lines-card .game-price {
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  text-align:center;font:inherit;color:#f6f9f3;text-decoration:none;
+  padding:5px 2px;line-height:1.17;min-height:52px;width:100%;max-width:130px;margin:auto;
+  background:#202c25;border:1px solid #43554a;border-radius:10px;
+  white-space:nowrap;
+}
+.bg-redesign .game-price strong {font-size:clamp(.94rem,3.2vw,1.25rem)}
+.bg-redesign .game-price span {font-weight:700;color:var(--line-muted);font-size:.86rem}
+.bg-redesign .game-price:hover,.bg-redesign .game-price[aria-pressed="true"] {
+  color:var(--line-accent);background:#2c3927;border-color:#bcda7c;
+}
+.bg-redesign .game-price:focus-visible {outline:2px solid var(--line-accent);outline-offset:2px}
+.bg-redesign .game-price-empty {color:var(--line-muted)}
+.bg-redesign .line-projection {margin-top:1.15rem}
+.bg-redesign .line-projection h4 {margin:0 0 .75rem;font-size:1rem}
+.bg-redesign .projection-values {
+  display:grid;grid-template-columns:1fr 1fr;gap:.7rem 1rem;
+  border:1px solid var(--line-edge);border-radius:12px;padding:.9rem;margin:.5rem 0;
+}
+.bg-redesign .projection-values div:first-child {grid-column:1/-1}
+.bg-redesign .projection-values dt {color:var(--line-muted);font-size:.88rem}
+.bg-redesign .projection-values dd {margin:.3rem 0 0;color:var(--line-accent);font-size:1.08rem;font-weight:800}
+.bg-redesign .line-method {border-top:1px solid var(--line-edge);margin-top:1rem;padding-top:.85rem}
+.bg-redesign .line-method summary {cursor:pointer;font-weight:700}
+.bg-redesign .line-method p,.bg-redesign .line-status {font-size:.9rem;color:var(--line-muted)}
+.bg-redesign .line-status {min-height:1.5em;margin:.85rem 0 0}
+.bg-redesign .game-lines-card .scoreline {color:#e5ede6}
+.bg-redesign .game-lines-card .analysis {margin-top:1rem;background:#18221d;border-color:var(--line-edge)}
+.bg-redesign .tracked-panel,.bg-redesign .slip-workbench {background:#142231;border:1px solid #2d4356;border-radius:14px;padding:clamp(12px,3vw,22px);margin:0 0 18px}
+.bg-redesign .tracked-heading {display:flex;align-items:baseline;justify-content:space-between;gap:.7rem}
+.bg-redesign .tracked-heading h3 {margin:0}
+.bg-redesign .tracked-heading span {font-size:.9rem;color:#b4c5ce}
+.bg-redesign .tracked-list {list-style:none;padding:0;margin:.65rem 0 0}
+.bg-redesign .tracked-list p {margin:.4rem 0}
+.bg-redesign .tracked-player {display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:.5rem;padding:.55rem 0;border-top:1px solid #304659}
+.bg-redesign .tracked-player strong,.bg-redesign .tracked-player span {display:block}
+.bg-redesign .tracked-player span {color:#b4c5ce;margin-top:.15rem;font-size:.9rem}
+.bg-redesign .tracked-player button {padding:.5rem .65rem}
+.bg-redesign .tracked-player .tracked-remove {background:transparent;color:#b4c5ce}
+.bg-redesign .tracked-panel [role=status]:not(:empty) {margin:.5rem 0 0}
+.bg-redesign .follow-player {margin:.5rem 0 1rem}
+.bg-redesign .follow-player[aria-pressed=true] {background:#223e33;border-color:#65e6ae;color:#a4f2d7}
+.bg-redesign .slip-workbench h3 {margin:0}
+.bg-redesign .slip-actions {display:flex;flex-wrap:wrap;gap:.5rem}
+.bg-redesign .slip-workbench details {margin-top:.85rem}
+.bg-redesign #slipbrowse details {margin:.8rem 0}
+.bg-redesign .handoff-note {font-size:.9rem}
+.bg-redesign #game-lines-example {margin-top:1rem}
+@media(max-width:440px) {
+  .bg-redesign .tracked-player {grid-template-columns:1fr 1fr}
+  .bg-redesign .tracked-player div {grid-column:1/-1}
+}
+.bg-redesign .slip-workbench {padding:0;border-color:#385166;overflow:hidden}
+.bg-redesign .slip-head {padding:1rem 1.1rem;border-bottom:1px solid #304659;background:#182a3a}
+.bg-redesign .slip-head p {font-size:.9rem;margin:.35rem 0 0}
+.bg-redesign #legs {padding:0 1rem}
+.bg-redesign .slip-pick,.bg-redesign .dk-market-row {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem;align-items:center;padding:.85rem 0;border-bottom:1px solid #304659}
+.bg-redesign .slip-pick strong,.bg-redesign .dk-market-row strong {display:block;overflow-wrap:anywhere}
+.bg-redesign .slip-pick span,.bg-redesign .dk-market-row span {display:block;color:#bdd0da;font-size:.88rem;margin-top:.3rem}
+.bg-redesign .slip-pick-aside {text-align:right}
+.bg-redesign .slip-pick .slip-price {font-size:1.12rem;font-weight:800;color:#a6f5d3;margin-top:0}
+.bg-redesign .slip-pick button {margin-top:.2rem;padding:.32rem .5rem;font-size:.85rem;color:#c4d3da;background:transparent;border-color:transparent}
+.bg-redesign .slip-empty {padding:1.1rem 0 .8rem;color:#bdd0da;margin:0}
+.bg-redesign .slip-bottom {padding:1rem;background:#12202e}
+.bg-redesign .slip-bottom .slip-actions {display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}
+.bg-redesign .slip-actions button {min-height:46px}
+.bg-redesign .slip-actions button:not(#open-dk) {background:#203344;color:#eaf2f6}
+.bg-redesign #open-dk:disabled {opacity:.55;cursor:not-allowed}
+.bg-redesign .slip-tools {padding:.25rem 1rem 1rem}
+.bg-redesign .slip-aux {margin:.7rem 0 .25rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.bg-redesign .slip-aux button {padding:.44rem .65rem;background:transparent;color:#c8d6de;font-size:.88rem}
+.bg-redesign #dk-board {padding:.85rem 1rem;margin:0 0 1rem;background:#142231;border:1px solid #304659;border-radius:14px}
+.bg-redesign #dk-board summary {font-weight:750}
+.bg-redesign #dk-board-lines {list-style:none;padding:0;margin:.4rem 0}
+.bg-redesign .dk-market-row button {padding:.5rem .6rem;white-space:nowrap}
+.bg-redesign .slip-bottom p {margin:.55rem 0 0;font-size:.9rem}
+.bg-redesign #handoff-status {color:#c6d5dc}
+.bg-redesign .slip-demo-callout {border:1px solid #4a6556;background:#152c28;color:#e9f9f1;padding:.85rem 1rem;border-radius:12px;margin:.8rem 0}
+.bg-redesign .slip-demo-callout p {margin:.35rem 0 .65rem}
+.bg-redesign #slip-demo-dialog {width:min(640px,calc(100% - 20px));max-height:calc(100dvh - 28px);overflow:auto;background:#142231;color:#f4f8fa;border:1px solid #496171;border-radius:16px;padding:1rem}
+.bg-redesign #slip-demo-dialog::backdrop {background:rgba(6,15,23,.75)}
+.bg-redesign #slip-demo-dialog h2 {margin:.45rem 0;font-size:clamp(1.3rem,5vw,1.8rem)}
+.bg-redesign #slip-demo-dialog .tracked-heading p {margin:0;color:#a9f3d3;font-weight:730}
+.bg-redesign #slip-demo-dialog h3 {margin:0 0 .3rem}
+.bg-redesign #slip-demo-dialog button {margin:.2rem .35rem .2rem 0;min-height:42px}
+.bg-redesign #slip-demo-dialog button[disabled] {opacity:.55;cursor:not-allowed}
+.bg-redesign #slip-demo-dialog button[aria-pressed="true"] {background:#204b3b;border-color:#82e7bb;color:#c2f9df}
+.bg-redesign .slip-demo-card {background:#1a2c3c;border:1px solid #395469;border-radius:12px;padding:.75rem;margin:.65rem 0}
+.bg-redesign .slip-demo-card p {margin:.38rem 0}
+.bg-redesign .slip-demo-card .slip-pick:last-child {border-bottom:0}
+.bg-redesign .slip-demo-muted {color:#b9cad4;font-size:.9rem}
+.bg-redesign .slip-demo-actions {display:flex;flex-wrap:wrap;gap:.25rem}
+.bg-redesign #slip-demo-dialog .slip-demo-secondary {background:#20394d;color:#f0f7fa}
