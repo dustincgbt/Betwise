@@ -64,12 +64,13 @@
     const hit = cache.get(sport);
     load.disabled = true;
     status.textContent = "Loading player props…";
-    controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 14000);
+    const requestController = new AbortController();
+    controller = requestController;
+    const timeout = setTimeout(() => requestController.abort(), sport === "nfl" ? 35000 : 14000);
     try {
       let data = hit && Date.now() < hit.until && hit.data;
       if (!data) {
-        const res = await fetch(api + sport,{signal:controller.signal});
+        const res = await fetch(api + sport,{signal:requestController.signal});
         if (!res.ok) throw Error("feed");
         data = await res.json();
         if (!data || data.league !== sport || !Array.isArray(data.rows) || typeof data.market !== "string") throw Error("schema");
