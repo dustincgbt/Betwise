@@ -59,7 +59,7 @@
   more.addEventListener("click", () => { limit += 30; render(); });
   load.addEventListener("click", async () => {
     const sport = league.value;
-    if (sport !== "nba") return;
+    if (!["nba","nfl"].includes(sport)) return;
     const token = ++generation;
     const hit = cache.get(sport);
     load.disabled = true;
