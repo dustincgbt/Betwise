@@ -99,3 +99,8 @@
 @media(prefers-reduced-motion:reduce) {.bg-redesign *{transition:none!important;scroll-behavior:auto!important}}
 
 .bg-redesign .preview-banner{background:#2b251a;color:#ffdd96;border:1px solid #7d6841;border-radius:9px;padding:10px 13px;margin:0 0 12px;}
+.bg-redesign nav#nav {grid-template-columns:repeat(5,minmax(0,1fr))}
+.bg-redesign .games-day-label {font-weight:750;margin: .85rem 0 .2rem}
+.bg-redesign .past-controls {align-items:end;gap:.65rem}
+.bg-redesign .past-controls label {max-width:100%;min-width:0}
+.bg-redesign .past-controls label input {width:100%}
