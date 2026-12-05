@@ -59,14 +59,14 @@
   more.addEventListener("click", () => { limit += 30; render(); });
   load.addEventListener("click", async () => {
     const sport = league.value;
-    if (!["nba","nfl"].includes(sport)) return;
+    if (!["nba","nfl","nhl"].includes(sport)) return;
     const token = ++generation;
     const hit = cache.get(sport);
     load.disabled = true;
     status.textContent = "Loading player props…";
     const requestController = new AbortController();
     controller = requestController;
-    const timeout = setTimeout(() => requestController.abort(), sport === "nfl" ? 35000 : 14000);
+    const timeout = setTimeout(() => requestController.abort(), sport !== "nba" ? 35000 : 14000);
     try {
       let data = hit && Date.now() < hit.until && hit.data;
       if (!data) {
