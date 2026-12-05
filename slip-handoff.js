@@ -77,7 +77,35 @@ window.BGSlip = (() => {
     if(choose(current).reason){event.preventDefault();update(current);}
   });
   const shelf=$("dk-board"), list=$("dk-board-lines"), load=$("dk-load"), league=$("dk-league"), hint=$("dk-board-status");
-  let activeRequest=0;
+  let activeRequest=0, matchup=null;
+  function forMatchup(game){
+    matchup=game;
+    activeRequest++;
+    list.replaceChildren();
+    shelf.hidden=true;
+    shelf.open=false;
+    load.disabled=false;
+    if(!game)return;
+    const sport={"football/nfl":"nfl","basketball/nba":"nba","hockey/nhl":"nhl"}[game.league];
+    if(!sport)return;
+    league.value=sport;
+    shelf.hidden=false;
+    hint.textContent="Load available DraftKings picks for this matchup.";
+  }
+  const normalize=s=>String(s||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g," ").trim();
+  function sameMatch(row){
+    if(!matchup)return false;
+    if(!Number.isFinite(Date.parse(row.startsAt))||Math.abs(Date.parse(row.startsAt)-Date.parse(matchup.startsAt))>3*60*60*1000)return false;
+    const parts=String(row.matchup||"").split(/\s+@\s+/);
+    if(parts.length!==2)return false;
+    return ["away","home"].every((side,i)=>{
+      const t=matchup.teams.find(x=>x.homeAway===side);
+      if(!t)return false;
+      const names=[t.abbreviation,t.name,t.shortDisplayName].map(normalize).filter(x=>x.length>=2);
+      const padded=" "+normalize(parts[i])+" ";
+      return names.some(name=>padded.includes(" "+name+" "));
+    });
+  }
   league.onchange=()=>{activeRequest++;list.replaceChildren();hint.textContent="Load DraftKings picks for this league.";load.disabled=false;};
   function connect(add) {
     load.onclick=async()=>{
@@ -90,7 +118,7 @@ window.BGSlip = (() => {
         const data=await r.json();
         if(token!==activeRequest)return;
         if(!r.ok||data.league!==sport||!Array.isArray(data.rows))throw Error("unavailable");
-        for(const row of data.rows.slice(0,30)){
+        for(const row of data.rows.filter(sameMatch).slice(0,30)){
           const href=safeLink(row.href);
           if(row.book!=="DraftKings"||!href||typeof row.player!=="string"||
              !["Over","Under"].includes(row.side)||!Number.isFinite(row.line)||!Number.isInteger(row.price)||
@@ -111,11 +139,11 @@ window.BGSlip = (() => {
           };
           item.append(label,action);list.append(item);
         }
-        hint.textContent=list.children.length ? "Delayed odds. Confirm the current line in DraftKings." : "No eligible DraftKings picks in this league right now. You can still build and copy a slip.";
+        hint.textContent=list.children.length ? "Delayed odds. Confirm the current line in DraftKings." : "No eligible DraftKings picks for this matchup right now. You can still build and copy a slip.";
       }catch{
         if(token===activeRequest)hint.textContent="DraftKings picks aren’t available here right now. You can still build and copy a slip.";
       }finally{if(token===activeRequest)load.disabled=false;}
     };
   }
-  return {update,connect,choose,safeLink};
+  return {update,connect,choose,safeLink,forMatchup};
 })();

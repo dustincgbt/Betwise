@@ -118,3 +118,17 @@
 .bg-redesign .slip-demo-muted {color:#b9cad4;font-size:.9rem}
 .bg-redesign .slip-demo-actions {display:flex;flex-wrap:wrap;gap:.25rem}
 .bg-redesign #slip-demo-dialog .slip-demo-secondary {background:#20394d;color:#f0f7fa}
+.bg-redesign .matchup-builder {margin:0 0 1rem}
+.bg-redesign .matchup-builder .match-controls {grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:.6rem 0}
+.bg-redesign .matchup-builder select {width:100%}
+.bg-redesign .matchup-builder .section-title h3,.bg-redesign .match-player-area h3 {margin:.35rem 0}
+.bg-redesign .match-player-area {border:1px solid #395368;border-radius:14px;padding:.85rem 1rem;background:#142231;margin:.75rem 0}
+.bg-redesign .match-player-area p {margin:.35rem 0 .65rem}
+.bg-redesign #match-player-props .forecast {overflow:auto}
+.bg-redesign #match-player-props .forecast table {font-size:.95rem;width:100%}
+.bg-redesign #match-player-props .forecast :is(td,th) {padding:.55rem .35rem}
+.bg-redesign #match-player-props .forecast button {padding:.45rem .6rem}
+.bg-redesign #matchup-card .game-lines-card {margin:.65rem 0}
+.bg-redesign #matchup-card .line-projection {border-top:1px solid #35443c;padding-top:.75rem}
+.bg-redesign #matchup-status,.bg-redesign #match-player-status {font-size:.9rem}
+@media(max-width:460px){.bg-redesign .matchup-builder .match-controls{grid-template-columns:1fr}.bg-redesign #match-player-props .forecast :is(td,th){padding:.35rem .2rem}}
