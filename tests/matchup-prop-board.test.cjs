@@ -99,3 +99,15 @@ test("closest listed lines preserve book and price, exclude expired data, and ad
  assert.equal(result[0].delta,0);
  assert.deepEqual(result[0].offers.map(o=>[o.side,o.price]),[["Under",-115],["Over",-105]]);
 });
+test("groups only the selected position's listed markets and preserves each line",()=>{
+ const pass={market:"Passing yards",line:222.5,book:"FanDuel",offers:[]};
+ const rows=[
+  {name:"First QB",id:"1",markets:[{...pass,market:"Passing touchdowns",line:1.5},pass,{...pass,line:225.5}]},
+  {name:"Backup",id:"2",markets:[]},
+  {name:"Other QB",id:"3",markets:[pass]}
+ ];
+ const groups=board.marketGroups(rows,"QB");
+ assert.deepEqual(groups.map(g=>[g.title,g.players.length]),[["Passing yards",2],["Passing touchdowns",1]]);
+ assert.deepEqual(groups[0].players[0].markets.map(m=>m.line),[222.5,225.5]);
+ assert.deepEqual(groups[0].players.map(p=>p.name),["First QB","Other QB"]);
+});

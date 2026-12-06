@@ -134,7 +134,26 @@
     for(const r of matches){lines.add(r.line);if(lines.size===maxLines)break;}
     return matches.filter(r=>lines.has(r.line));
   }
-  const api={roster,identify,tabs,tabName,cards,teamView,nflRoute,snapshotStore,freshMs,displayMs,forecastMarket,closestMarkets};
+  function marketGroups(rows,position){
+    const map=new Map();
+    for(const player of rows){
+      const unique=new Map();
+      for(const market of player.markets){
+        const key=market.market.trim().toLowerCase();
+        if(!key)continue;
+        if(!map.has(key))map.set(key,{key,title:market.market,players:[]});
+        if(!unique.has(key))unique.set(key,[]);
+        unique.get(key).push(market);
+      }
+      for(const [key,markets] of unique)map.get(key).players.push({...player,markets});
+    }
+    const preferred=(perPosition[position]||[]).map(x=>x.toLowerCase());
+    if(position==="RB")preferred.splice(2,0,"anytime touchdown scorer","total touchdowns");
+    if(position==="WR"||position==="TE")preferred.unshift("receiving yards","receptions","anytime touchdown scorer","total touchdowns");
+    const order=key=>preferred.includes(key)?preferred.indexOf(key):preferred.length;
+    return [...map.values()].sort((a,b)=>order(a.key)-order(b.key)||a.title.localeCompare(b.title));
+  }
+  const api={roster,identify,tabs,tabName,cards,teamView,nflRoute,snapshotStore,freshMs,displayMs,forecastMarket,closestMarkets,marketGroups};
   if(typeof module==="object"&&module.exports)module.exports=api;
   else root.BGMatchupPropBoard=api;
 })(globalThis);

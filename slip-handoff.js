@@ -80,7 +80,7 @@ window.BGSlip = (() => {
   });
   const shelf=$("dk-board"), shelfHome=$("dk-board-home"), list=$("dk-board-lines"), load=$("dk-load"), checkTransfer=$("dk-check-transfer"), hint=$("dk-board-status"),
     tabHost=$("dk-position-tabs"), description=$("dk-feed-scope"), pickStatus=$("dk-pick-status"),
-    compareHost=$("dk-closest"),checked=$("dk-last-checked"), teamHost=$("dk-team-tabs"), positionStep=$("dk-position-step"), playerStep=$("dk-player-step");
+    compareHost=$("dk-closest"),viewSwitch=$("dk-view-switch"),byMarket=$("dk-by-market"),byPlayer=$("dk-by-player"),checked=$("dk-last-checked"), teamHost=$("dk-team-tabs"), positionStep=$("dk-position-step"), playerStep=$("dk-player-step");
   const BOARD_SPORTS={
     "football/nfl":{route:"nfl",scope:"NFL quarterback, skill-position, and kicker props"},
     "basketball/nba":{route:"nba",scope:"NBA free throws made"},
@@ -92,6 +92,8 @@ window.BGSlip = (() => {
   const wanted=()=>nflGame()?board.nflRoute(position):"";
   let epoch=0, currentGame=null, teamId="", position="", offers=[], players=[], oddsNote="", started=false,
       pendingOdds=false, slowOdds=false, pendingRosters=false, comparison=null, addPick, config={};
+  let groupMode="market";
+  const expandedByPosition=new Map();
   const quoteId=(id,points)=>JSON.stringify([String(id),String(points)]);
   const listedBooks=new Set(["DraftKings","FanDuel","BetMGM","Caesars","Fanatics","TheScore US"]);
   const lookupKey=o=>JSON.stringify([normalize(o.player),o.market.toLowerCase(),o.line,o.side,o.book]);
@@ -171,15 +173,20 @@ window.BGSlip = (() => {
     }
     if(comparison)compareHost.querySelector("p").textContent=
       comparison.name+" · "+comparison.market+" · Projection: "+comparison.target.toFixed(1)+
-      ". Ranked by distance from the projection, not by value. Tap a listed price only if you want that exact line.";
+      ". Ranked by distance from the projection, not by value. Tap the odds only if you want that exact line.";
     const compareRows=comparison?view.rows.filter(p=>p.id===comparison.playerId&&p.teamId===comparison.teamId).map(p=>({
       ...p,markets:board.closestMarkets(p.markets,comparison)
     })):view.rows;
+    const groupView=nflGame()&&!comparison&&groupMode==="market";
+    viewSwitch.hidden=Boolean(comparison)||!nflGame()||!view.rows.length;
+    byMarket.setAttribute("aria-pressed",String(groupMode==="market"));byPlayer.setAttribute("aria-pressed",String(groupMode==="player"));
     playerStep.hidden=Boolean(comparison)||!view.rows.length;
-    const quoteFocus=list.contains(document.activeElement)?document.activeElement.dataset.localQuote:"";
+    playerStep.textContent=groupView?"3. Choose a bet type":"3. Tap odds to add a pick";
+    const focused=list.contains(document.activeElement)?document.activeElement:null;
+    const quoteFocus=focused?.dataset.localQuote,groupFocus=focused?.dataset.marketKey;
     list.replaceChildren();
     function marketRow(player,m){
-      const row=el("div",null,"dk-market-row"),label=el("div",m.market+" · "+m.book,"dk-market-label"),buttons=el("div",null,"dk-quote-actions");
+      const row=el("div",null,"dk-market-row"),label=el("div",(groupView?m.book:m.market+" · "+m.book),"dk-market-label"),buttons=el("div",null,"dk-quote-actions");
       if(comparison)label.append(el("span",m.delta===0?" · Same line as projection":" · "+Math.abs(m.delta).toFixed(1)+(m.delta>0?" above projection":" below projection"),"dk-market-distance"));
       for(const o of m.offers){
         const b=el("button",null,"dk-quote"); b.type="button";
@@ -188,7 +195,7 @@ window.BGSlip = (() => {
         else b.dataset.quote=b.dataset.localQuote;
         b.dataset.canUpgrade=String(Boolean(o.offer&&current.some(p=>p.propKey===b.dataset.localQuote&&!p.dk)));
         const price=(o.price>0?"+":"")+o.price;
-        b.append(el("span",(o.side==="Over"?"O ":"U ")+o.line,"dk-quote-line"),
+        b.append(el("span",(o.side==="Over"?"Over ":"Under ")+o.line,"dk-quote-line"),
           el("strong",price),el("span","","dk-quote-state"));
         const stale=(o.offer?.until||o.until)<=Date.now();
         b.disabled=stale||!isPregame();
@@ -210,7 +217,7 @@ window.BGSlip = (() => {
       row.append(label,buttons);return row;
     }
     const scope=BOARD_SPORTS[currentGame.league], available=compareRows.some(p=>p.markets.length>0);
-    for(const player of compareRows){
+    function renderPlayer(player){
       const row=el("li",null,"dk-player-row"), header=el("div",null,"dk-player-heading");
       header.append(el("strong",player.name));
       if(!player.markets.length&&!pendingOdds&&typeof config.inspectPlayer==="function"){
@@ -222,8 +229,26 @@ window.BGSlip = (() => {
       row.append(header);
       if(player.markets.length)row.append(...player.markets.map(m=>marketRow(player,m)));
       else if(!pendingOdds&&!comparison)row.append(el("span",oddsNote.startsWith("Couldn’t load")?"Odds unavailable":"No listed odds","dk-player-empty"));
-      list.append(row);
+      return row;
     }
+    const groups=groupView?board.marketGroups(view.rows,position):[];
+    if(groups.length){
+      const posKey=teamId+"/"+position;
+      if(!expandedByPosition.has(posKey))expandedByPosition.set(posKey,new Set([groups[0].key]));
+      const expanded=expandedByPosition.get(posKey);
+      for(const group of groups){
+        const li=el("li",null,"dk-market-group"), details=el("details"), summary=el("summary");
+        const count=group.players.length;
+        summary.dataset.marketKey=group.key;
+        summary.append(el("span",group.title,"dk-market-category"),el("span",count+" "+(count===1?"player":"players"),"dk-market-count"));
+        const rows=el("ul",null,"dk-market-players");
+        rows.setAttribute("aria-label",group.title+" players");
+        rows.append(...group.players.map(renderPlayer));
+        details.open=expanded.has(group.key);
+        details.addEventListener("toggle",()=>{if(details.isConnected){if(details.open)expanded.add(group.key);else expanded.delete(group.key);}});
+        details.append(summary,rows);li.append(details);list.append(li);
+      }
+    }else list.append(...compareRows.map(renderPlayer));
     hint.textContent=!team?"Choose either team to see its player positions.":
       pendingRosters&&!view.positions.length?"Loading "+teamName(team)+" roster…":
       !view.positions.length?"The "+teamName(team)+" roster isn’t available right now.":
@@ -244,6 +269,8 @@ window.BGSlip = (() => {
     syncPicked();
     if(quoteFocus)Array.from(list.querySelectorAll("[data-local-quote]"))
       .find(b=>b.dataset.localQuote===quoteFocus)?.focus({preventScroll:true});
+    else if(groupFocus)Array.from(list.querySelectorAll("[data-market-key]"))
+      .find(b=>b.dataset.marketKey===groupFocus)?.focus({preventScroll:true});
   }
   function requestSelected(force=false){
     if(!nflGame()||!wanted()||!isPregame()||pendingOdds||queued!==null)return;
@@ -390,7 +417,7 @@ window.BGSlip = (() => {
   function forMatchup(game,{open=false,host=null}={}){
     clearInterval(timer);clearTimeout(queued);queued=null;timer=null;loadedProfile="";
     epoch++;currentGame=game;comparison=null;teamId="";position="";offers=[];players=[];oddsNote="";
-    compareHost.hidden=true;compareHost.replaceChildren();
+    compareHost.hidden=true;compareHost.replaceChildren();expandedByPosition.clear();
     started=false;pendingOdds=false;slowOdds=false;pendingRosters=false;pickStatus.textContent="";
     teamHost.replaceChildren();tabHost.replaceChildren();list.replaceChildren();checked.hidden=true;
     if(host&&game)host.insertBefore(shelf,host.querySelector(".line-projection")||host.lastElementChild);
@@ -403,6 +430,8 @@ window.BGSlip = (() => {
     render();if(open)begin();
   }
   shelf.addEventListener("toggle",begin);
+  byMarket.onclick=()=>{groupMode="market";render();};
+  byPlayer.onclick=()=>{groupMode="player";render();};
   function connect(add,options={}){addPick=add;config=options;load.onclick=()=>{begin();if(nflGame()){requestSelected(true);render();}else loadPrices();};checkTransfer.onclick=()=>loadPrices(true);}
   return {update,connect,choose,safeLink,forMatchup,findClosest};
 })();

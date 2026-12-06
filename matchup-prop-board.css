@@ -39,3 +39,13 @@
 .bg-redesign .dk-closest h4,.bg-redesign .dk-closest-note{margin:.2rem 0 .55rem}
 .bg-redesign .dk-closest button{min-height:44px;padding:.4rem .65rem;background:#295348;color:#e0f6ed;border:1px solid #72968a}
 .bg-redesign #dk-board .dk-market-distance{color:#c5ebc5}
+.bg-redesign .dk-view-switch{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0 .8rem}
+.bg-redesign .dk-view-switch button{min-height:44px;padding:.45rem .7rem;background:#213a31;color:#deebe3;border:1px solid #4e7263}
+.bg-redesign .dk-view-switch button[aria-pressed=true]{background:#3d502e;color:#effabb;border-color:#9db671}
+.bg-redesign #dk-board .dk-market-group{margin:.45rem 0;list-style:none}
+.bg-redesign #dk-board .dk-market-group details{margin:0;padding:0;background:#182e29;border:1px solid #4b685d;border-radius:10px}
+.bg-redesign #dk-board .dk-market-group summary{padding:.65rem .75rem;color:#e6efd8}
+.bg-redesign #dk-board .dk-market-category{margin-left:.35rem;font-weight:750}
+.bg-redesign #dk-board .dk-market-count{display:inline-block;margin-left:.6rem;font-size:.82rem;color:#bed5cc}
+.bg-redesign #dk-board .dk-market-players{list-style:none;margin:0;padding:.1rem .45rem .45rem}
+.bg-redesign #dk-board .dk-market-players .dk-player-row{background:#203630}
