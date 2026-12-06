@@ -1,0 +1,18 @@
+.bg-redesign .forecast .bg-projection-kicker {display:block;margin:.25rem 0 .45rem;color:#bbd1df;font-size:.85rem}
+.bg-redesign .forecast .bg-forecast-meta {display:block;color:#bed3de;font-size:.79rem;line-height:1.3;margin-top:.3rem}
+.bg-redesign .forecast .bg-forecast-value {color:#abf4d1;font-size:1.1em;font-variant-numeric:tabular-nums}
+.bg-redesign .forecast .bg-model-method {margin:.7rem 0 .3rem}
+.bg-redesign .forecast .bg-model-method summary {cursor:pointer;font-weight:700;min-height:44px;padding:.6rem 0;color:#dceaf0}
+.bg-redesign #propmodel-note {border:1px solid #486273;border-radius:.7rem;background:#0e1d2b;padding:.65rem .8rem;margin:.5rem 0}
+.bg-redesign #propmodel-note:empty {display:none}
+.bg-redesign .bg-forecast-scroll {max-width:100%;overflow-x:auto}
+.bg-redesign .bg-forecast-scroll:focus-visible {outline:2px solid #a6f5d3;outline-offset:2px}
+@media(max-width:600px){
+ .bg-redesign .forecast .bg-forecast-scroll table {min-width:390px}
+ .bg-redesign .forecast .bg-forecast-scroll button {min-height:44px}
+ .bg-redesign #propdialog input,.bg-redesign #propdialog select {font-size:16px}
+}
+.bg-redesign #ai-predictions {scroll-margin-top:9rem}
+.bg-redesign #ai-predictions .match-player-area {margin-bottom:0}
+.bg-redesign .ai-predictions-jump a {display:inline-flex;align-items:center;min-height:44px}
+.bg-redesign #matchup-builder {scroll-margin-top:9rem}

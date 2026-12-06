@@ -1,0 +1,25 @@
+.bg-redesign .game-market-expander {
+  margin:.95rem 0 0;border:1px solid #ffffff35;border-radius:12px;background:#0b171a80;
+}
+.bg-redesign .game-market-expander summary {
+  min-height:44px;padding:.65rem .75rem;color:#edf8f4;font-weight:750;cursor:pointer;
+}
+.bg-redesign .game-market-expander summary:focus-visible {
+  outline:2px solid #a6f5d3;outline-offset:3px;border-radius:9px;
+}
+.bg-redesign .game-market-expander-body {padding:0 .72rem .75rem}
+.bg-redesign .game-market-expander-table {overflow-x:auto}
+.bg-redesign .game-market-expander .line-meta {margin:.4rem 0}
+.bg-redesign .game-market-expander .line-status {margin:.6rem 0;font-size:.88rem}
+.bg-redesign .game-market-expander-note {margin:.42rem 0 0;font-size:.81rem;color:#c2d3db}
+.bg-redesign .game-market-expander .game-market-more {
+  min-height:44px;max-width:100%;white-space:normal;
+}
+@media(max-width:600px){
+  .bg-redesign .game-market-expander-body {padding:0 .45rem .65rem}
+  .bg-redesign .game-market-expander .game-market-grid {min-width:270px}
+  .bg-redesign .game-market-expander .game-market-more {width:100%}
+}
+.bg-redesign #odds .game-lines-card:has(> .game-market-expander[open] .game-market-grid)> .game-market-at-glance {
+  display:none;
+}

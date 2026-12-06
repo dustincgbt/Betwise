@@ -90,7 +90,7 @@
     card.style.setProperty("--home-accent",right.accent);
     const header=card.querySelector("h3");
     if(header)header.after(flags);
-    card.querySelectorAll(".game-market-grid tbody tr").forEach((row,i)=>set(row,i===0?left:right));
+    card.querySelectorAll(".game-market-grid tbody tr").forEach(row=>set(row,row.sectionRowIndex===0?left:right));
     card.querySelectorAll(".scoreline").forEach((row,i)=>set(row,roster[i]?.homeAway==="away"?left:right));
     return card;
   }
