@@ -13,6 +13,19 @@
     });
     return hits.length===1?hits[0]:-1;
   }
+  function makeFreeThrowsColumn(data,rows){
+    const names=data?.names||[];
+    if(names.includes('freeThrowsMade'))return {data,rows};
+    const i=names.indexOf('freeThrowsMade-freeThrowsAttempted');
+    if(i<0||names.lastIndexOf('freeThrowsMade-freeThrowsAttempted')!==i)return {data,rows};
+    function at(values,value){const out=[...values];out[i]=value;return out}
+    const normalized={...data,labels:at(data.labels||[],'FTM'),names:at(names,'freeThrowsMade'),displayNames:at(data.displayNames||[],'Free Throws Made')};
+    return {data:normalized,rows:rows.map(row=>{
+      const paired=typeof row.stats[i]==='string'?row.stats[i].trim().match(/^(\d{1,3})\s*[-–]\s*(\d{1,3})$/):null;
+      const made=paired&&+paired[1]<=+paired[2]?+paired[1]:null;
+      return {...row,stats:at(row.stats,made)};
+    })};
+  }
   function workloadColumn(data,position,league){
     const slot=String(position||'').toUpperCase();
     let aliases,label;
@@ -46,14 +59,14 @@
       if(!details.open)return;
       body.replaceChildren(make('p','Checking ESPN history and injury report…'));
       const league=game.league, teamId=encodeURIComponent(player.teamId), playerId=encodeURIComponent(player.id);
-      const [data,report]=await Promise.all([
+      const [rawLog,report]=await Promise.all([
         get('https://site.web.api.espn.com/apis/common/v3/sports/'+league+'/athletes/'+playerId+'/gamelog'),
         get('https://site.api.espn.com/apis/site/v2/sports/'+league+'/injuries?team='+teamId)
       ]);
       if(!details.isConnected||!details.open||current!==version)return;
       body.replaceChildren();
       const cutoff=Math.min(Date.now(),Date.parse(game.startsAt)||Infinity);
-      const all=data?root.BGPlayerForecast.games(data,cutoff):[];
+      const {data,rows:all}=makeFreeThrowsColumn(rawLog,rawLog?root.BGPlayerForecast.games(rawLog,cutoff):[]);
       const history=make('div');
       function renderHistory(idx,name){
         history.replaceChildren();
@@ -104,5 +117,5 @@
     cur.promise=fetch(url,{signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).catch(()=>{cur.until=Date.now()+30000;return null;});
     cache.set(url,cur);return cur.promise;
   }
-  const api={mount,column,grade,workloadColumn};if(typeof module==='object'&&module.exports)module.exports=api;else root.BGPropResearch=api;
+  const api={mount,column,grade,workloadColumn,makeFreeThrowsColumn};if(typeof module==='object'&&module.exports)module.exports=api;else root.BGPropResearch=api;
 })(globalThis);

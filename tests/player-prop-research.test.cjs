@@ -21,3 +21,12 @@ test('uses explicit attempts and targets as workload, not an inferred role',()=>
  assert.deepEqual(workloadColumn(d,'WR','football/nfl'),{index:1,label:'targets'});
  assert.equal(workloadColumn(d,'QB','football/nfl'),null);
 });
+test('uses ESPN’s made-attempted log for exact free throws made without filling invalid values',()=>{
+ const {makeFreeThrowsColumn}=require('../player-prop-research.js');
+ const data={labels:['MIN','FT','FT%'],names:['minutes','freeThrowsMade-freeThrowsAttempted','freeThrowPct'],displayNames:['Minutes','Free Throws Made-Attempted','Free Throw Percentage']};
+ const rows=['4-6','0-0','3-1','--'].map(x=>({stats:['29',x,'66.7']}));
+ const normalized=makeFreeThrowsColumn(data,rows);
+ assert.equal(column(normalized.data,{position:'F'},'Free throws made'),1);
+ assert.deepEqual(normalized.rows.map(x=>x.stats[1]),[4,0,null,null]);
+ assert.equal(rows[0].stats[1],'4-6');
+});
