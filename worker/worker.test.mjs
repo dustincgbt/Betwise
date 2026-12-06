@@ -44,3 +44,15 @@ test("a partial result or unapproved destination never becomes a handoff",async(
     assert.equal((await r.json()).status,"not_supported");
   }
 });
+test("Cloudflare Pages and both existing origins can load offers; lookalike hosts cannot",async()=>{
+ for(const host of ["https://better-gamblers.pages.dev","https://dustincgbt.github.io",origin]){
+  const r=await invoke(make("/api/draftkings-props/nba",{headers:{Origin:host}}));
+  assert.equal(r.status,200);
+  assert.equal(r.headers.get("Access-Control-Allow-Origin"),host);
+ }
+ for(const host of ["https://preview.better-gamblers.pages.dev","https://better-gamblers.pages.dev.example.com"]){
+  const r=await invoke(make("/api/draftkings-props/nba",{headers:{Origin:host}}));
+  assert.equal(r.status,403);
+  assert.equal(r.headers.get("Access-Control-Allow-Origin"),null);
+ }
+});
