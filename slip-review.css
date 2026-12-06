@@ -1,14 +1,14 @@
-.bg-redesign .review-bar {position:fixed;z-index:8;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 24px));display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.55rem .6rem .55rem .9rem;border:1px solid #70d6af;border-radius:14px;background:#182c33;box-shadow:0 4px 24px #0009}
+.bg-redesign .review-bar {position:fixed;z-index:8;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 24px));display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.55rem .6rem .55rem .9rem;border:1px solid #e0b83a;border-radius:14px;background:#182c33;box-shadow:0 4px 24px #0009}
 .bg-redesign .review-bar[hidden],.bg-redesign #quickpick-fallback[hidden]{display:none}
 .bg-redesign .review-bar button {min-height:42px;white-space:nowrap}
 .bg-redesign #saved-picks {scroll-margin-top:1rem}
-.bg-redesign #saved-picks-title:focus-visible {outline:2px solid #a6f5d3;outline-offset:4px}
+.bg-redesign #saved-picks-title:focus-visible {outline:2px solid #f4ca26;outline-offset:4px}
 .bg-redesign .slip-head {background:linear-gradient(115deg,#1b343b,#182a3a 72%)}
 .bg-redesign .slip-bottom .slip-actions {grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
 .bg-redesign .slip-mode {display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#0d1823;border-radius:10px;margin:.65rem 0}
 .bg-redesign .slip-mode button {border:1px solid transparent;background:transparent;color:#d2e1e9;min-height:42px}
-.bg-redesign .slip-mode button[aria-pressed=true] {background:#223d43;border-color:#60bb9d;color:#bcffe0}
-.bg-redesign .slip-tools #calc {color:#a6f5d3;font-weight:700}
+.bg-redesign .slip-mode button[aria-pressed=true] {background:#223d43;border-color:#d4ae3d;color:#ffe187}
+.bg-redesign .slip-tools #calc {color:#f4ca26;font-weight:700}
 .bg-redesign .slip-tools input#stake {display:block;width:min(100%,16rem);margin:.35rem 0}
 .bg-redesign .slip-sources {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.65rem}
 .bg-redesign .slip-sources article {border:1px solid #3d576b;border-radius:10px;background:#182a3a;padding:.85rem}
