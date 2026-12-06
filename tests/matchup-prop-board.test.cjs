@@ -36,3 +36,26 @@ test("listed prices preserve each sportsbook rather than combining opposing choi
  assert.equal(quote.find(x=>x.book==="FanDuel").offers[0].side,"Over");
  assert.equal(quote.find(x=>x.book==="DraftKings").offers[0].side,"Under");
 });
+test("team then position shows only that roster, with priced players first and no invented prices",()=>{
+ const away=[{id:"4",name:"Away Starter",teamId:"9",position:"QB"},{id:"5",name:"Away Receiver",teamId:"9",position:"WR"}];
+ const home=[...rows,{id:"6",name:"A. Backup",teamId:"34",position:"QB"}];
+ const pick={player:"C.J. Stroud",market:"Passing yards",line:218.5,side:"Over",price:-112,book:"FanDuel"};
+ const playerOffers=[pick,{...pick,player:"Away Starter"},{...pick,player:"Unknown Player"}];
+ const first=board.teamView(playerOffers,[...away,...home],"34","QB","football/nfl");
+ assert.deepEqual(first.rows.map(p=>[p.name,p.markets.length]),[["C.J. Stroud",1],["A. Backup",0]]);
+ assert.deepEqual(first.positions.map(p=>[p.key,p.priced]),[["QB",1],["RB",0],["WR",0]]);
+ assert.equal(first.unassigned,1);
+ const second=board.teamView(playerOffers,[...away,...home],"9","QB","football/nfl");
+ assert.deepEqual(second.rows.map(p=>p.name),["Away Starter"]);
+ assert.equal(second.rows[0].markets[0].offers[0].price,-112);
+ assert.deepEqual(board.teamView(playerOffers,[...away,...home],"9","","football/nfl").rows,[]);
+});
+test("ambiguous names are checked across both teams, not guessed after choosing one",()=>{
+ const duplicate=[...rows,{id:"77",teamId:"9",position:"QB",name:"C.J. Stroud"}];
+ const pick={player:"C.J. Stroud",market:"Passing yards",line:218.5,side:"Over",price:-112};
+ for(const team of ["34","9"]){
+   const view=board.teamView([pick],duplicate,team,"QB","football/nfl");
+   assert.equal(view.rows[0].markets.length,0);
+   assert.equal(view.unassigned,1);
+ }
+});

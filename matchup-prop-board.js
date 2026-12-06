@@ -42,15 +42,33 @@
     for(const o of offers){
       const p=identify(o.player,players),pos=p?.position||"Other";
       if(position!=="All"&&position!==pos)continue;
-      const key=JSON.stringify([p?.id||normalize(o.player),o.market,o.line,o.book||""]);
-      if(!group.has(key))group.set(key,{name:p?.name||o.player,team:p?.team||"",position:pos,market:o.market,line:o.line,book:o.book||"",offers:[]});
+      const key=JSON.stringify([p?.teamId||"",p?.id||normalize(o.player),o.market,o.line,o.book||""]);
+      if(!group.has(key))group.set(key,{name:p?.name||o.player,team:p?.team||"",teamId:p?.teamId||"",playerId:p?.id||"",position:pos,market:o.market,line:o.line,book:o.book||"",offers:[]});
       const choices=group.get(key).offers;
       if(!choices.some(x=>x.side===o.side))choices.push(o);
     }
     return [...group.values()].sort((a,b)=>a.name.localeCompare(b.name)||a.market.localeCompare(b.market)||a.line-b.line)
       .map(x=>({...x,offers:x.offers.sort((a,b)=>a.side==="Over"?-1:b.side==="Over"?1:0)}));
   }
-  const api={roster,identify,tabs,tabName,cards};
+  function teamView(offers,players,teamId,position,league){
+    const team=players.filter(p=>p.teamId===String(teamId));
+    const marketsByPlayer=new Map();
+    let unassigned=0;
+    for(const market of cards(offers,players,"All")){
+      if(!market.teamId){unassigned+=market.offers.length;continue;}
+      if(market.teamId!==String(teamId))continue;
+      if(!marketsByPlayer.has(market.playerId))marketsByPlayer.set(market.playerId,[]);
+      marketsByPlayer.get(market.playerId).push(market);
+    }
+    const positions=tabs(team,[],league).map(key=>({
+      key, priced:team.filter(p=>p.position===key&&marketsByPlayer.has(p.id)).length
+    }));
+    const rows=team.filter(p=>p.position===position)
+      .map(p=>({...p,markets:marketsByPlayer.get(p.id)||[]}))
+      .sort((a,b)=>Number(Boolean(b.markets.length))-Number(Boolean(a.markets.length))||a.name.localeCompare(b.name));
+    return {positions,rows,unassigned};
+  }
+  const api={roster,identify,tabs,tabName,cards,teamView};
   if(typeof module==="object"&&module.exports)module.exports=api;
   else root.BGMatchupPropBoard=api;
 })(globalThis);

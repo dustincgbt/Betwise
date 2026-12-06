@@ -10,18 +10,22 @@
 .bg-redesign #dk-board .dk-quote strong {font-size:1.08rem}
 .bg-redesign #dk-board .dk-market-label {min-width:0}
 .bg-redesign #dk-board .dk-scope {font-size:.9rem;color:#b9cedb}
-.bg-redesign #dk-roster-research {margin:.75rem 0;display:flex;flex-wrap:wrap;gap:.6rem;align-items:end}
-.bg-redesign #dk-roster-research label {min-width:0;flex:1 1 12rem}
-.bg-redesign #dk-roster-research select {width:100%;min-width:0}
-.bg-redesign #dk-roster-research button,.bg-redesign #dk-load {min-height:44px}
 .bg-redesign #dk-pick-status:empty {display:none}
 .bg-redesign #dk-pick-status {color:#b2f6d4}
 @media(max-width:460px){
  .bg-redesign #dk-board .dk-market-row {grid-template-columns:minmax(0,1fr)}
  .bg-redesign #dk-board .dk-quote {min-width:80px;flex:1 1 0}
- .bg-redesign #dk-roster-research label {flex-basis:100%}
 }
 .bg-redesign #matchup-card #dk-board {margin:1rem 0;padding:.55rem .75rem;border-color:#657a48;background:#18261f}
 .bg-redesign #matchup-card #dk-board summary {color:#e0f895}
 .bg-redesign #matchup-card .dk-board-actions {display:flex;flex-wrap:wrap;gap:.55rem}
 .bg-redesign #matchup-card .dk-board-actions button {min-height:44px}
+.bg-redesign #dk-team-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin:.3rem 0 .7rem}
+.bg-redesign #dk-team-tabs button {min-height:44px;padding:.45rem .4rem;border:1px solid #65837b;background:#223a34;color:#e0f5ed;overflow-wrap:anywhere}
+.bg-redesign #dk-team-tabs button[aria-pressed=true] {border-color:#d5f480;background:#334727;color:#efffba}
+.bg-redesign #dk-board .dk-step {margin:.6rem 0 .2rem;font-weight:700;color:#eaf4d7}
+.bg-redesign #dk-board .dk-player-row {display:grid;gap:.4rem;margin:.5rem 0;padding:.55rem;border:1px solid #436259;border-radius:10px;background:#182e29}
+.bg-redesign #dk-board .dk-player-heading {display:flex;justify-content:space-between;gap:.5rem;align-items:center;flex-wrap:wrap}
+.bg-redesign #dk-board .dk-player-heading strong {overflow-wrap:anywhere}
+.bg-redesign #dk-board .dk-player-research {min-height:44px;padding:.4rem .6rem;background:#253f36;color:#d9f1e7;border:1px solid #5a7b71;font-size:.8rem}
+.bg-redesign #dk-board .dk-player-empty {color:#aac7be;font-size:.85rem}
