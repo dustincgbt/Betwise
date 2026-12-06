@@ -80,7 +80,7 @@ window.BGSlip = (() => {
   });
   const shelf=$("dk-board"), shelfHome=$("dk-board-home"), list=$("dk-board-lines"), load=$("dk-load"), checkTransfer=$("dk-check-transfer"), hint=$("dk-board-status"),
     tabHost=$("dk-position-tabs"), description=$("dk-feed-scope"), pickStatus=$("dk-pick-status"),
-    checked=$("dk-last-checked"), teamHost=$("dk-team-tabs"), positionStep=$("dk-position-step"), playerStep=$("dk-player-step");
+    compareHost=$("dk-closest"),checked=$("dk-last-checked"), teamHost=$("dk-team-tabs"), positionStep=$("dk-position-step"), playerStep=$("dk-player-step");
   const BOARD_SPORTS={
     "football/nfl":{route:"nfl",scope:"NFL quarterback, skill-position, and kicker props"},
     "basketball/nba":{route:"nba",scope:"NBA free throws made"},
@@ -91,7 +91,7 @@ window.BGSlip = (() => {
   const nflGame=()=>currentGame?.league==="football/nfl";
   const wanted=()=>nflGame()?board.nflRoute(position):"";
   let epoch=0, currentGame=null, teamId="", position="", offers=[], players=[], oddsNote="", started=false,
-      pendingOdds=false, slowOdds=false, pendingRosters=false, addPick, config={};
+      pendingOdds=false, slowOdds=false, pendingRosters=false, comparison=null, addPick, config={};
   const quoteId=(id,points)=>JSON.stringify([String(id),String(points)]);
   const listedBooks=new Set(["DraftKings","FanDuel","BetMGM","Caesars","Fanatics","TheScore US"]);
   const lookupKey=o=>JSON.stringify([normalize(o.player),o.market.toLowerCase(),o.line,o.side,o.book]);
@@ -152,19 +152,35 @@ window.BGSlip = (() => {
     }
     filterButtons(teamHost,currentGame.teams.map(t=>({
       key:String(t.id),label:teamName(t),name:t.displayName||teamName(t)
-    })),teamId,id=>{if(teamId!==id){teamId=id;position="";}});
+    })),teamId,id=>{if(teamId!==id){comparison=null;teamId=id;position="";}});
     const view=board.teamView(offers.filter(visibleOdds),players,teamId,position,currentGame.league);
     if(nflGame())view.positions=view.positions.filter(({key})=>board.nflRoute(key));
     positionStep.hidden=tabHost.hidden=!team||!view.positions.length;
     filterButtons(tabHost,view.positions.map(({key,priced})=>({
       key,label:key+(priced?" · "+priced:""),
       name:board.tabName(key,currentGame.league)+" ("+key+")"+(priced?", "+priced+" with listed odds":"")
-    })),position,key=>{position=key;if(nflGame()){restoreProfile();requestSelected();}});
-    playerStep.hidden=!view.rows.length;
+    })),position,key=>{if(key!==position)comparison=null;position=key;if(nflGame()){restoreProfile();requestSelected();}});
+    compareHost.hidden=!comparison;
+    if(comparison&&!compareHost.firstElementChild){
+      const title=el("h4","Closest listed odds");
+      title.tabIndex=-1;
+      const details=el("p","", "dk-closest-note"),clear=el("button","Show all lines for this position");
+      clear.type="button";
+      clear.onclick=()=>{comparison=null;render();tabHost.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});};
+      compareHost.append(title,details,clear);
+    }
+    if(comparison)compareHost.querySelector("p").textContent=
+      comparison.name+" · "+comparison.market+" · Projection: "+comparison.target.toFixed(1)+
+      ". Ranked by distance from the projection, not by value. Tap a listed price only if you want that exact line.";
+    const compareRows=comparison?view.rows.filter(p=>p.id===comparison.playerId&&p.teamId===comparison.teamId).map(p=>({
+      ...p,markets:board.closestMarkets(p.markets,comparison)
+    })):view.rows;
+    playerStep.hidden=Boolean(comparison)||!view.rows.length;
     const quoteFocus=list.contains(document.activeElement)?document.activeElement.dataset.localQuote:"";
     list.replaceChildren();
     function marketRow(player,m){
       const row=el("div",null,"dk-market-row"),label=el("div",m.market+" · "+m.book,"dk-market-label"),buttons=el("div",null,"dk-quote-actions");
+      if(comparison)label.append(el("span",m.delta===0?" · Same line as projection":" · "+Math.abs(m.delta).toFixed(1)+(m.delta>0?" above projection":" below projection"),"dk-market-distance"));
       for(const o of m.offers){
         const b=el("button",null,"dk-quote"); b.type="button";
         b.dataset.localQuote=localKey(currentGame,o);
@@ -193,8 +209,8 @@ window.BGSlip = (() => {
       }
       row.append(label,buttons);return row;
     }
-    const scope=BOARD_SPORTS[currentGame.league], available=view.rows.some(p=>p.markets.length>0);
-    for(const player of view.rows){
+    const scope=BOARD_SPORTS[currentGame.league], available=compareRows.some(p=>p.markets.length>0);
+    for(const player of compareRows){
       const row=el("li",null,"dk-player-row"), header=el("div",null,"dk-player-heading");
       header.append(el("strong",player.name));
       if(!player.markets.length&&!pendingOdds&&typeof config.inspectPlayer==="function"){
@@ -205,7 +221,7 @@ window.BGSlip = (() => {
       }
       row.append(header);
       if(player.markets.length)row.append(...player.markets.map(m=>marketRow(player,m)));
-      else if(!pendingOdds)row.append(el("span",oddsNote.startsWith("Couldn’t load")?"Odds unavailable":"No listed odds","dk-player-empty"));
+      else if(!pendingOdds&&!comparison)row.append(el("span",oddsNote.startsWith("Couldn’t load")?"Odds unavailable":"No listed odds","dk-player-empty"));
       list.append(row);
     }
     hint.textContent=!team?"Choose either team to see its player positions.":
@@ -215,7 +231,13 @@ window.BGSlip = (() => {
       (pendingOdds||queued!==null)?(slowOdds?"The odds feed is taking longer than usual. Prices will appear automatically if it responds.":"Checking listed prop prices…"):
       available?(oddsNote||""):
       oddsNote||"No listed odds for "+teamName(team)+" "+position+" right now.";
-    if(position&&available&&view.rows.flatMap(p=>p.markets.flatMap(m=>m.offers)).some(o=>(o.offer?.until||o.until)<=Date.now()))hint.textContent+=" Grayed-out prices are last seen, not current.";
+    if(comparison&&!available&&!pendingOdds&&queued===null){
+      hint.textContent=pendingRosters?"Checking that player’s roster…":
+        oddsNote.startsWith("Couldn’t load")?oddsNote:
+        !isPregame()?"This matchup has started. No pregame prices can be added.":
+        "No current listed prices for this player and market. The projection is not a price.";
+    }
+    if(!comparison&&position&&available&&view.rows.flatMap(p=>p.markets.flatMap(m=>m.offers)).some(o=>(o.offer?.until||o.until)<=Date.now()))hint.textContent+=" Grayed-out prices are last seen, not current.";
     if(position&&!pendingRosters&&view.unassigned)hint.textContent+=" Prices we couldn’t match to either roster aren’t shown.";
     load.hidden=!scope||!isPregame()||(nflGame()&&!wanted());load.disabled=pendingOdds||queued!==null;
     checkTransfer.hidden=load.hidden||(nflGame()&&position!=="QB");checkTransfer.disabled=pendingOdds||queued!==null;
@@ -350,9 +372,25 @@ window.BGSlip = (() => {
       render();
     }
   }
+  function findClosest(player,market,target){
+    const pos=String(player?.position||"").toUpperCase(),key=pos==="PK"?"K":pos==="HB"?"RB":pos;
+    if(!currentGame||shelf.hidden||!isPregame()||!nflGame()||player?.eventKey!==currentGame.id||
+       !currentGame.teams.some(t=>String(t.id)===String(player.teamId))||
+       !board.forecastMarket(key,market)||!Number.isFinite(target))return false;
+    const prior=loadedProfile;
+    comparison={name:player.name,playerId:String(player.id),teamId:String(player.teamId),market,target};
+    teamId=comparison.teamId;position=key;
+    shelf.open=true;begin();
+    if(prior!==wanted())restoreProfile();
+    requestSelected();render();
+    compareHost.querySelector("h4")?.focus({preventScroll:true});
+    compareHost.scrollIntoView({block:"start"});
+    return true;
+  }
   function forMatchup(game,{open=false,host=null}={}){
     clearInterval(timer);clearTimeout(queued);queued=null;timer=null;loadedProfile="";
-    epoch++;currentGame=game;teamId="";position="";offers=[];players=[];oddsNote="";
+    epoch++;currentGame=game;comparison=null;teamId="";position="";offers=[];players=[];oddsNote="";
+    compareHost.hidden=true;compareHost.replaceChildren();
     started=false;pendingOdds=false;slowOdds=false;pendingRosters=false;pickStatus.textContent="";
     teamHost.replaceChildren();tabHost.replaceChildren();list.replaceChildren();checked.hidden=true;
     if(host&&game)host.insertBefore(shelf,host.querySelector(".line-projection")||host.lastElementChild);
@@ -366,5 +404,5 @@ window.BGSlip = (() => {
   }
   shelf.addEventListener("toggle",begin);
   function connect(add,options={}){addPick=add;config=options;load.onclick=()=>{begin();if(nflGame()){requestSelected(true);render();}else loadPrices();};checkTransfer.onclick=()=>loadPrices(true);}
-  return {update,connect,choose,safeLink,forMatchup};
+  return {update,connect,choose,safeLink,forMatchup,findClosest};
 })();

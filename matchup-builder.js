@@ -257,7 +257,7 @@ window.BGMatchups = (() => {
     const token=++playerToken, match=picked,id=playerMenu.value, x=rosterPlayers.find(a=>String(a.id)===id);
     playerPanel.replaceChildren();
     if(!x||!match){playerStatus.textContent="Pick a player to see stat projections.";return}
-    const athlete={id,name:x.displayName||x.fullName,league:match.league,teamId:sideMenu.value,eventKey:match.id,forecastAt:match.startsAt};
+    const athlete={id,name:x.displayName||x.fullName,league:match.league,teamId:sideMenu.value,position:x.position?.abbreviation,eventKey:match.id,forecastAt:match.startsAt};
     playerStatus.textContent="Loading recent stats for "+athlete.name+"…";
     try{
       const d=await config.get(config.core+match.league+"/athletes/"+encodeURIComponent(id)+"/gamelog");
@@ -265,7 +265,7 @@ window.BGMatchups = (() => {
       const h=n("h4",athlete.name+" · Prop research");
       playerPanel.append(h,n("p","Projections are research estimates. Use listed prices in the game card to add picks.","line-meta"));
       config.forecast(d,playerPanel,athlete);
-      playerStatus.textContent="Read the estimates below, then use the game card to save listed picks.";
+      playerStatus.textContent="Compare eligible estimates with listed prices, or use the game card directly.";
     }catch{
       if(token===playerToken)playerStatus.textContent="Recent stats are unavailable for this player.";
     }

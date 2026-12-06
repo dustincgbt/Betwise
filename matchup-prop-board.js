@@ -97,7 +97,44 @@
     }
     return {get,set,clear};
   }
-  const api={roster,identify,tabs,tabName,cards,teamView,nflRoute,snapshotStore,freshMs,displayMs};
+  const propMarkets={
+    "Passing yards":["passingyards","passyards"],
+    "Passing touchdowns":["passingtouchdowns","passtds","passingtds"],
+    "Completions":["passingcompletions","completions"],
+    "Passing attempts":["passattempts","passingattempts"],
+    "Interceptions thrown":["interceptionsthrown","passinginterceptions","interceptions"],
+    "Rushing yards":["rushingyards","rushyards"],
+    "Rushing attempts":["rushingattempts","rushattempts","rushingcarries"],
+    "Receiving yards":["receivingyards","recyards"],
+    "Receptions":["receptions"],
+    "Field goals made":["fieldgoalsmade"],
+    "Extra points made":["extrapointsmade"],
+    "Kicking points":["kickingpoints","totalkickingpoints"]
+  };
+  const perPosition={
+    QB:["Passing yards","Passing touchdowns","Completions","Passing attempts","Interceptions thrown","Rushing yards"],
+    RB:["Rushing yards","Rushing attempts","Receiving yards","Receptions"],
+    WR:["Rushing yards","Rushing attempts","Receiving yards","Receptions"],
+    TE:["Receiving yards","Receptions"],
+    K:["Field goals made","Extra points made","Kicking points"]
+  };
+  function forecastMarket(position,...fields){
+    const pos=String(position||"").toUpperCase();
+    const allow=perPosition[pos==="PK"?"K":pos==="HB"?"RB":pos]||[];
+    const tokens=fields.map(x=>normalize(x).replace(/ /g,""));
+    return allow.find(label=>propMarkets[label].some(alias=>tokens.includes(alias)))||null;
+  }
+  function closestMarkets(marketRows,{market,target,now=Date.now(),maxLines=3}){
+    if(typeof market!=="string"||!market||!Number.isFinite(target)||!Number.isInteger(maxLines)||maxLines<=0)return [];
+    const matches=marketRows.filter(r=>r.market.toLowerCase()===market.toLowerCase()&&Number.isFinite(r.line))
+      .map(r=>({...r,offers:r.offers.filter(o=>(o.offer?.until||o.until)>now)})).filter(r=>r.offers.length)
+      .map(r=>({...r,delta:Math.round((r.line-target)*10000)/10000}))
+      .sort((a,b)=>Math.abs(a.delta)-Math.abs(b.delta)||a.line-b.line||a.book.localeCompare(b.book));
+    const lines=new Set();
+    for(const r of matches){lines.add(r.line);if(lines.size===maxLines)break;}
+    return matches.filter(r=>lines.has(r.line));
+  }
+  const api={roster,identify,tabs,tabName,cards,teamView,nflRoute,snapshotStore,freshMs,displayMs,forecastMarket,closestMarkets};
   if(typeof module==="object"&&module.exports)module.exports=api;
   else root.BGMatchupPropBoard=api;
 })(globalThis);

@@ -34,3 +34,8 @@
 .bg-redesign #dk-board .dk-market-label {color:#c5d8ce;font-size:.83rem}
 .bg-redesign #dk-board .dk-quote {min-height:48px}
 .bg-redesign #dk-board .dk-quote:disabled {opacity:.55;cursor:default;border-color:#64726a;background:#24302a}
+.bg-redesign .dk-find-closest{display:block;margin:.35rem 0 0;min-height:44px;padding:.35rem .55rem;font-size:.8rem;background:#254e42;color:#e0fff1;border:1px solid #6b9b8a;white-space:normal}
+.bg-redesign .dk-closest{margin:.7rem 0;padding:.65rem;border:1px solid #62896e;border-radius:10px;background:#21382d;scroll-margin-top:7rem}
+.bg-redesign .dk-closest h4,.bg-redesign .dk-closest-note{margin:.2rem 0 .55rem}
+.bg-redesign .dk-closest button{min-height:44px;padding:.4rem .65rem;background:#295348;color:#e0f6ed;border:1px solid #72968a}
+.bg-redesign #dk-board .dk-market-distance{color:#c5ebc5}
