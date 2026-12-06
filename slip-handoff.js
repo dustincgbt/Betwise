@@ -78,7 +78,7 @@ window.BGSlip = (() => {
   link.addEventListener("click",event=>{
     if(choose(current).reason){event.preventDefault();update(current);}
   });
-  const shelf=$("dk-board"), list=$("dk-board-lines"), load=$("dk-load"), hint=$("dk-board-status"),
+  const shelf=$("dk-board"), shelfHome=$("dk-board-home"), list=$("dk-board-lines"), load=$("dk-load"), checkTransfer=$("dk-check-transfer"), hint=$("dk-board-status"),
     tabHost=$("dk-position-tabs"), description=$("dk-feed-scope"), pickStatus=$("dk-pick-status"),
     research=$("dk-roster-research"), playerMenu=$("dk-research-player");
   const BOARD_SPORTS={
@@ -89,16 +89,19 @@ window.BGSlip = (() => {
   let epoch=0, currentGame=null, position="All", offers=[], players=[], rosterNote="", oddsNote="", started=false,
       pendingOdds=false, pendingRosters=false, addPick, config={};
   const quoteId=(id,points)=>JSON.stringify([String(id),String(points)]);
+  const listedBooks=new Set(["DraftKings","FanDuel","BetMGM","Caesars","Fanatics","TheScore US"]);
+  const lookupKey=o=>JSON.stringify([normalize(o.player),o.market.toLowerCase(),o.line,o.side,o.book]);
+  const localKey=(game,o)=>"listed-prop/"+game.id+"/"+lookupKey(o);
   const normalize=s=>String(s||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g," ").trim();
   const board=BGMatchupPropBoard;
   const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
   const isPregame=()=>currentGame?.state!=="in"&&Date.parse(currentGame?.startsAt)>Date.now();
   function syncPicked(){
-    const ids=new Set(current.filter(x=>x.dk?.offer).map(x=>quoteId(x.dk.offer.id,x.dk.offer.points)));
+    const ids=new Set(current.flatMap(x=>[x.propKey,x.dk?.offer?quoteId(x.dk.offer.id,x.dk.offer.points):null]).filter(Boolean));
     for(const btn of list.querySelectorAll("[data-quote]")){
-      const selected=ids.has(btn.dataset.quote);
+      const selected=ids.has(btn.dataset.quote)||ids.has(btn.dataset.localQuote);
       btn.setAttribute("aria-pressed",String(selected));
-      btn.querySelector(".dk-quote-state").textContent=selected?"Added":"Add";
+      btn.querySelector(".dk-quote-state").textContent=selected?(btn.dataset.canUpgrade==="true"?"Link pick":"Added"):"Add";
     }
   }
   function sameMatch(row,game){
@@ -132,17 +135,24 @@ window.BGSlip = (() => {
     list.replaceChildren();
     for(const m of markets){
       const row=el("li",null,"dk-market-row"),label=el("div",null,"dk-market-label"),buttons=el("div",null,"dk-quote-actions");
-      label.append(el("strong",m.name),el("span",[m.team,m.position!=="Other"?m.position:"",m.market].filter(Boolean).join(" · ")));
+      label.append(el("strong",m.name),el("span",[m.team,m.position!=="Other"?m.position:"",m.market,m.book].filter(Boolean).join(" · ")));
       for(const o of m.offers){
-        const b=el("button",null,"dk-quote"); b.type="button";b.dataset.quote=quoteId(o.offer.id,o.offer.points);
+        const b=el("button",null,"dk-quote"); b.type="button";
+        b.dataset.localQuote=localKey(currentGame,o);
+        if(o.offer)b.dataset.quote=quoteId(o.offer.id,o.offer.points);
+        else b.dataset.quote=b.dataset.localQuote;
+        b.dataset.canUpgrade=String(Boolean(o.offer&&current.some(p=>p.propKey===b.dataset.localQuote&&!p.dk)));
         const price=(o.price>0?"+":"")+o.price;
         b.append(el("span",(o.side==="Over"?"O ":"U ")+o.line,"dk-quote-line"),
           el("strong",price),el("span","Add","dk-quote-state"));
         b.setAttribute("aria-label","Add "+m.name+" "+o.side+" "+o.line+" "+m.market+" at "+price);
         b.onclick=()=>{
-          if(!isPregame()||o.offer.until<=Date.now()){pickStatus.textContent="This price is no longer available to add. Refresh odds for a current line.";return;}
-          const added=addPick?.({name:m.name+" · "+o.side+" "+o.line+" "+m.market,
-            matchup:o.matchup,p:o.price,event:o.offer.event,dk:{href:o.href,offer:o.offer}});
+          if(!isPregame()||(o.offer?.until||o.until)<=Date.now()){pickStatus.textContent="This price is no longer available to add. Refresh odds for a current line.";return;}
+          const added=addPick?.({
+            name:m.name+" · "+o.side+" "+o.line+" "+m.market+" ("+o.book+")",
+            matchup:o.matchup,p:o.price,event:currentGame.id,propKey:b.dataset.localQuote,
+            ...(o.offer?{dk:{href:o.href,offer:o.offer}}:{})
+          });
           pickStatus.textContent=added?m.name+" added to your Bet Slip.":"That price is already in your Bet Slip.";
           syncPicked();
         };
@@ -152,8 +162,8 @@ window.BGSlip = (() => {
     }
     const scope=BOARD_SPORTS[currentGame.league];
     hint.textContent=(!started?"Open this panel to see the matchup’s players.":
-      pendingOdds?"Checking current DraftKings prices…":
-      markets.length?"Delayed DraftKings prices. Tap an odds button to add the selection.":
+      pendingOdds?"Checking listed prop prices…":
+      markets.length?(oddsNote||"Tap a listed price to add it as a research pick. Exact DraftKings transfer is separate."):
       oddsNote||"No priced props are listed for "+(position==="All"?"this matchup":position)+" right now.")+
       (pendingRosters?" Loading player positions…":rosterNote?" "+rosterNote:"");
     const prior=playerMenu.value, roster=players.filter(p=>position==="All"||p.position===position)
@@ -163,26 +173,45 @@ window.BGSlip = (() => {
     research.hidden=!roster.length;
     $("dk-view-research").disabled=!playerMenu.value;
     load.hidden=!scope||!isPregame();load.disabled=pendingOdds;
+    checkTransfer.hidden=load.hidden;checkTransfer.disabled=pendingOdds;
     syncPicked();
   }
-  async function loadPrices(){
+  async function loadPrices(signed=false){
     const scope=BOARD_SPORTS[currentGame?.league],game=currentGame,token=epoch;
     if(!scope||!isPregame()||pendingOdds)return;
-    pendingOdds=true;oddsNote="";pickStatus.textContent="";offers=[];render();
+    pendingOdds=true;oddsNote="";pickStatus.textContent="";if(!signed)offers=[];render();
     try{
-      const r=await fetch(api+"/api/draftkings-props/"+scope.route,{signal:AbortSignal.timeout(scope.route==="nba"?16000:36000)});
+      const route=signed?"draftkings-props/":"site-props/";
+      const r=await fetch(api+"/api/"+route+scope.route,{signal:AbortSignal.timeout(scope.route==="nba"?22000:50000)});
       const data=await r.json();
       if(token!==epoch)return;
       if(!r.ok||data.league!==scope.route||!Array.isArray(data.rows))throw Error("unavailable");
-      for(const row of data.rows.filter(r=>sameMatch(r,game)).slice(0,100)){
-        const href=safeLink(row.href),market=String(row.market||data.market||"").trim();
-        if(row.book!=="DraftKings"||!href||typeof row.player!=="string"||!row.player.trim()||!market||
-          !["Over","Under"].includes(row.side)||!Number.isFinite(row.line)||!Number.isInteger(row.price)||
-          !Number.isSafeInteger(row.offer?.until)||row.offer.until<=Date.now()||
-          !new URL(href).pathname.startsWith("/deeplink/odds/1/"))continue;
-        offers.push({...row,href,market});
+      const at=Date.parse(data.asOf),now=Date.now();
+      if(Number.isFinite(at)&&now-at>10*60000)throw Error("stale");
+      const until=now+90000, fresh=[];
+      for(const row of data.rows.filter(r=>sameMatch(r,game)).slice(0,180)){
+        const market=String(row.market||data.market||"").trim().slice(0,100);
+        if(!listedBooks.has(row.book)||typeof row.player!=="string"||!row.player.trim()||!market||
+          !["Over","Under"].includes(row.side)||!Number.isFinite(row.line)||!Number.isInteger(row.price)||Math.abs(row.price)<100)continue;
+        if(signed){
+          const href=safeLink(row.href);
+          if(row.book!=="DraftKings"||!href||!Number.isSafeInteger(row.offer?.until)||row.offer.until<=now||
+             !new URL(href).pathname.startsWith("/deeplink/odds/1/"))continue;
+          fresh.push({...row,href,market});
+        }else fresh.push({player:row.player,book:row.book,market,side:row.side,line:row.line,price:row.price,matchup:row.matchup,until});
       }
-    }catch{if(token===epoch)oddsNote="DraftKings prices couldn’t load right now. You can still browse players and compare a line manually.";}
+      if(signed){
+        const verified=new Map(fresh.map(row=>[lookupKey(row),row]));
+        offers=offers.map(row=>{
+          const quote=verified.get(lookupKey(row));
+          if(!quote)return row;
+          verified.delete(lookupKey(row));return quote;
+        }).concat([...verified.values()]);
+        oddsNote=fresh.length?"Matching DraftKings offers are ready. Tap a price to save or link that pick.":
+          "No exact DraftKings transfer links for this matchup right now.";
+      }else offers=fresh;
+    }catch{if(token===epoch)oddsNote=signed?"Couldn’t check DraftKings transfer right now. Listed prices can still be saved as research picks.":
+      "The prop feed couldn’t load. No prices are shown until the feed returns them.";}
     finally{if(token===epoch){pendingOdds=false;render();}}
   }
   async function loadRoster(){
@@ -203,18 +232,21 @@ window.BGSlip = (() => {
     loadRoster();
     if(BOARD_SPORTS[currentGame.league]&&isPregame())loadPrices();
     else{
-      oddsNote=isPregame()?"Automatic prop prices aren’t available for this league. Explore a player and enter a line manually.":
+      oddsNote=isPregame()?"Automatic prop prices aren’t available for this league. You can still browse player research.":
         "This matchup has started. This panel doesn’t list live odds.";
       render();
     }
   }
-  function forMatchup(game,{open=false}={}){
+  function forMatchup(game,{open=false,host=null}={}){
     epoch++;currentGame=game;position="All";offers=[];players=[];rosterNote="";oddsNote="";
     started=false;pendingOdds=false;pendingRosters=false;pickStatus.textContent="";
-    tabHost.replaceChildren();list.replaceChildren();research.hidden=true;shelf.hidden=!game;shelf.open=Boolean(game&&open);
+    tabHost.replaceChildren();list.replaceChildren();research.hidden=true;
+    if(host&&game)host.insertBefore(shelf,host.querySelector(".line-projection")||host.lastElementChild);
+    else shelfHome.append(shelf);
+    shelf.hidden=!game||!host;shelf.open=Boolean(game&&host&&open);
     if(!game)return;
     const scope=BOARD_SPORTS[game.league]?.scope;
-    description.textContent=scope?"Free live-feed coverage here: "+scope+". Other positions may have research but no listed price.":
+    description.textContent=scope?"Current free-feed market: "+scope+". Other positions may have research but no listed price.":
       "Browse both rosters by position. This league doesn’t have automatic prop prices in our current feed.";
     render();if(open)begin();
   }
@@ -224,6 +256,6 @@ window.BGSlip = (() => {
     const [team,player]=playerMenu.value.split("/");
     if(team&&player)config.inspectPlayer?.(team,player);
   };
-  function connect(add,options={}){addPick=add;config=options;load.onclick=()=>{begin();loadPrices();};}
+  function connect(add,options={}){addPick=add;config=options;load.onclick=()=>{begin();loadPrices();};checkTransfer.onclick=()=>loadPrices(true);}
   return {update,connect,choose,safeLink,forMatchup};
 })();

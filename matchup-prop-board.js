@@ -42,8 +42,8 @@
     for(const o of offers){
       const p=identify(o.player,players),pos=p?.position||"Other";
       if(position!=="All"&&position!==pos)continue;
-      const key=JSON.stringify([p?.id||normalize(o.player),o.market,o.line]);
-      if(!group.has(key))group.set(key,{name:p?.name||o.player,team:p?.team||"",position:pos,market:o.market,line:o.line,offers:[]});
+      const key=JSON.stringify([p?.id||normalize(o.player),o.market,o.line,o.book||""]);
+      if(!group.has(key))group.set(key,{name:p?.name||o.player,team:p?.team||"",position:pos,market:o.market,line:o.line,book:o.book||"",offers:[]});
       const choices=group.get(key).offers;
       if(!choices.some(x=>x.side===o.side))choices.push(o);
     }

@@ -70,14 +70,7 @@
       return NaN;
     }));
   }
-  function compare(model,rawLine){
-    if(!model||!Number.isFinite(model.prediction)||!rawLine.trim())return null;
-    const line=Number(rawLine);
-    if(!Number.isFinite(line)||line<0)return null;
-    const difference=round(model.prediction-line);
-    return {difference,withinError:model.error===null?null:Math.abs(difference)<=model.error};
-  }
-  const api={forecast,games,stat,compare};
+  const api={forecast,games,stat};
   if(typeof module==="object"&&module.exports)module.exports=api;
   else root.BGPlayerForecast=api;
 })(globalThis);

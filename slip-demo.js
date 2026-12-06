@@ -5,7 +5,7 @@
   const picks=[
     {id:"qb1",name:"Caleb Williams",matchup:"Chicago · Quarterback",estimate:"253.8 passing yards",form:"Example recent range: 205–297 yards",line:"Over 245.5 passing yards",price:"-110",eligible:true},
     {id:"qb2",name:"C.J. Stroud",matchup:"Houston · Quarterback",estimate:"221.4 passing yards",form:"Example recent range: 183–260 yards",line:"Over 214.5 passing yards",price:"-115",eligible:true},
-    {id:"manual",name:"Manual example",matchup:"Research pick · Copy only",line:"Over 225.5 passing yards",price:"+105",eligible:false},
+    {id:"manual",name:"Research-only example",matchup:"Research pick · Copy only",line:"Over 225.5 passing yards",price:"+105",eligible:false},
   ];
   const make=(tag,value,cls)=>{
     const element=document.createElement(tag);
@@ -58,7 +58,7 @@
       pane.append(card);
       const status=make("p",null,"slip-demo-muted");status.setAttribute("role","status");
       const unsupported=current.some(p=>!p.eligible);
-      status.textContent=unsupported?"A manual pick can’t transfer. Remove it or use Copy picks.":"In the live flow, the sportsbook must support every selection before the slip can open.";
+      status.textContent=unsupported?"A research-only pick can’t transfer. Remove it or use Copy picks.":"In the live flow, the sportsbook must support every selection before the slip can open.";
       const open=button("Open in DraftKings (demo)",()=>move(2));
       open.disabled=unsupported||!current.length;
       const copy=button("Copy sample picks",async()=>{
@@ -70,7 +70,7 @@
       const actions=make("div",null,"slip-demo-actions");
       actions.append(open,copy);
       pane.append(actions,status,
-        button(chosen.has("manual")?"Remove manual example":"Add a manual example",()=>{
+        button(chosen.has("manual")?"Remove research-only example":"Add a research-only example",()=>{
           chosen.has("manual")?chosen.delete("manual"):chosen.add("manual");paint();focus();
         },"slip-demo-secondary"),
         button("Back to research",()=>move(0),"slip-demo-secondary"));
