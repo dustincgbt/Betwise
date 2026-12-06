@@ -14,3 +14,10 @@ test("the slip uses line-only text handoff and does not offer amounts or payout 
  assert.match(html,/BGSlipReview\.quickPickText\(legs\)/);
  assert.doesNotMatch(html,/id="stake"|Estimate payouts/);
 });
+test("pregame cards keep one visible selections table and stop accepting picks at game time",()=>{
+ const css=fs.readFileSync(require("node:path").join(__dirname,"../games-market-expander.css"),"utf8");
+ assert.match(html,/if\(state==='pre'\)paintGameLines\(board\)/);
+ assert.match(html,/onBoard:paintGameLines/);
+ assert.match(html,/if\(Date\.parse\(e\.date\)<=Date\.now\(\)\)/);
+ assert.doesNotMatch(css,/game-market-at-glance/);
+});

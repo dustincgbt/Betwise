@@ -96,32 +96,14 @@
     const details=node(doc,"details",null,"game-market-expander");
     const summary=node(doc,"summary","Game markets & player props");
     const body=node(doc,"div",null,"game-market-expander-body");
-    const markets=node(doc,"div",null,"game-market-expander-table");
     const message=node(doc,"p",null,"line-status");
     message.setAttribute("role","status");
-    body.append(markets,message);
-    let board=marketBoard(competition,league), queried=false, supplemented=false;
+    body.append(message);
+    let board=marketBoard(competition,league), queried=false;
     function paint(){
-      markets.replaceChildren();
-      if(state==="pre"&&board.count&&(!config.hasVisibleTable||supplemented)&&typeof config.marketTable==="function"){
-        markets.append(node(doc,"p",board.provider+" via ESPN · Listed prices, not confirmed offers","line-meta"),
-          config.marketTable(board.rows,{onLocal(m,control){
-            if(typeof config.onLocal==="function")config.onLocal(m,control,message);
-          }}));
-        for(const row of markets.querySelectorAll("tbody tr")){
-          const side=row.sectionRowIndex===0?"away":"home";
-          const t=competition.competitors?.find(x=>x.homeAway===side)?.team;
-          const palette=scope.BGTeamColors?.palette(t,league);
-          if(palette)for(const key of ["primary","panel","accent","row","chip","hover"])row.style.setProperty("--team-"+key,palette[key]);
-        }
-        message.textContent="Choose a line to save a research pick, not to place a wager.";
-      }else if(state==="pre"&&board.count){
-        message.textContent="Use the listed spread, total, and moneyline above to save research picks when available.";
-      }else if(state==="in"){
-        message.textContent="Game in progress. This view doesn’t list live odds.";
-      }else{
-        message.textContent="No priced game lines are listed yet for this matchup.";
-      }
+      message.textContent=state==="in" ? "Game in progress. This view doesn’t list live odds."
+        : board.count ? "Choose from the available spread, over/under, and moneyline selections above."
+        : "No pregame lines are listed for this matchup.";
     }
     if(typeof config.onMatchup==="function"){
       const btn=node(doc,"button","Open this matchup in Bet Slip","game-market-more");
@@ -138,9 +120,8 @@
       try{
         const extra=summaryOdds(event,competition,await config.getSummary(id));
         const next=marketBoard(competition,league,extra);
-        if(next.count!==board.count||next.categories.length!==board.categories.length||!board.count){
-          supplemented=Boolean(next.count);board=next;paint();
-        }
+        if(next.count>board.count){board=next;config.onBoard?.(board);}
+        paint();
       }catch{
         if(!board.count)message.textContent="Couldn’t check game lines right now. Player research is still available in Bet Slip.";
         queried=false;

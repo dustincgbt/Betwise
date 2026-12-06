@@ -19,9 +19,9 @@
   function marketTable(rows, options = {}) {
     const { onLocal, demo = false } = options;
     const table = n("table", null, "game-market-grid");
-    table.setAttribute("aria-label", "Spread, total and moneyline");
+    table.setAttribute("aria-label", "Spread, over/under and moneyline");
     const head = table.createTHead().insertRow();
-    for (const label of ["Team", "Spread", "Total", "Moneyline"]) {
+    for (const label of ["Team", "Spread", "Over / Under", "Moneyline"]) {
       const h = n("th", label);
       h.scope = "col";
       head.append(h);
@@ -53,6 +53,7 @@
           control.addEventListener("click", () => onLocal?.(m, control));
         }
         control.append(n("strong", m.line || "Win"));
+        if (favorite === rowIndex && marketIndex === 2) control.classList.add("game-moneyline-favorite");
         const role = marketIndex === 2 && favorite != null ? (rowIndex === favorite ? "Favorite" : "Underdog") : "";
         if (role) control.append(n("small", role, "moneyline-side"));
         control.setAttribute("aria-label", m.name + (role ? ", " + role.toLowerCase() : "") +
