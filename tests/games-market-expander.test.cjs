@@ -56,7 +56,7 @@ test("a scoreboard shortcut keeps the exact event instead of the team's first li
    backup:()=>lineup.competitors.map(x=>x.team),
    get:async url=>url.includes("/roster")?{athletes:[]}:{events:[other,requested]},
    gameCard:tags,draftKings:()=>{},forecast:()=>{}};
- const sandbox={window:{},document:{getElementById,createElement:tags},Option:function(label,value){this.textContent=label;this.value=String(value);},URL};
+ const sandbox={window:{},BGGameMarkets:{marketBoard,summaryOdds},document:{getElementById,createElement:tags},Option:function(label,value){this.textContent=label;this.value=String(value);},URL};
  vm.runInNewContext(fs.readFileSync(require("node:path").join(__dirname,"../matchup-builder.js"),"utf8"),sandbox);
  const builder=sandbox.window.BGMatchups;
  builder.connect(config);
