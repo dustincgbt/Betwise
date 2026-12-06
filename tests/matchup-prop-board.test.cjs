@@ -69,3 +69,15 @@ test("NFL prop routes are restricted to five common positions and normalize plac
   ["nfl-quarterbacks","nfl-skill","nfl-skill","nfl-skill","nfl-kickers","","",""]);
  assert.equal(board.roster({athletes:[{id:"1",displayName:"A Kicker",position:{abbreviation:"PK"}}]},team)[0].position,"K");
 });
+test("recent odds snapshots survive a reload but become read-only, then disappear",()=>{
+ let raw=null, now=1000000;
+ const storage={getItem:()=>raw,setItem:(key,value)=>{raw=value;}};
+ let cache=board.snapshotStore(storage,()=>now);
+ cache.set("nfl|game1|start|qb",now,[{price:-110}]);
+ cache=board.snapshotStore(storage,()=>now);
+ assert.equal(cache.get("nfl|game1|start|qb").fresh,true);
+ assert.equal(cache.get("nfl|game2|start|qb"),null);
+ now+=board.freshMs;
+ assert.equal(cache.get("nfl|game1|start|qb").fresh,false);
+ now+=board.displayMs;assert.equal(cache.get("nfl|game1|start|qb"),null);
+});
