@@ -30,3 +30,16 @@ test('milestones are line-only selections and QuickPick text has no prices',()=>
   'Example QB 200+ Passing yards (Away @ Home)\nExample WR Under 50.5 Receiving yards');
  assert.match(estimate([draft],'singles',10).message,/no sportsbook odds/i);
 });
+test('QuickPick uses the full team, Moneyline, matchup and game date, with no price',()=>{
+ const {moneylineMatchup,quickPickText}=require('../slip-review.js');
+ const teams=[
+  {homeAway:'home',team:{displayName:'Pittsburgh Penguins'}},
+  {homeAway:'away',team:{displayName:'San Jose Sharks'}}
+ ];
+ const matchup=moneylineMatchup(teams,'2026-12-06T20:00:00Z');
+ assert.equal(matchup,'San Jose Sharks @ Pittsburgh Penguins, Dec 6, 2026');
+ assert.equal(quickPickText([{name:'Pittsburgh Penguins moneyline',p:-135,matchup}]),
+  'Pittsburgh Penguins Moneyline (San Jose Sharks @ Pittsburgh Penguins, Dec 6, 2026)');
+ assert.equal(quickPickText([{name:'Chicago Bears moneyline',p:-140}]),'Chicago Bears Moneyline');
+ assert.equal(moneylineMatchup(teams.slice(0,1),'2026-12-06T20:00:00Z'),null);
+});
