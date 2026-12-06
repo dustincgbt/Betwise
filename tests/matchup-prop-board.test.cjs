@@ -73,7 +73,7 @@ test("recent odds snapshots survive a reload but become read-only, then disappea
  let raw=null, now=1000000;
  const storage={getItem:()=>raw,setItem:(key,value)=>{raw=value;}};
  let cache=board.snapshotStore(storage,()=>now);
- cache.set("nfl|game1|start|qb",now,[{price:-110}]);
+ cache.set("nfl|game1|start|qb",now,[{price:-110,until:now+board.freshMs}]);
  cache=board.snapshotStore(storage,()=>now);
  assert.equal(cache.get("nfl|game1|start|qb").fresh,true);
  assert.equal(cache.get("nfl|game2|start|qb"),null);
@@ -118,4 +118,32 @@ test("selection chips merge only identical market and threshold across books, pr
  assert.equal(distinct.length,3);
  assert.deepEqual(distinct[0].offers.map(x=>x.side),["Over","Under"]);
  assert.equal(distinct[0].offers[0].offer.until,1500);
+});
+test("warmup joins a clicked profile, honors start spacing, and prioritizes the clicked position",async()=>{
+ let clock=0;
+ const scheduled=[],start=[],releases=[];
+ const feed=board.earlyFeed(profile=>new Promise(resolve=>{
+   start.push([profile,clock]);releases.push(()=>resolve({r:{ok:true},data:{rows:[profile]}}));
+ }),{now:()=>clock,gap:6,ttl:20,schedule:(fn,delay)=>scheduled.push({fn,delay})});
+ const tick=()=>new Promise(resolve=>setImmediate(resolve));
+ const qb=feed.get("qb"),skill=feed.get("skill"),k=feed.get("k");
+ assert.equal(k,feed.get("k",{priority:true,force:true}));
+ await tick();
+ assert.deepEqual(start,[["qb",0]]);
+ releases.shift()();await qb;await tick();
+ assert.equal(scheduled[0].delay,6);
+ clock=6;scheduled.shift().fn();await tick();
+ assert.deepEqual(start,[["qb",0],["k",6]]);
+ releases.shift()();await k;await tick();
+ clock=12;scheduled.shift().fn();await tick();
+ assert.deepEqual(start,[["qb",0],["k",6],["skill",12]]);
+ releases.shift()();await skill;await tick();
+ assert.deepEqual((await feed.get("k")).data.rows,["k"]);
+});
+test("saved lines can remain visible without becoming selectable again",()=>{
+ const now=1e6,cache=board.snapshotStore(null,()=>now);
+ cache.set("same-match",now-5,[{until:now-1,price:-110}]);
+ const last=cache.get("same-match");
+ assert.equal(last.fresh,false);
+ assert.equal(last.rows.length,1);
 });
