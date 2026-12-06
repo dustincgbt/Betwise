@@ -6,3 +6,8 @@
 .bg-redesign .move-saved-controls label {min-width:0;max-width:100%}
 .bg-redesign .move-saved-panel [role=status]:empty {display:none}
 .bg-redesign .move-saved-panel [role=status] {margin:.85rem 0 0;color:#b9f5d4;overflow-wrap:anywhere}
+
+/* Keep the migration out of the normal dashboard flow until someone needs it. */
+.bg-redesign footer .move-saved-panel {margin:.9rem 0 0}
+.bg-redesign footer .move-saved-panel:not([open]) {padding:0;border:0;background:none}
+.bg-redesign footer .move-saved-panel:not([open]) summary {color:#aebfca;font-size:.85rem;font-weight:650}
