@@ -20,6 +20,3 @@
   .bg-redesign .game-market-expander .game-market-grid {min-width:270px}
   .bg-redesign .game-market-expander .game-market-more {width:100%}
 }
-.bg-redesign #odds .game-lines-card:has(> .game-market-expander[open] .game-market-grid)> .game-market-at-glance {
-  display:none;
-}

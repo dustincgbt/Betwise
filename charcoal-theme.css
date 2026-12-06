@@ -81,3 +81,10 @@
   line-height:1.2;
   color:var(--muted);
 }
+.bg-redesign .game-lines-card .game-price.game-moneyline-favorite {
+  border:2px solid #e1b914;
+  color:#ffe784;
+  background:#30270f;
+}
+.bg-redesign .game-price.game-moneyline-favorite .moneyline-side,
+.bg-redesign .market-outlook .market-favorite-label {color:#ffe784;font-weight:800}
