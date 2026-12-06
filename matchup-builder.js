@@ -205,7 +205,7 @@ window.BGMatchups = (() => {
     }
     cardHost.append(card);
     displayedLines={picked,event,competition:c,card,signature:JSON.stringify(BGGameMarkets.marketBoard(c,l).rows)};
-    status.textContent=gameState(event)==="pre"?"Open More selections on the card for listed player props.":"Game in progress · pregame odds may not be available.";
+    status.textContent=gameState(event)==="pre"?"Tap a game line to add it, or open Player props for more choices.":"Game in progress · pregame odds may not be available.";
     config.draftKings?.(picked,{open:fromScoreboard,host:card});
     choices(sideMenu,"Choose a roster");choices(playerMenu,"Choose a player");
     t.forEach(x=>sideMenu.add(new Option(x.displayName||x.name||"Team",x.id)));

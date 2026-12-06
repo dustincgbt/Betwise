@@ -38,8 +38,8 @@ window.BGSlip = (() => {
     resetLink();
     const pick=choose(current);
     const visible=current.length>0;
-    $("quickpick-fallback").hidden=!visible;
-    button.hidden=!visible;
+    button.hidden=!visible||!!pick.reason;
+    $("copyslip").classList.toggle("slip-secondary-copy",visible&&!pick.reason);
     button.disabled=!!pick.reason;
     button.textContent="Open in DraftKings";
     status.textContent=pick.reason||(current.length===1?"Opens this pick for review. Confirm the current line in DraftKings.":"Opens only if DraftKings can import every pick. Confirm the current lines there.");
@@ -47,7 +47,7 @@ window.BGSlip = (() => {
   button.addEventListener("click",async()=>{
     const pick=choose(current), token=++generation;
     resetLink();
-    if(pick.reason) {button.disabled=true;status.textContent=pick.reason;return}
+    if(pick.reason) {update(current);return}
     if(pick.href) { window.location.assign(pick.href);return }
     button.disabled=true;
     button.textContent="Checking selections…";
