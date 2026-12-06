@@ -104,3 +104,21 @@
 .bg-redesign .past-controls {align-items:end;gap:.65rem}
 .bg-redesign .past-controls label {max-width:100%;min-width:0}
 .bg-redesign .past-controls label input {width:100%}
+
+.bg-redesign .mobile-league-picker {display:none}
+@media(max-width:730px) {
+  .bg-redesign #sportsbar {display:none}
+  .bg-redesign .mobile-league-picker {display:block;position:relative;margin:0 0 10px}
+  .bg-redesign .mobile-league-picker select {
+    appearance:none;display:block;width:100%;min-height:50px;padding:10px 44px 10px 15px;
+    border:1px solid #426357;border-radius:12px;
+    background:linear-gradient(110deg,#1a2f33,#14222f 76%);
+    color:#e6fff2;font-size:16px;font-weight:700;cursor:pointer;color-scheme:dark
+  }
+  .bg-redesign .mobile-league-picker::after {
+    content:"";position:absolute;right:19px;top:50%;width:8px;height:8px;
+    border-right:2px solid #a6f5d3;border-bottom:2px solid #a6f5d3;
+    transform:translateY(-68%) rotate(45deg);pointer-events:none
+  }
+  .bg-redesign .mobile-league-picker select:focus-visible {outline:2px solid #a6f5d3;outline-offset:2px}
+}
