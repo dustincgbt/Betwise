@@ -240,8 +240,8 @@ window.BGSlip = (() => {
       const row=el("li",null,"dk-player-row"), header=el("div",null,"dk-player-heading");
       header.append(el("strong",player.name));
       if(!player.markets.length&&!pendingOdds&&typeof config.inspectPlayer==="function"){
-        const stats=el("button","Research","dk-player-research");stats.type="button";
-        stats.setAttribute("aria-label","Research "+player.name);
+        const stats=el("button","Full projections","dk-player-research");stats.type="button";
+        stats.setAttribute("aria-label","Full projections for "+player.name);
         stats.onclick=()=>config.inspectPlayer(player.teamId,player.id);
         header.append(stats);
       }
@@ -253,7 +253,10 @@ window.BGSlip = (() => {
           wrap.append(...selections.map(m=>marketRow(player,m)));row.append(wrap);
         }else row.append(...selections.map(m=>marketRow(player,m)));
       }
-      else if(!pendingOdds&&!comparison)row.append(el("span",oddsNote.startsWith("Couldn’t load")?"Odds unavailable":"No listed odds","dk-player-empty"));
+      else if(!pendingOdds&&!comparison){
+        row.append(el("span",oddsNote.startsWith("Couldn’t load")?"Odds unavailable":"No listed odds","dk-player-empty"));
+        if(player.id&&player.teamId)window.BGPropResearch?.mount(row,currentGame,player);
+      }
       return row;
     }
     const groups=groupView?board.marketGroups(view.rows,position):[];

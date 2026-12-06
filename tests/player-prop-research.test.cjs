@@ -15,3 +15,9 @@ test('counts exact hits and pushes without treating missing values as zero',()=>
  assert.deepEqual(grade(rows,10.5,'Under'),{hit:2,miss:1,push:0});
  assert.equal(grade(rows,10,'Yes'),null);
 });
+test('uses explicit attempts and targets as workload, not an inferred role',()=>{
+ const {workloadColumn}=require('../player-prop-research.js');
+ const d={names:['receivingYards','receivingTargets']};
+ assert.deepEqual(workloadColumn(d,'WR','football/nfl'),{index:1,label:'targets'});
+ assert.equal(workloadColumn(d,'QB','football/nfl'),null);
+});
