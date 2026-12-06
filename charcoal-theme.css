@@ -44,3 +44,31 @@
   background:radial-gradient(ellipse at 95% 85%,var(--context-rim),transparent 62%),
     linear-gradient(120deg,#111b27 26%,var(--context-panel) 100%);
 }
+
+/* Keep the team finder and footer in the same neutral palette. */
+.bg-redesign #team-badge-query {
+  background:#171717;
+  border-color:var(--line);
+  color:var(--ink);
+}
+.bg-redesign #team-badge-query::placeholder {color:var(--muted);opacity:1}
+.bg-redesign #team-badge-query:focus {border-color:var(--mint)}
+.bg-redesign footer {
+  padding:12px 0 8px;
+  margin-top:20px;
+  font-size:.6875rem;
+  line-height:1.5;
+}
+.bg-redesign footer,.bg-redesign footer p {color:#a0a0a0}
+.bg-redesign footer strong {color:var(--muted)}
+.bg-redesign footer p {margin:.25rem 0 .55rem}
+.bg-redesign footer .move-saved-panel {margin:.35rem 0 0}
+.bg-redesign footer .move-saved-panel[open] {
+  background:#171717;
+  border-color:var(--line);
+  font-size:.875rem;
+}
+.bg-redesign footer .move-saved-panel:not([open]) summary {
+  color:#a0a0a0;
+  font-size:.75rem;
+}
