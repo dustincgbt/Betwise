@@ -67,3 +67,5 @@
   .bg-redesign #teamtiles .bg-team-badge {min-height:58px}
   .bg-redesign #teamtiles .bg-team-badge-code {font-size:.87rem;letter-spacing:.02em}
 }
+.bg-redesign #team-badge-more {min-height:44px;margin:0 0 .4rem}
+.bg-redesign .team-palette-note {font-size:.85rem;color:#b8c8d1;margin:.35rem 0 .7rem}

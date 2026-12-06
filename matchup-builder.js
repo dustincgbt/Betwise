@@ -49,13 +49,7 @@ window.BGMatchups = (() => {
       teamMenu.disabled=!list.length;
     };
     setTeams(config.backup(league));
-    const currentLeague=league;
-    config.get(config.base+currentLeague+"/teams?limit=500").then(d=>{
-      const teams=(d.sports||[]).flatMap(s=>(s.leagues||[]).flatMap(l=>l.teams||[])).map(t=>t.team||t);
-      if(teams.length)setTeams(teams);
-    }).catch(()=>{
-      if(token===generation&&teamMenu.disabled)status.textContent="The team list isn’t available right now. Try another league or reload.";
-    });
+    if(teamMenu.disabled)status.textContent="The team directory couldn’t load. Try refreshing.";
   }
   async function chooseTeam(){
     const id=teamMenu.value, token=++generation;
