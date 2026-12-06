@@ -59,3 +59,8 @@ test("ambiguous names are checked across both teams, not guessed after choosing 
    assert.equal(view.unassigned,1);
  }
 });
+test("matches an omitted roster suffix without guessing between namesakes",()=>{
+ const wr={id:"8",name:"Brian Thomas Jr.",position:"WR"};
+ assert.equal(board.identify("Brian Thomas",[...rows,wr]),wr);
+ assert.equal(board.identify("Brian Thomas",[wr,{...wr,id:"9",name:"Brian Thomas III"}]),null);
+});
