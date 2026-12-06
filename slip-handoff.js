@@ -3,7 +3,7 @@ window.BGSlip = (() => {
   const api = "https://betwise-api.dustinabbitt03.workers.dev";
   const $ = (id) => document.getElementById(id);
   const button = $("open-dk"), status = $("handoff-status"), link = $("open-dk-ready");
-  const retryText = "Copy picks still works.";
+  const retryText = "You can still copy the picks as text.";
   let generation = 0;
   function safeLink(raw) {
     try {
@@ -15,7 +15,7 @@ window.BGSlip = (() => {
   function choose(legs, now = Date.now()) {
     if (!legs.length) return {reason:"Add a pick to start."};
     if (legs.length > 20) return {reason:"Only up to 20 supported picks can transfer at once."};
-    if (legs.some(l=>!l.dk)) return {reason:"Only exact DraftKings lines from the feed can transfer. Use Copy picks for this slip."};
+    if (legs.some(l=>!l.dk)) return {reason:"This slip includes research picks that DraftKings can’t import directly. Copy them as text or try the Pikkit option below."};
     if (legs.some(l=>!Number.isSafeInteger(l.dk.offer?.until) || l.dk.offer.until <= now)) return {reason:"Some lines expired. Reload the DraftKings picks and add them again, or copy the slip."};
     if (new Set(legs.map(l=>l.dk.offer.event)).size!==legs.length) return {reason:"Same-game picks can’t be imported on this plan. You can still copy them."};
     const refs=legs.map(l=>l.dk.offer);
@@ -34,6 +34,7 @@ window.BGSlip = (() => {
     resetLink();
     const pick=choose(current);
     const visible=current.length>0;
+    $("quickpick-fallback").hidden=!visible;
     button.hidden=!visible;
     button.disabled=!!pick.reason;
     button.textContent="Open in DraftKings";
