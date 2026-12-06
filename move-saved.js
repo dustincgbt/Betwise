@@ -66,8 +66,7 @@
   if(!panel||!message||!archive)return;
   const old=root.location.origin==="https://dustincgbt.github.io";
   $("move-saved-old-help").hidden=!old;
-  $("move-saved-title").textContent=old?"Moved to better-gamblers.pages.dev? Bring your saved items":"Import or back up saved items";
-  panel.open=old||root.location.hash==="#move-saved";
+  panel.open=root.location.hash==="#move-saved";
   root.addEventListener("hashchange",()=>{if(root.location.hash==="#move-saved")panel.open=true;});
   try{
     const prior=root.sessionStorage.getItem(noticeKey);
