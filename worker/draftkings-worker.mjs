@@ -6,7 +6,7 @@ const BG_ENCODER = new TextEncoder();
 const BG_LIFETIME_MS = 5 * 60 * 1000;
 const BG_DK_PATH = /^\/deeplink\/odds\/1\/([0-9]{1,20})\/(-?[0-9]{1,6}(?:\.[0-9]{1,6})?|_)$/;
 function bgDkOrigin(raw) {
-  return raw === BG_LIVE_ORIGIN || raw === BG_PREVIEW_ORIGIN;
+  return raw === BG_LIVE_ORIGIN || raw === BG_PREVIEW_ORIGIN || raw === "https://better-gamblers.pages.dev";
 }
 function bgDkLink(raw) {
   try {
