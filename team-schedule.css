@@ -1,0 +1,9 @@
+#team-schedule[hidden], #team-schedule [hidden], #team-schedule:not([hidden]) ~ #more { display:none }
+#team-schedule h3 { margin-top:0 }
+#team-schedule .schedule-filters { display:flex; flex-wrap:wrap; align-items:end; gap:.7rem; margin-bottom:.7rem }
+#team-schedule label { display:grid; gap:.3rem }
+#team-schedule .schedule-month { display:flex; flex-wrap:wrap; align-items:end; gap:.5rem }
+.schedule-day { margin:1.2rem 0 .4rem; color:#e1b914 }
+.schedule-game { padding:.65rem 0; border-top:1px solid #3f3f3f; overflow-wrap:anywhere }
+.schedule-game-meta { color:#b2b2b2; font-size:.9rem; margin-top:.2rem }
+@media(max-width:520px){#team-schedule .schedule-month{width:100%}#team-schedule .schedule-filters select,#team-schedule input{max-width:100%}}
