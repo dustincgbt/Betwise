@@ -150,6 +150,26 @@ window.BGMatchups = (() => {
       if(token===matchToken)box.replaceChildren(n("h4","Better Gamblers projection"),n("p","Not enough recent final scores to estimate a score for this matchup."));
     }
   }
+  let displayedLines=null, refreshingLines=false;
+  async function refreshLines(){
+    const m=displayedLines;
+    if(refreshingLines||!m||m.picked!==picked||picked.state!=="pre"||Date.now()>=Date.parse(picked.startsAt)||!m.card.isConnected)return;
+    refreshingLines=true;
+    try {
+      const data=await config.get(config.base+picked.league+"/summary?event="+encodeURIComponent(picked.id),{cache:"no-cache",signal:AbortSignal.timeout(12000)});
+      if(m.picked!==picked||!m.card.isConnected)return;
+      const fresh=BGGameMarkets.summaryOdds(m.event,m.competition,data);
+      if(!fresh.length)return;
+      const next={...m.competition,odds:fresh};
+      const signature=JSON.stringify(BGGameMarkets.marketBoard(next,picked.league).rows);
+      const current=m.card.querySelector(".bg-game-price-section");
+      if(signature!==m.signature&&current&&!current.contains(document.activeElement)){
+        const replacement=config.gameCard(m.event,next,picked.league,true).querySelector(".bg-game-price-section");
+        if(replacement){current.replaceWith(replacement);m.signature=signature;}
+      }
+    }catch{/* Keep existing prices when the source is temporarily unavailable. */}
+    finally{refreshingLines=false;}
+  }
   async function chooseEvent(saved, fromScoreboard=false){
     resetMatch();
     const token=matchToken, l=league, e=games.find(x=>String(x.id)===eventMenu.value);
@@ -184,6 +204,7 @@ window.BGMatchups = (() => {
       card.insertBefore(box,card.lastElementChild);project(event,c,box,token,saved);
     }
     cardHost.append(card);
+    displayedLines={picked,event,competition:c,card,signature:JSON.stringify(BGGameMarkets.marketBoard(c,l).rows)};
     status.textContent=gameState(event)==="pre"?"Open More selections on the card for listed player props.":"Game in progress · pregame odds may not be available.";
     config.draftKings?.(picked,{open:fromScoreboard,host:card});
     choices(sideMenu,"Choose a roster");choices(playerMenu,"Choose a player");
@@ -253,5 +274,5 @@ window.BGMatchups = (() => {
   eventMenu.onchange=()=>chooseEvent();
   sideMenu.onchange=chooseRoster;
   playerMenu.onchange=choosePlayer;
-  return {connect(options){Object.assign(config,options)},sync,selectScoreboardGame,getRoster,inspectPlayer};
+  return {connect(options){Object.assign(config,options)},sync,selectScoreboardGame,getRoster,inspectPlayer,refreshLines};
 })();
