@@ -74,7 +74,30 @@
   }
   const nflPositionRoutes=Object.freeze({QB:"nfl-quarterbacks",RB:"nfl-skill",WR:"nfl-skill",TE:"nfl-skill",K:"nfl-kickers"});
   function nflRoute(position){return Object.hasOwn(nflPositionRoutes,position)?nflPositionRoutes[position]:"";}
-  const api={roster,identify,tabs,tabName,cards,teamView,nflRoute};
+  const freshMs=90000, displayMs=300000;
+  function snapshotStore(storage,now=Date.now){
+    const key="bg-prop-snapshots-v1";
+    let data={};
+    try{data=JSON.parse(storage?.getItem(key)||"{}")||{};}catch{}
+    const recent=(v,t)=>Number.isFinite(v?.at)&&v.at<=t&&t-v.at<=displayMs&&Array.isArray(v.rows);
+    function get(id){
+      const v=Object.hasOwn(data,id)?data[id]:null,t=now();
+      return recent(v,t)?{at:v.at,rows:v.rows,fresh:t-v.at<freshMs}:null;
+    }
+    function set(id,at,rows){
+      if(!Number.isFinite(at)||!Array.isArray(rows)||!rows.length)return;
+      const t=now();
+      data=Object.fromEntries(Object.entries({...data,[id]:{at,rows:rows.slice(0,850)}})
+        .filter(([,v])=>recent(v,t)).sort((a,b)=>b[1].at-a[1].at).slice(0,8));
+      try{storage?.setItem(key,JSON.stringify(data));}catch{}
+    }
+    function clear(id){
+      delete data[id];
+      try{storage?.setItem(key,JSON.stringify(data));}catch{}
+    }
+    return {get,set,clear};
+  }
+  const api={roster,identify,tabs,tabName,cards,teamView,nflRoute,snapshotStore,freshMs,displayMs};
   if(typeof module==="object"&&module.exports)module.exports=api;
   else root.BGMatchupPropBoard=api;
 })(globalThis);

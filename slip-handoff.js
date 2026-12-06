@@ -98,6 +98,21 @@ window.BGSlip = (() => {
   const localKey=(game,o)=>"listed-prop/"+game.id+"/"+lookupKey(o);
   const normalize=s=>String(s||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g," ").trim();
   const board=BGMatchupPropBoard;
+  let session;try{session=window.sessionStorage;}catch{}
+  const stored=board.snapshotStore(session);
+  const keyFor=(game,profile)=>[game.league,game.id,game.startsAt,profile].join("|");
+  const shortTime=ms=>new Date(ms).toLocaleTimeString();
+  function checkedAt(at){
+    checked.dateTime=new Date(at).toISOString();checked.textContent="Last received "+shortTime(at);checked.hidden=false;
+  }
+  const visibleOdds=o=>(o.offer?.until||o.until)+board.displayMs-board.freshMs>Date.now();
+  function restoreProfile(){
+    const profile=wanted();if(!profile||!currentGame||!isPregame()||profile===loadedProfile)return;
+    const saved=stored.get(keyFor(currentGame,profile));
+    offers=saved?.rows||[];oddsNote="";checked.hidden=!saved;
+    if(saved)checkedAt(saved.at);
+    loadedProfile=saved?.fresh?profile:"";
+  }
   const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
   const isPregame=()=>currentGame?.state!=="in"&&Date.parse(currentGame?.startsAt)>Date.now();
   function syncPicked(){
@@ -138,13 +153,13 @@ window.BGSlip = (() => {
     filterButtons(teamHost,currentGame.teams.map(t=>({
       key:String(t.id),label:teamName(t),name:t.displayName||teamName(t)
     })),teamId,id=>{if(teamId!==id){teamId=id;position="";}});
-    const view=board.teamView(offers,players,teamId,position,currentGame.league);
+    const view=board.teamView(offers.filter(visibleOdds),players,teamId,position,currentGame.league);
     if(nflGame())view.positions=view.positions.filter(({key})=>board.nflRoute(key));
     positionStep.hidden=tabHost.hidden=!team||!view.positions.length;
     filterButtons(tabHost,view.positions.map(({key,priced})=>({
       key,label:key+(priced?" · "+priced:""),
       name:board.tabName(key,currentGame.league)+" ("+key+")"+(priced?", "+priced+" with listed odds":"")
-    })),position,key=>{position=key;if(nflGame())requestSelected();});
+    })),position,key=>{position=key;if(nflGame()){restoreProfile();requestSelected();}});
     playerStep.hidden=!view.rows.length;
     const quoteFocus=list.contains(document.activeElement)?document.activeElement.dataset.localQuote:"";
     list.replaceChildren();
@@ -159,7 +174,11 @@ window.BGSlip = (() => {
         const price=(o.price>0?"+":"")+o.price;
         b.append(el("span",(o.side==="Over"?"O ":"U ")+o.line,"dk-quote-line"),
           el("strong",price),el("span","","dk-quote-state"));
-        b.setAttribute("aria-label","Add "+player.name+" "+o.side+" "+o.line+" "+m.market+" at "+price);
+        const stale=(o.offer?.until||o.until)<=Date.now();
+        b.disabled=stale||!isPregame();
+        b.setAttribute("aria-label",(b.disabled?"Expired price for ":"Add ")+player.name+" "+o.side+" "+o.line+" "+m.market+" at "+price);
+        if(stale)b.title="Last seen price. Wait for a fresh line before adding.";
+
         b.onclick=()=>{
           if(!isPregame()||(o.offer?.until||o.until)<=Date.now()){pickStatus.textContent="This price is no longer available to add. Refresh odds for a current line.";return;}
           const added=addPick?.({
@@ -196,6 +215,7 @@ window.BGSlip = (() => {
       (pendingOdds||queued!==null)?(slowOdds?"The odds feed is taking longer than usual. Prices will appear automatically if it responds.":"Checking listed prop prices…"):
       available?(oddsNote||""):
       oddsNote||"No listed odds for "+teamName(team)+" "+position+" right now.";
+    if(position&&available&&view.rows.flatMap(p=>p.markets.flatMap(m=>m.offers)).some(o=>(o.offer?.until||o.until)<=Date.now()))hint.textContent+=" Grayed-out prices are last seen, not current.";
     if(position&&!pendingRosters&&view.unassigned)hint.textContent+=" Prices we couldn’t match to either roster aren’t shown.";
     load.hidden=!scope||!isPregame()||(nflGame()&&!wanted());load.disabled=pendingOdds||queued!==null;
     checkTransfer.hidden=load.hidden||(nflGame()&&position!=="QB");checkTransfer.disabled=pendingOdds||queued!==null;
@@ -216,18 +236,18 @@ window.BGSlip = (() => {
     const profile=nflGame()?wanted():"";
     if(!scope||!isPregame()||pendingOdds||(nflGame()&&!profile))return;
     lastOddsRequest=Date.now();pendingOdds=true;slowOdds=false;oddsNote="";if(!automatic)pickStatus.textContent="";
-    offers=offers.filter(o=>(o.offer?.until||o.until)>Date.now());
+    offers=offers.filter(visibleOdds);
     render();
     const slow=setTimeout(()=>{if(token===epoch&&pendingOdds){slowOdds=true;render();}},7500);
     try{
       const route=signed?"draftkings-props/":"site-props/";
       const wide=!signed&&Boolean(profile);
       const standard=api+"/api/"+route+scope.route;
-      const url=wide?api+"/api/site-props/"+profile:standard;
+      const url=wide?api+"/api/site-props/"+profile+"?recent=1":standard;
       const request=()=>fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(scope.route==="nba"?22000:43000)});
       const requestedAt=Date.now();
-      let r=await request();
-      if(!signed&&[429,503,504].includes(r.status)&&Date.now()-requestedAt<12000&&token===epoch){
+      let r=await request().catch(()=>null);
+      if(!signed&&r&&[429,503,504].includes(r.status)&&Date.now()-requestedAt<12000&&token===epoch){
         const header=r.headers.get("Retry-After");
         const parsed=header==null?0:/^\d+$/.test(header)?Number(header)*1000:Date.parse(header)-Date.now();
         const wait=Math.max(6000,Number.isFinite(parsed)?parsed:0);
@@ -235,25 +255,28 @@ window.BGSlip = (() => {
           await r.body?.cancel().catch(()=>{});
           if(token===epoch){slowOdds=true;render();}
           await new Promise(resolve=>setTimeout(resolve,wait));
-          if(token!==epoch)return;
+          if(token!==epoch||(profile&&profile!==wanted()))return;
           lastOddsRequest=Date.now();
-          r=await fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(Math.max(1000,43000-(Date.now()-requestedAt)))});
+          r=await fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(Math.max(1000,43000-(Date.now()-requestedAt)))}).catch(()=>null);
         }
       }
-      let data=await r.json();
+      let data=r?await r.json().catch(()=>null):null;
       if(token!==epoch||!isPregame())return;
-      if(wide&&profile!=="nfl-kickers"&&r.ok&&Array.isArray(data.rows)&&!data.rows.some(row=>sameMatch(row,game))){
+      if(wide&&profile!=="nfl-kickers"&&(!r||(r.ok&&Array.isArray(data?.rows)&&!data.rows.some(row=>sameMatch(row,game)))||r.status===404)){
+        if(profile!==wanted())return;
         await new Promise(resolve=>setTimeout(resolve,Math.max(0,6100-(Date.now()-lastOddsRequest))));
-        if(token!==epoch||!isPregame())return;
+        if(token!==epoch||!isPregame()||profile!==wanted())return;
         lastOddsRequest=Date.now();
-        r=await fetch(standard+(profile==="nfl-skill"?"-expanded":""),{cache:"no-cache",signal:AbortSignal.timeout(35000)});
+        r=await fetch(standard+(profile==="nfl-skill"?"-expanded":""),{cache:"no-cache",signal:AbortSignal.timeout(22000)});
         data=await r.json();
       }
       if(token!==epoch||!isPregame())return;
-      if(!r.ok||data.league!==scope.route||!Array.isArray(data.rows))throw Error("unavailable");
+      if(!r?.ok||data?.league!==scope.route||!Array.isArray(data.rows))throw Error("unavailable");
       const at=Date.parse(data.asOf),now=Date.now();
       if(Number.isFinite(at)&&now-at>10*60000)throw Error("stale");
-      const until=now+90000, fresh=[];
+      const serverAt=Date.parse(data.checkedAt), receivedAt=Number.isFinite(serverAt)&&serverAt<=now?serverAt:now;
+      const historical=r.headers.get("X-Prop-Snapshot")==="recent";
+      const until=historical?Math.min(now,receivedAt+board.freshMs):receivedAt+board.freshMs, fresh=[];
       for(const row of data.rows.filter(r=>sameMatch(r,game)).slice(0,850)){
         const market=String(row.market||data.market||"").trim().slice(0,100);
         if(!listedBooks.has(row.book)||typeof row.player!=="string"||!row.player.trim()||!market||
@@ -275,19 +298,23 @@ window.BGSlip = (() => {
         oddsNote=fresh.length?"Matching DraftKings offers are ready. Tap a price to save or link that pick.":
           "No exact DraftKings transfer links for this matchup right now.";
       }else{
+        if(profile){
+          const key=keyFor(game,profile);
+          if(fresh.length)stored.set(key,receivedAt,fresh);else stored.clear(key);
+          if(profile!==wanted())return;
+        }
         loadedProfile=profile;
         const signedByKey=new Map(offers.filter(o=>o.offer?.until>now).map(o=>[lookupKey(o),o]));
-        checked.dateTime=new Date(now).toISOString();
-        checked.textContent="Last checked "+new Date(now).toLocaleTimeString();
-        checked.hidden=false;
+        checkedAt(receivedAt);
+        if(historical)oddsNote="Showing the last received board while the feed refreshes.";
         offers=fresh.map(row=>{
           const exact=signedByKey.get(lookupKey(row));
-          return exact?.price===row.price?exact:row;
+          return !historical&&exact?.price===row.price?exact:row;
         });
       }
     }catch{if(token===epoch)oddsNote=signed?"Couldn’t check DraftKings transfer right now. Listed prices can still be saved as research picks.":
       "Couldn’t load fresh prop odds. Use Refresh prop odds to try again.";}
-    finally{clearTimeout(slow);if(token===epoch){pendingOdds=false;slowOdds=false;offers=isPregame()?offers.filter(o=>(o.offer?.until||o.until)>Date.now()):[];if(nflGame()&&wanted()&&wanted()!==profile)requestSelected();render();}}
+    finally{clearTimeout(slow);if(token===epoch){pendingOdds=false;slowOdds=false;offers=isPregame()?offers.filter(visibleOdds):[];if(nflGame()&&wanted()&&wanted()!==profile){restoreProfile();requestSelected();}render();}}
   }
   async function loadRoster(){
     const token=epoch,game=currentGame;
@@ -324,7 +351,7 @@ window.BGSlip = (() => {
     }
   }
   function forMatchup(game,{open=false,host=null}={}){
-    clearInterval(timer);clearTimeout(queued);queued=null;timer=null;lastOddsRequest=-Infinity;loadedProfile="";
+    clearInterval(timer);clearTimeout(queued);queued=null;timer=null;loadedProfile="";
     epoch++;currentGame=game;teamId="";position="";offers=[];players=[];oddsNote="";
     started=false;pendingOdds=false;slowOdds=false;pendingRosters=false;pickStatus.textContent="";
     teamHost.replaceChildren();tabHost.replaceChildren();list.replaceChildren();checked.hidden=true;
