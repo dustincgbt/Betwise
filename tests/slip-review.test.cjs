@@ -18,3 +18,15 @@ test('empty amount and invalid odds have no estimate',()=>{
   assert.ok(estimate([{p:100}],'singles',NaN).message);
   assert.ok(estimate([{p:0}],'singles',15).message);
 });
+test('milestones are line-only selections and QuickPick text has no prices',()=>{
+ const {milestones,draftPick,quickPickText}=require('../slip-review.js');
+ assert.deepEqual(milestones('Passing yards',199),[175,200,225]);
+ assert.deepEqual(milestones('Receptions',0),[1,2,3]);
+ assert.deepEqual(milestones('Passing yards',NaN),[]);
+ const draft=draftPick('Example QB','Passing yards',200,{id:'10',matchup:'Away @ Home'});
+ assert.equal(draft.p,null);
+ assert.equal(draft.name,'Example QB · 200+ Passing yards');
+ assert.equal(quickPickText([draft,{name:'Example WR · Under 50.5 Receiving yards (DraftKings)',p:-110}]),
+  'Example QB 200+ Passing yards (Away @ Home)\nExample WR Under 50.5 Receiving yards');
+ assert.match(estimate([draft],'singles',10).message,/no sportsbook odds/i);
+});

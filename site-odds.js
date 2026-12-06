@@ -31,7 +31,7 @@
           !href.searchParams.get("utm_campaign") || !Number.isFinite(r.line) || !Number.isInteger(r.price)) continue;
       const item = node("li",null,"player");
       item.append(node("strong",r.player),node("span",r.matchup));
-      item.append(node("span",r.side + " " + r.line + " · " + (r.price > 0 ? "+" : "") + r.price));
+      item.append(node("span",r.side + " " + r.line));
       const link = node("a","View at " + (r.book === "Sportsbook" ? "sportsbook" : r.book));
       link.href = href.href;
       link.target = "_blank";

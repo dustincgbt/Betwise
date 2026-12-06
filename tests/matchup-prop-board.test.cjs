@@ -111,3 +111,11 @@ test("groups only the selected position's listed markets and preserves each line
  assert.deepEqual(groups[0].players[0].markets.map(m=>m.line),[222.5,225.5]);
  assert.deepEqual(groups[0].players.map(p=>p.name),["First QB","Other QB"]);
 });
+test("selection chips merge only identical market and threshold across books, preferring a fresh signed quote",()=>{
+ const a={market:"Passing yards",line:199.5,book:"FanDuel",offers:[{side:"Over",until:1500}]};
+ const b={...a,book:"DraftKings",offers:[{side:"Over",offer:{until:1500}},{side:"Under",until:1500}]};
+ const distinct=board.distinctSelections([a,b,{...a,line:204.5},{...a,market:"Rushing yards"}],1000);
+ assert.equal(distinct.length,3);
+ assert.deepEqual(distinct[0].offers.map(x=>x.side),["Over","Under"]);
+ assert.equal(distinct[0].offers[0].offer.until,1500);
+});
