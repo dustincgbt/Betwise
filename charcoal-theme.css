@@ -1,0 +1,46 @@
+:root{--bg:#000000;--card:#171717;--panel:#232323;--line:#3f3f3f;--ink:#ffffff;--muted:#b2b2b2;--mint:#e1b914;--accent-ink:#000000}
+.bg-redesign header.site-header,.bg-redesign .skip{background:#000;border-color:#3f3f3f}
+.bg-redesign .dash-hero{background:radial-gradient(ellipse at 90% 95%,#e1b91422,transparent 65%),linear-gradient(120deg,#101010,#202020);border-color:#3f3f3f}
+.bg-redesign .dash-hero .intro,.bg-redesign .feed-summary p,.bg-redesign .feed-summary li span{color:#b2b2b2}
+.bg-redesign .feed-summary,.bg-redesign .hero-secondary,.bg-redesign nav#nav{background:#171717;border-color:#3f3f3f}
+.bg-redesign .feed-summary li,.bg-redesign footer{border-color:#3f3f3f}
+.bg-redesign nav#nav button{color:#b2b2b2}
+.bg-redesign nav#nav button[aria-pressed=true]{color:#fff;background:#3f3f3f;border-color:#3f3f3f}
+.bg-redesign #sportsbar button,.bg-redesign .mobile-league-picker select,.bg-redesign .controls select,.bg-redesign .controls input{background:#171717;border-color:#3f3f3f;color:#fff}
+.bg-redesign #sportsbar button[aria-pressed=true]{background:#e1b914;color:#000;border-color:#e1b914}
+.bg-redesign .eyebrow,.bg-redesign a,.bg-redesign .status-dot,.bg-redesign .wordmark-accent{--mint:#e1b914}
+.bg-redesign .player,.bg-redesign #detail,.bg-redesign .analysis,.bg-redesign .tracked-panel,.bg-redesign .match-player-area,.bg-redesign .game-lines-card,.bg-redesign .game-market-expander,.bg-redesign #matchup-card #dk-board,.bg-redesign .slip-workbench,.bg-redesign .slip-bottom,.bg-redesign .slip-head{background:#171717;border-color:#3f3f3f}
+.bg-redesign label,.bg-redesign .line-meta,.bg-redesign .line-status,.bg-redesign .dk-scope{color:#b2b2b2}
+.bg-redesign .game-market-grid .game-price,.bg-redesign #dk-board .dk-market-group details,.bg-redesign #dk-board .dk-player-row,.bg-redesign #slip .slip-actions button:not(#open-dk),.bg-redesign #slip .dk-team-choice{background:#242424;border-color:#3f3f3f;color:#fff}
+.bg-redesign #matchup-card #dk-board summary,.bg-redesign .game-price:hover{color:#e1b914}
+.bg-redesign .hero-primary{color:#000}
+.bg-redesign .review-bar,.bg-redesign .slip-head,.bg-redesign #quickpick-fallback,.bg-redesign .slip-sources article{background:#171717;border-color:#3f3f3f}
+.bg-redesign .review-bar button,.bg-redesign #slip .slip-actions button#copyslip{background:#e1b914;color:#000;border-color:#e1b914}
+.bg-redesign .slip-pick,.bg-redesign .dk-market-row{border-color:#3f3f3f}
+.bg-redesign .slip-pick span,.bg-redesign .slip-pick button{color:#b2b2b2}
+.bg-redesign .feed-summary li{grid-template-columns:57px minmax(0,1fr)}
+@media(max-width:730px){.bg-redesign .feed-summary li{grid-template-columns:1fr}}
+
+/* Black-to-charcoal gradients with gold accents. */
+.bg-redesign {
+  background:radial-gradient(ellipse at 90% 18%,#3f3f3f55 0%,transparent 55%),
+    linear-gradient(147deg,#000000 15%,#101010 48%,#272727 100%);
+  background-attachment:fixed;
+}
+.bg-redesign header.site-header {background:linear-gradient(110deg,#000000,#1b1b1b 100%)}
+.bg-redesign .dash-hero {
+  background:radial-gradient(ellipse at 90% 90%,#3f3f3fbb 0%,transparent 62%),
+    linear-gradient(120deg,#090909 30%,#3f3f3f 100%);
+}
+.bg-redesign .feed-summary {
+  background:linear-gradient(145deg,#131313f5,#282828e8);
+}
+.bg-redesign nav#nav {background:linear-gradient(120deg,#101010,#232323)}
+.bg-redesign .slip-head {
+  background:linear-gradient(115deg,#3f3f3f,#202020 72%);
+}
+.bg-redesign[data-team-context] .dash-hero {
+  border-color:var(--context-rim);
+  background:radial-gradient(ellipse at 95% 85%,var(--context-rim),transparent 62%),
+    linear-gradient(120deg,#111b27 26%,var(--context-panel) 100%);
+}
