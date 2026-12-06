@@ -74,7 +74,39 @@
   }
   const nflPositionRoutes=Object.freeze({QB:"nfl-quarterbacks",RB:"nfl-skill",WR:"nfl-skill",TE:"nfl-skill",K:"nfl-kickers"});
   function nflRoute(position){return Object.hasOwn(nflPositionRoutes,position)?nflPositionRoutes[position]:"";}
-  const freshMs=90000, displayMs=300000;
+  // One shared request per profile, even when the warmup and a click ask together.
+  function earlyFeed(fetchProfile,{now=Date.now, gap=6100, ttl=75000, maxInFlight=2, schedule=setTimeout}={}){
+    const jobs=new Map(), local=new Map(), queue=[];
+    let active=0, nextStart=0, waiting=false;
+    function pump(){
+      if(active>=maxInFlight||waiting||!queue.length)return;
+      const delay=nextStart-now();
+      if(delay>0){waiting=true;schedule(()=>{waiting=false;pump();},delay);return;}
+      const job=queue.shift();active++;nextStart=now()+gap;
+      Promise.resolve().then(()=>fetchProfile(job.profile)).then(value=>{
+        if(value?.r?.ok&&Array.isArray(value.data?.rows))local.set(job.profile,{value,until:now()+ttl});
+        job.resolve(value);
+      },job.reject).finally(()=>{jobs.delete(job.profile);active--;pump();});
+      pump();
+    }
+    function get(profile,{priority=false,force=false}={}){
+      const running=jobs.get(profile);
+      if(running){
+        const i=queue.indexOf(running);
+        if(priority&&i>0){queue.splice(i,1);queue.unshift(running);}
+        return running.promise;
+      }
+      const cached=local.get(profile);
+      if(!force&&cached?.until>now())return Promise.resolve(cached.value);
+      const job={profile};
+      job.promise=new Promise((resolve,reject)=>Object.assign(job,{resolve,reject}));
+      jobs.set(profile,job);
+      if(priority)queue.unshift(job);else queue.push(job);
+      pump();return job.promise;
+    }
+    return {get};
+  }
+  const freshMs=90000, displayMs=10*60000;
   function snapshotStore(storage,now=Date.now){
     const key="bg-prop-snapshots-v1";
     let data={};
@@ -82,7 +114,7 @@
     const recent=(v,t)=>Number.isFinite(v?.at)&&v.at<=t&&t-v.at<=displayMs&&Array.isArray(v.rows);
     function get(id){
       const v=Object.hasOwn(data,id)?data[id]:null,t=now();
-      return recent(v,t)?{at:v.at,rows:v.rows,fresh:t-v.at<freshMs}:null;
+      return recent(v,t)?{at:v.at,rows:v.rows,fresh:t-v.at<freshMs&&v.rows.some(r=>r.until>t)}:null;
     }
     function set(id,at,rows){
       if(!Number.isFinite(at)||!Array.isArray(rows)||!rows.length)return;
@@ -168,7 +200,7 @@
     }
     return [...map.values()];
   }
-  const api={roster,identify,tabs,tabName,cards,teamView,nflRoute,snapshotStore,freshMs,displayMs,forecastMarket,closestMarkets,marketGroups,distinctSelections};
+  const api={roster,identify,tabs,tabName,cards,teamView,nflRoute,earlyFeed,snapshotStore,freshMs,displayMs,forecastMarket,closestMarkets,marketGroups,distinctSelections};
   if(typeof module==="object"&&module.exports)module.exports=api;
   else root.BGMatchupPropBoard=api;
 })(globalThis);
