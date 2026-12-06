@@ -79,6 +79,44 @@ window.BGMatchups = (() => {
       if(token===generation)status.textContent="Couldn’t load this team’s schedule. Try the team again in a moment.";
     }
   }
+  function selectScoreboardGame(event, newLeague){
+    const comp=event?.competitions?.[0], state=gameState(event), id=String(event?.id??"");
+    if(typeof newLeague!=="string"||!/^\d{1,20}$/.test(id)||!["pre","in"].includes(state)||
+       !Number.isFinite(Date.parse(event.date))||comp?.competitors?.length!==2)return false;
+    sync(newLeague);
+    const known=new Set([...teamMenu.options].map(o=>o.value));
+    const candidate=["home","away"].map(side=>teamId(comp.competitors.find(x=>x.homeAway===side)))
+      .find(team=>team&&known.has(team));
+    if(!candidate){
+      status.textContent="This matchup’s teams aren’t in the league directory yet.";
+      return false;
+    }
+    teamMenu.value=candidate;
+    const token=++generation;
+    resetMatch();
+    games=[event];choices(eventMenu,"Choose a matchup");
+    const option=x=>new Option((x.name||x.shortName||"Matchup")+" · "+new Date(x.date).toLocaleDateString(),String(x.id));
+    eventMenu.add(option(event));eventMenu.value=id;eventMenu.disabled=false;
+    chooseEvent(undefined,true);
+    // Populate the rest of the team schedule without changing the user's
+    // exact scoreboard selection or waiting to show the requested matchup.
+    teamSchedule(candidate).then(d=>{
+      if(token!==generation||eventMenu.value!==id)return;
+      const others=entries(d).filter(e=>String(e.id)!==id&&Number.isFinite(Date.parse(e.date))&&
+        e.competitions[0].competitors.some(t=>teamId(t)===candidate));
+      const current=others.filter(e=>gameState(e)==="in"||
+        (gameState(e)==="pre"&&Date.parse(e.date)>Date.now()-2*60*60*1000)).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)).slice(0,14);
+      const recent=others.filter(e=>gameState(e)==="post").sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,4);
+      games.push(...current,...recent);
+      for(const e of current)eventMenu.add(option(e));
+      if(recent.length){
+        const group=n("optgroup");group.label="Recent games · research only";
+        for(const e of recent)group.append(option(e));
+        eventMenu.append(group);
+      }
+    }).catch(()=>{});
+    return true;
+  }
   function rates(d,id,anchor){
     const nums=[];
     for(const e of entries(d).filter(x=>gameState(x)==="post"&&Date.parse(x.date)<anchor).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))){
@@ -112,7 +150,7 @@ window.BGMatchups = (() => {
       if(token===matchToken)box.replaceChildren(n("h4","Better Gamblers projection"),n("p","Not enough recent final scores to estimate a score for this matchup."));
     }
   }
-  async function chooseEvent(saved){
+  async function chooseEvent(saved, fromScoreboard=false){
     resetMatch();
     const token=matchToken, l=league, e=games.find(x=>String(x.id)===eventMenu.value);
     if(!e){status.textContent="Choose a matchup.";return}
@@ -122,10 +160,12 @@ window.BGMatchups = (() => {
     const starts=new Date(e.date), day=markDate(new Date(+starts-6*3600000));
     let event=e,c=comp;
     try{
+      if(!fromScoreboard){
       const d=await config.get(config.base+l+"/scoreboard?dates="+day);
       if(token!==matchToken)return;
       const found=(d.events||[]).find(row=>String(row.id)===String(e.id));
       if(found?.competitions?.[0]){event=found;c=found.competitions[0];}
+      }
     }catch{}
     if(token!==matchToken)return;
     if(gameState(event)==="pre"&&!c.odds?.length){
@@ -172,7 +212,7 @@ window.BGMatchups = (() => {
     const token=++playerToken, match=picked,id=playerMenu.value, x=rosterPlayers.find(a=>String(a.id)===id);
     playerPanel.replaceChildren();
     if(!x||!match){playerStatus.textContent="Pick a player to see stat projections.";return}
-    const athlete={id,name:x.displayName||x.fullName,league:match.league,teamId:sideMenu.value,eventKey:match.id};
+    const athlete={id,name:x.displayName||x.fullName,league:match.league,teamId:sideMenu.value,eventKey:match.id,forecastAt:match.startsAt};
     playerStatus.textContent="Loading recent stats for "+athlete.name+"…";
     try{
       const d=await config.get(config.core+match.league+"/athletes/"+encodeURIComponent(id)+"/gamelog");
@@ -189,5 +229,5 @@ window.BGMatchups = (() => {
   eventMenu.onchange=()=>chooseEvent();
   sideMenu.onchange=chooseRoster;
   playerMenu.onchange=choosePlayer;
-  return {connect(options){Object.assign(config,options)},sync};
+  return {connect(options){Object.assign(config,options)},sync,selectScoreboardGame};
 })();
