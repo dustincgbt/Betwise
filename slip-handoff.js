@@ -82,12 +82,12 @@ window.BGSlip = (() => {
     tabHost=$("dk-position-tabs"), description=$("dk-feed-scope"), pickStatus=$("dk-pick-status"),
     checked=$("dk-last-checked"), teamHost=$("dk-team-tabs"), positionStep=$("dk-position-step"), playerStep=$("dk-player-step");
   const BOARD_SPORTS={
-    "football/nfl":{route:"nfl",scope:"NFL passing yards"},
+    "football/nfl":{route:"nfl",scope:"NFL passing, rushing, and receiving yards, plus receptions"},
     "basketball/nba":{route:"nba",scope:"NBA free throws made"},
     "hockey/nhl":{route:"nhl",scope:"NHL shots on goal"}
   };
   const refreshMs=30000;
-  let lastOddsRequest=-Infinity, timer=null;
+  let lastOddsRequest=-Infinity, timer=null, coreOnly=false;
   let epoch=0, currentGame=null, teamId="", position="", offers=[], players=[], oddsNote="", started=false,
       pendingOdds=false, slowOdds=false, pendingRosters=false, addPick, config={};
   const quoteId=(id,points)=>JSON.stringify([String(id),String(points)]);
@@ -209,7 +209,9 @@ window.BGSlip = (() => {
     const slow=setTimeout(()=>{if(token===epoch&&pendingOdds){slowOdds=true;render();}},7500);
     try{
       const route=signed?"draftkings-props/":"site-props/";
-      const url=api+"/api/"+route+scope.route;
+      const wide=!signed&&scope.route==="nfl"&&!coreOnly;
+      const standard=api+"/api/"+route+scope.route;
+      const url=standard+(wide?"-expanded":"");
       const request=()=>fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(scope.route==="nba"?22000:43000)});
       const requestedAt=Date.now();
       let r=await request();
@@ -225,13 +227,22 @@ window.BGSlip = (() => {
           r=await fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(Math.max(1000,43000-(Date.now()-requestedAt)))});
         }
       }
-      const data=await r.json();
+      let data=await r.json();
+      if(token!==epoch||!isPregame())return;
+      if(wide&&r.ok&&Array.isArray(data.rows)&&!data.rows.some(row=>sameMatch(row,game))){
+        coreOnly=true;
+        await new Promise(resolve=>setTimeout(resolve,Math.max(0,6000-(Date.now()-requestedAt))));
+        if(token!==epoch||!isPregame())return;
+        lastOddsRequest=Date.now();
+        r=await fetch(standard,{cache:"no-cache",signal:AbortSignal.timeout(35000)});
+        data=await r.json();
+      }
       if(token!==epoch||!isPregame())return;
       if(!r.ok||data.league!==scope.route||!Array.isArray(data.rows))throw Error("unavailable");
       const at=Date.parse(data.asOf),now=Date.now();
       if(Number.isFinite(at)&&now-at>10*60000)throw Error("stale");
       const until=now+90000, fresh=[];
-      for(const row of data.rows.filter(r=>sameMatch(r,game)).slice(0,180)){
+      for(const row of data.rows.filter(r=>sameMatch(r,game)).slice(0,850)){
         const market=String(row.market||data.market||"").trim().slice(0,100);
         if(!listedBooks.has(row.book)||typeof row.player!=="string"||!row.player.trim()||!market||
           !["Over","Under"].includes(row.side)||!Number.isFinite(row.line)||!Number.isInteger(row.price)||Math.abs(row.price)<100)continue;
@@ -299,7 +310,7 @@ window.BGSlip = (() => {
     }
   }
   function forMatchup(game,{open=false,host=null}={}){
-    clearInterval(timer);timer=null;lastOddsRequest=-Infinity;
+    clearInterval(timer);timer=null;lastOddsRequest=-Infinity;coreOnly=false;
     epoch++;currentGame=game;teamId="";position="";offers=[];players=[];oddsNote="";
     started=false;pendingOdds=false;slowOdds=false;pendingRosters=false;pickStatus.textContent="";
     teamHost.replaceChildren();tabHost.replaceChildren();list.replaceChildren();checked.hidden=true;
@@ -308,7 +319,7 @@ window.BGSlip = (() => {
     shelf.hidden=!game||!host;shelf.open=Boolean(game&&host&&open);
     if(!game)return;
     const scope=BOARD_SPORTS[game.league]?.scope;
-    description.textContent=scope?"Current free-feed market: "+scope+". Prices are checked every 30 seconds while this panel is open. Feed updates may take longer.":
+    description.textContent=scope?"Free-feed coverage varies by matchup: "+scope+". Prices are checked every 30 seconds while this panel is open. Feed updates may take longer.":
       "Browse both rosters by position. This league doesn’t have automatic prop prices in our current feed.";
     render();if(open)begin();
   }

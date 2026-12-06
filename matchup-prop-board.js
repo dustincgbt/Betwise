@@ -21,6 +21,10 @@
   function identify(label,players){
     const exact=players.filter(p=>normalize(p.name)===normalize(label));
     if(exact.length)return exact.length===1?exact[0]:null;
+    const dropSuffix=s=>normalize(s).replace(/ (?:jr|sr|i{2,3}|iv|v)$/,"");
+    const base=dropSuffix(label);
+    const suffix=base.includes(" ")?players.filter(p=>dropSuffix(p.name)===base):[];
+    if(suffix.length)return suffix.length===1?suffix[0]:null;
     const alias=firstInitial(label);
     const partial=alias?players.filter(p=>firstInitial(p.name)===alias):[];
     return partial.length===1?partial[0]:null;
