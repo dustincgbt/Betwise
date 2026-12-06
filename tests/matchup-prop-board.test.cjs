@@ -81,3 +81,21 @@ test("recent odds snapshots survive a reload but become read-only, then disappea
  assert.equal(cache.get("nfl|game1|start|qb").fresh,false);
  now+=board.displayMs;assert.equal(cache.get("nfl|game1|start|qb"),null);
 });
+test("only mapped NFL stats are compared within the chosen position",()=>{
+ assert.equal(board.forecastMarket("QB","YDS","passingYards"),"Passing yards");
+ assert.equal(board.forecastMarket("RB","YDS","rushingYards"),"Rushing yards");
+ assert.equal(board.forecastMarket("WR","Total yards"),null);
+ assert.equal(board.forecastMarket("PK","fieldGoalsMade"),"Field goals made");
+ assert.equal(board.forecastMarket("QB","Interceptions thrown"),"Interceptions thrown");
+ assert.equal(board.forecastMarket("WR","passingYards"),null);
+});
+test("closest listed lines preserve book and price, exclude expired data, and admit both sides",()=>{
+ const a={market:"Passing yards",line:240.5,book:"DraftKings",offers:[{price:-115,side:"Under",until:1200},{price:-105,side:"Over",until:1200}]};
+ const result=board.closestMarkets([
+  {...a,line:244.5,book:"FanDuel"},a,{...a,line:239.5},{...a,line:240.5,book:"Caesars",offers:[{price:-108,until:700}]},
+  {...a,market:"Rushing yards",line:240.5},{...a,line:241.5},{...a,line:248.5}
+ ],{market:"Passing yards",target:240.5,now:1000,maxLines:3});
+ assert.deepEqual(result.map(r=>r.line),[240.5,239.5,241.5]);
+ assert.equal(result[0].delta,0);
+ assert.deepEqual(result[0].offers.map(o=>[o.side,o.price]),[["Under",-115],["Over",-105]]);
+});
