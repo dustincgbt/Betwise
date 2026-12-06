@@ -21,12 +21,22 @@
     return {name,p:null,event:String(game.id),matchup:match||null,
       propKey:"draft/"+game.id+"/"+JSON.stringify([data.player,data.stat,data.threshold]),draft:data};
   }
+  function moneylineMatchup(competitors,startsAt){
+    if(!Array.isArray(competitors))return null;
+    const names=["away","home"].map(side=>cleanText(competitors.find(t=>t?.homeAway===side)?.team?.displayName,56));
+    if(!names.every(Boolean))return null;
+    const date=typeof startsAt==="string"?new Date(startsAt):null;
+    const when=date&&Number.isFinite(date.valueOf())?new Intl.DateTimeFormat("en-US",{
+      timeZone:"America/Chicago",year:"numeric",month:"short",day:"numeric"
+    }).format(date):"";
+    return names.join(" @ ")+(when?", "+when:"");
+  }
   function quickPickText(legs){
     return legs.map(l=>{
       const draft=cleanDraft(l.draft), matchup=cleanText(l.matchup,160);
       const name=draft?draft.player+" "+draft.threshold+"+ "+draft.stat:
         cleanText(l.name,300).replace(/\s*\((?:DraftKings|FanDuel|BetMGM|Caesars|Fanatics|TheScore US)\)$/i,"").replace(/ · /g," ");
-      return name+(matchup?" ("+matchup+")":"");
+      return name.replace(/\s+money\s*line$/i," Moneyline")+(matchup?" ("+matchup+")":"");
     }).filter(Boolean).join("\n");
   }
   function estimate(legs, mode, stake) {
@@ -52,6 +62,6 @@
     }
     return { total, returned, profit: returned - total };
   }
-  if (typeof module === "object" && module.exports) module.exports = { estimate, milestones, cleanDraft, draftPick, quickPickText };
-  else root.BGSlipReview = { estimate, milestones, cleanDraft, draftPick, quickPickText };
+  if (typeof module === "object" && module.exports) module.exports = { estimate, milestones, cleanDraft, draftPick, moneylineMatchup, quickPickText };
+  else root.BGSlipReview = { estimate, milestones, cleanDraft, draftPick, moneylineMatchup, quickPickText };
 })(typeof window === "undefined" ? globalThis : window);
