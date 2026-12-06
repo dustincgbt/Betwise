@@ -55,10 +55,11 @@
     const entries=new Map();
     for(const row of eligible){
       if(!row?.eventId||!Array.isArray(row.stats))continue;
-      const date=Date.parse(data.events?.[row.eventId]?.gameDate);
+      const event=data.events?.[row.eventId];
+      const date=Date.parse(event?.gameDate);
       if(!Number.isFinite(date)||date>=now)continue;
       const key=String(row.eventId);
-      if(!entries.has(key))entries.set(key,{date,stats:row.stats});
+      if(!entries.has(key))entries.set(key,{date,stats:row.stats,event});
     }
     return [...entries.values()].sort((a,b)=>a.date-b.date).slice(-LIMIT);
   }

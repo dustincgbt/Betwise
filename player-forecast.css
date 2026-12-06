@@ -12,3 +12,21 @@
 .bg-redesign #ai-predictions .match-player-area {margin-bottom:0}
 .bg-redesign .ai-predictions-jump a {display:inline-flex;align-items:center;min-height:44px}
 .bg-redesign #matchup-builder {scroll-margin-top:9rem}
+
+.bg-redesign .bg-line-lab {border:1px solid #3f3f3f;border-radius:14px;padding:1rem;background:#171717;color:#fff;min-width:0}
+.bg-redesign .bg-line-lab h4 {margin:.35rem 0;font-size:1.25rem;color:#fff}
+.bg-redesign .bg-line-lab p {margin:.5rem 0;color:#b2b2b2;font-size:.9rem}
+.bg-redesign .bg-line-lab .bg-line-controls {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:.65rem;margin:.9rem 0}
+.bg-redesign .bg-line-lab label {margin:0!important;align-content:start;font-size:.83rem;color:#e8e8e8;min-width:0}
+.bg-redesign .bg-line-lab :is(input,select) {width:100%;min-height:44px;background:#242424;border-color:#555;color:#fff;font-size:16px;padding:.45rem}
+.bg-redesign .bg-line-lab .bg-line-summary {border-left:3px solid #e1b914;background:#252525;padding:.6rem;color:#fff;font-weight:700}
+.bg-redesign .bg-line-lab summary {cursor:pointer;color:#e1b914;padding:.55rem 0;min-height:44px}
+.bg-redesign .bg-line-game-list {list-style:none;padding:0;display:grid;gap:.25rem;margin:0;font-size:.85rem}
+.bg-redesign .bg-line-game-list li {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:.65rem;align-items:center;border-top:1px solid #3f3f3f;padding:.6rem 0}
+.bg-redesign .bg-line-bar {height:.35rem;background:#3f3f3f;border-radius:5px;overflow:hidden}
+.bg-redesign .bg-line-bar > span {display:block;height:100%;background:#e1b914}
+@media(max-width:520px) {
+ .bg-redesign .bg-line-lab {padding:.75rem}
+ .bg-redesign .bg-line-game-list li {grid-template-columns:minmax(0,1fr) auto}
+ .bg-redesign .bg-line-game-list .bg-line-bar {grid-column:1/-1;grid-row:2}
+}
