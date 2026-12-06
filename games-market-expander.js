@@ -68,6 +68,16 @@
     }
     return [...groups.values(),...boards].sort(rank)[0]||listed(null,competition,league);
   }
+  // Compare both sides of the same provider's two-way moneyline.
+  // Do not infer win probabilities from a spread, total, or one-sided quote.
+  function moneylineOutlook(rows){
+    if(!Array.isArray(rows)||rows.length!==2)return null;
+    const prices=rows.map(row=>price(row?.markets?.[2]?.price));
+    if(prices.some(p=>p===null))return null;
+    const implied=prices.map(p=>p<0 ? -p/(-p+100) : 100/(p+100));
+    const shares=implied.map(p=>p/(implied[0]+implied[1]));
+    return {shares,favorite:prices[0]===prices[1]||Math.abs(shares[0]-shares[1])<1e-9 ? null : shares[0]>shares[1]?0:1};
+  }
   function summaryOdds(event,competition,payload){
     if(!Array.isArray(payload?.pickcenter))return [];
     const requested=String(event?.id??"");
@@ -138,7 +148,7 @@
     });
     return true;
   }
-  const api={marketBoard,summaryOdds,expand};
+  const api={marketBoard,moneylineOutlook,summaryOdds,expand};
   if(typeof module==="object"&&module.exports)module.exports=api;
   else scope.BGGameMarkets=api;
 })(globalThis);

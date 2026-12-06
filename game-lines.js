@@ -27,13 +27,14 @@
       head.append(h);
     }
     const body = table.createTBody();
-    for (const row of rows) {
+    const favorite = demo ? null : window.BGGameMarkets?.moneylineOutlook(rows)?.favorite;
+    for (const [rowIndex, row] of rows.entries()) {
       const tr = body.insertRow();
       const team = n("th", row.team);
       team.scope = "row";
       if (row.fullTeam) team.title = row.fullTeam;
       tr.append(team);
-      for (const m of row.markets) {
+      for (const [marketIndex, m] of row.markets.entries()) {
         const td = tr.insertCell();
         if (!m) {
           const blank = n("span", "—", "game-price-empty");
@@ -52,7 +53,9 @@
           control.addEventListener("click", () => onLocal?.(m, control));
         }
         control.append(n("strong", m.line || "Win"));
-        control.setAttribute("aria-label", m.name +
+        const role = marketIndex === 2 && favorite != null ? (rowIndex === favorite ? "Favorite" : "Underdog") : "";
+        if (role) control.append(n("small", role, "moneyline-side"));
+        control.setAttribute("aria-label", m.name + (role ? ", " + role.toLowerCase() : "") +
           (demo ? ". Try preview selection" : href ? ". Open in " + m.book + " (new tab)" : ". Add to research slip"));
         td.append(control);
       }
