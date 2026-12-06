@@ -66,7 +66,7 @@
 .bg-redesign .tracked-player .tracked-remove {background:transparent;color:#b4c5ce}
 .bg-redesign .tracked-panel [role=status]:not(:empty) {margin:.5rem 0 0}
 .bg-redesign .follow-player {margin:.5rem 0 1rem}
-.bg-redesign .follow-player[aria-pressed=true] {background:#223e33;border-color:#65e6ae;color:#a4f2d7}
+.bg-redesign .follow-player[aria-pressed=true] {background:#223e33;border-color:#f4ca26;color:#ffe187}
 .bg-redesign .slip-workbench h3 {margin:0}
 .bg-redesign .slip-actions {display:flex;flex-wrap:wrap;gap:.5rem}
 .bg-redesign .slip-workbench details {margin-top:.85rem}
@@ -85,7 +85,7 @@
 .bg-redesign .slip-pick strong,.bg-redesign .dk-market-row strong {display:block;overflow-wrap:anywhere}
 .bg-redesign .slip-pick span,.bg-redesign .dk-market-row span {display:block;color:#bdd0da;font-size:.88rem;margin-top:.3rem}
 .bg-redesign .slip-pick-aside {text-align:right}
-.bg-redesign .slip-pick .slip-price {font-size:1.12rem;font-weight:800;color:#a6f5d3;margin-top:0}
+.bg-redesign .slip-pick .slip-price {font-size:1.12rem;font-weight:800;color:#f4ca26;margin-top:0}
 .bg-redesign .slip-pick button {margin-top:.2rem;padding:.32rem .5rem;font-size:.85rem;color:#c4d3da;background:transparent;border-color:transparent}
 .bg-redesign .slip-empty {padding:1.1rem 0 .8rem;color:#bdd0da;margin:0}
 .bg-redesign .slip-bottom {padding:1rem;background:#12202e}
@@ -107,11 +107,11 @@
 .bg-redesign #slip-demo-dialog {width:min(640px,calc(100% - 20px));max-height:calc(100dvh - 28px);overflow:auto;background:#142231;color:#f4f8fa;border:1px solid #496171;border-radius:16px;padding:1rem}
 .bg-redesign #slip-demo-dialog::backdrop {background:rgba(6,15,23,.75)}
 .bg-redesign #slip-demo-dialog h2 {margin:.45rem 0;font-size:clamp(1.3rem,5vw,1.8rem)}
-.bg-redesign #slip-demo-dialog .tracked-heading p {margin:0;color:#a9f3d3;font-weight:730}
+.bg-redesign #slip-demo-dialog .tracked-heading p {margin:0;color:#ffe187;font-weight:730}
 .bg-redesign #slip-demo-dialog h3 {margin:0 0 .3rem}
 .bg-redesign #slip-demo-dialog button {margin:.2rem .35rem .2rem 0;min-height:42px}
 .bg-redesign #slip-demo-dialog button[disabled] {opacity:.55;cursor:not-allowed}
-.bg-redesign #slip-demo-dialog button[aria-pressed="true"] {background:#204b3b;border-color:#82e7bb;color:#c2f9df}
+.bg-redesign #slip-demo-dialog button[aria-pressed="true"] {background:#204b3b;border-color:#e0b83a;color:#ffe187}
 .bg-redesign .slip-demo-card {background:#1a2c3c;border:1px solid #395469;border-radius:12px;padding:.75rem;margin:.65rem 0}
 .bg-redesign .slip-demo-card p {margin:.38rem 0}
 .bg-redesign .slip-demo-card .slip-pick:last-child {border-bottom:0}

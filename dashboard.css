@@ -1,8 +1,8 @@
 :root {
   color-scheme: dark;
   --bg:#080e15; --card:#111b26; --panel:#152332; --line:#2b3c4b;
-  --ink:#eef5f4; --muted:#9fb2c1; --mint:#a2f6c3;
-  --amber:#f5c66c; --accent-ink:#09281b; --radius:16px;
+  --ink:#eef5f4; --muted:#9fb2c1; --mint:#f4ca26;
+  --amber:#f5c66c; --accent-ink:#241b03; --radius:16px;
 }
 .bg-redesign { background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
 .bg-redesign h1,.bg-redesign h2,.bg-redesign h3 {line-height:1.14;letter-spacing:-.026em}
@@ -18,10 +18,10 @@
 .bg-redesign header small {font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);text-align:right;white-space:normal}
 .bg-redesign main {max-width:1236px;padding:28px 22px 65px}
 .bg-redesign .dash-hero {position:relative;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(248px,.78fr);align-items:center;gap:38px;overflow:hidden;border:1px solid #283b44;border-radius:24px;padding:36px 42px;background:radial-gradient(ellipse at 90% 90%,#234c3c95 0,transparent 62%),linear-gradient(120deg,#111b27 30%,#12252a 100%);}
-.bg-redesign .dash-hero::before {content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background-image:linear-gradient(#b3facc11 1px,transparent 1px),linear-gradient(90deg,#b3facc11 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(90deg,transparent 20%,#000)}
+.bg-redesign .dash-hero::before {content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background-image:linear-gradient(#f4ca2611 1px,transparent 1px),linear-gradient(90deg,#f4ca2611 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(90deg,transparent 20%,#000)}
 .bg-redesign .hero-copy,.bg-redesign .feed-summary {position:relative;min-width:0}
 .bg-redesign .eyebrow {display:inline-flex;align-items:center;gap:8px;font:750 11px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.15em;color:var(--mint);text-transform:uppercase;}
-.bg-redesign .status-dot {width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px #a2f6c32a}
+.bg-redesign .status-dot {width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px #f4ca262a}
 .bg-redesign .dash-hero h1 {font-size:clamp(38px,6vw,76px);line-height:.99;letter-spacing:-.067em;margin:15px 0;color:var(--ink);font-weight:820}
 .bg-redesign .dash-hero h1 em {font-style:normal;color:var(--mint)}
 .bg-redesign .dash-hero .intro {font-size:clamp(14px,1.6vw,17px);max-width:48ch;margin:0 0 22px;color:#bed0da}
@@ -31,7 +31,7 @@
 .bg-redesign button:hover:not(:disabled) {background:#2c455a;border-color:#7392a2}
 .bg-redesign button:disabled {opacity:.52;cursor:not-allowed}
 .bg-redesign .hero-primary,.bg-redesign #feed-load,.bg-redesign #addleg,.bg-redesign #propadd {background:var(--mint);color:var(--accent-ink);border-color:var(--mint)}
-.bg-redesign .hero-primary:hover,.bg-redesign #feed-load:hover,.bg-redesign #addleg:hover,.bg-redesign #propadd:hover {background:#b8ffd2;color:#0a2118;border-color:#b8ffd2}
+.bg-redesign .hero-primary:hover,.bg-redesign #feed-load:hover,.bg-redesign #addleg:hover,.bg-redesign #propadd:hover {background:#ffdc57;color:#241b03;border-color:#ffdc57}
 .bg-redesign .hero-primary span {padding-left:7px}
 .bg-redesign .hero-secondary {background:#101d28;border-color:#49606b}
 .bg-redesign .feed-summary {border:1px solid #3c5b58;background:#101f27db;padding:17px;border-radius:var(--radius)}
@@ -46,7 +46,7 @@
 .bg-redesign .league-strip h2 {margin:0 0 8px 3px}
 .bg-redesign #sportsbar {display:flex;overflow-x:auto;gap:7px;padding:3px 4px 10px;scrollbar-width:thin}
 .bg-redesign #sportsbar button {white-space:nowrap;min-height:44px;font-size:13px;padding:8px 12px;background:#14212d;color:var(--ink);border:1px solid var(--line)}
-.bg-redesign #sportsbar button[aria-pressed=true] {background:#264738;color:var(--mint);border-color:#88d2a5;box-shadow:none}
+.bg-redesign #sportsbar button[aria-pressed=true] {background:#264738;color:var(--mint);border-color:#e0b83a;box-shadow:none}
 .bg-redesign nav#nav {scroll-margin-top:79px;top:66px;z-index:4;margin:2px 0 18px;padding:7px;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#111b27f4;border:1px solid #28394c;border-radius:13px}
 .bg-redesign nav#nav button {min-height:44px;background:transparent;border:1px solid transparent;color:#bad0df;padding:8px 4px}
 .bg-redesign nav#nav button[aria-pressed=true] {color:var(--ink);background:#263949;border-color:#41576a}
@@ -117,8 +117,8 @@
   }
   .bg-redesign .mobile-league-picker::after {
     content:"";position:absolute;right:19px;top:50%;width:8px;height:8px;
-    border-right:2px solid #a6f5d3;border-bottom:2px solid #a6f5d3;
+    border-right:2px solid #f4ca26;border-bottom:2px solid #f4ca26;
     transform:translateY(-68%) rotate(45deg);pointer-events:none
   }
-  .bg-redesign .mobile-league-picker select:focus-visible {outline:2px solid #a6f5d3;outline-offset:2px}
+  .bg-redesign .mobile-league-picker select:focus-visible {outline:2px solid #f4ca26;outline-offset:2px}
 }

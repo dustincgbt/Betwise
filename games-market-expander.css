@@ -5,7 +5,7 @@
   min-height:44px;padding:.65rem .75rem;color:#edf8f4;font-weight:750;cursor:pointer;
 }
 .bg-redesign .game-market-expander summary:focus-visible {
-  outline:2px solid #a6f5d3;outline-offset:3px;border-radius:9px;
+  outline:2px solid #f4ca26;outline-offset:3px;border-radius:9px;
 }
 .bg-redesign .game-market-expander-body {padding:0 .72rem .75rem}
 .bg-redesign .game-market-expander-table {overflow-x:auto}
