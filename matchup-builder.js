@@ -31,7 +31,7 @@ window.BGMatchups = (() => {
   }
   function resetMatch(){
     matchToken++;rosterToken++;playerToken++;picked=null;
-    cardHost.replaceChildren();props.hidden=true;playerPanel.replaceChildren();byId("match-prop-added").textContent="";
+    cardHost.replaceChildren();props.hidden=true;playerPanel.replaceChildren();
     config.draftKings?.(null);
   }
   function sync(newLeague){
@@ -184,8 +184,8 @@ window.BGMatchups = (() => {
       card.insertBefore(box,card.lastElementChild);project(event,c,box,token,saved);
     }
     cardHost.append(card);
-    status.textContent=gameState(event)==="pre"?"Choose a player to compare more prop categories.":"Game in progress · pregame odds may not be available.";
-    config.draftKings?.(picked,{open:fromScoreboard});
+    status.textContent=gameState(event)==="pre"?"Open More selections on the card for listed player props.":"Game in progress · pregame odds may not be available.";
+    config.draftKings?.(picked,{open:fromScoreboard,host:card});
     choices(sideMenu,"Choose a roster");choices(playerMenu,"Choose a player");
     t.forEach(x=>sideMenu.add(new Option(x.displayName||x.name||"Team",x.id)));
     sideMenu.disabled=!t.length;props.hidden=!t.length;
@@ -229,7 +229,7 @@ window.BGMatchups = (() => {
       playerMenu.disabled=!rosterPlayers.length;
       playerStatus.textContent=rosterPlayers.length?"Pick a player to see their available stat projections.":"No player roster is listed for this team.";
     }catch{
-      if(token===rosterToken)playerStatus.textContent="Couldn’t load the roster just now. You can still enter a pick manually.";
+      if(token===rosterToken)playerStatus.textContent="Couldn’t load the roster just now. Listed game lines may still be available.";
     }
   }
   async function choosePlayer(){
@@ -242,11 +242,11 @@ window.BGMatchups = (() => {
       const d=await config.get(config.core+match.league+"/athletes/"+encodeURIComponent(id)+"/gamelog");
       if(token!==playerToken||match!==picked)return;
       const h=n("h4",athlete.name+" · Prop research");
-      playerPanel.append(h,n("p","Projections are research estimates. Enter the exact sportsbook line and odds to add a manual pick.","line-meta"));
+      playerPanel.append(h,n("p","Projections are research estimates. Use listed prices in the game card to add picks.","line-meta"));
       config.forecast(d,playerPanel,athlete);
-      playerStatus.textContent="Choose a stat to add to your slip.";
+      playerStatus.textContent="Read the estimates below, then use the game card to save listed picks.";
     }catch{
-      if(token===playerToken)playerStatus.textContent="Recent stats are unavailable for this player. You can still add a manual pick.";
+      if(token===playerToken)playerStatus.textContent="Recent stats are unavailable for this player.";
     }
   }
   teamMenu.onchange=chooseTeam;

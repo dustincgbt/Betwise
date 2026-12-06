@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {forecast,games,stat,compare}=require('../player-forecast.js');
+const {forecast,games,stat}=require('../player-forecast.js');
 test('short history is only a basic estimate, never a displayed reliability score',()=>{
  assert.equal(forecast([1,2]),null);
  assert.deepEqual(forecast([0,5,10]),{prediction:5,method:'Recent average',games:3,low:0,high:10,error:null,tested:0});
@@ -26,11 +26,4 @@ test('recorded games are ordered and deduplicated; future and preseason rows are
  assert.deepEqual(rows.map(e=>e.stats[0]),['2','4','0']);
  assert.equal(stat(rows,0).prediction,2);
  assert.equal(stat(rows,1),null);
-});
-test('line comparisons report gaps and past error, not a recommended side',()=>{
- const m={prediction:55.4,error:4.2};
- assert.deepEqual(compare(m,'52.5'),{difference:2.9,withinError:true});
- assert.deepEqual(compare(m,'62.5'),{difference:-7.1,withinError:false});
- assert.deepEqual(compare({prediction:55.4,error:null},'55.4'),{difference:0,withinError:null});
- for(const x of ['',' ','-1','no'])assert.equal(compare(m,x),null);
 });

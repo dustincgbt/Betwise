@@ -29,3 +29,10 @@ test("price chips group over and under without merging different odds lines",()=
  assert.equal(board.cards(offers,rows,"RB").length,0);
  assert.equal(board.cards(offers,rows,"Other")[0].name,"Unknown Name");
 });
+test("listed prices preserve each sportsbook rather than combining opposing choices across books",()=>{
+ const o={player:"C.J. Stroud",market:"Passing yards",line:218.5,side:"Over",price:-112,book:"FanDuel"};
+ const quote=board.cards([o,{...o,side:"Under",book:"DraftKings"}],rows,"QB");
+ assert.equal(quote.length,2);
+ assert.equal(quote.find(x=>x.book==="FanDuel").offers[0].side,"Over");
+ assert.equal(quote.find(x=>x.book==="DraftKings").offers[0].side,"Under");
+});

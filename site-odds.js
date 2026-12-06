@@ -87,7 +87,7 @@
         list.replaceChildren();
         more.hidden = true;
         search.disabled = true;
-        status.textContent = "The feed couldn’t load. Try again in a minute, or use manual entry below.";
+        status.textContent = "The feed couldn’t load. Try again in a minute.";
       }
     } finally {
       clearTimeout(timeout);
