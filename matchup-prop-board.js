@@ -1,0 +1,56 @@
+(function(root){
+  "use strict";
+  const normalize=s=>String(s||"").toLowerCase().normalize("NFKD").replace(/\p{Diacritic}/gu,"").replace(/[^a-z0-9]+/g," ").trim();
+  const preferred={football:"QB RB FB WR TE K P OL OT OG C G T DE DT NT DL EDGE LB OLB ILB MLB CB DB S FS SS LS",basketball:"PG SG G SF PF F C G-F F-C",baseball:"SP RP P C 1B 2B 3B SS LF CF RF OF DH IF DP UT",hockey:"C LW RW F D G"};
+  const names={QB:"Quarterbacks",RB:"Running backs",FB:"Fullbacks",WR:"Wide receivers",TE:"Tight ends",K:"Kickers",P:"Pitchers or punters",PG:"Point guards",SG:"Shooting guards",G:"Guards",SF:"Small forwards",PF:"Power forwards",F:"Forwards",C:"Centers or catchers",LW:"Left wings",RW:"Right wings",D:"Defense",SP:"Starting pitchers",RP:"Relief pitchers",OF:"Outfielders",IF:"Infielders"};
+  function roster(data,team){
+    const raw=(data?.athletes||data?.team?.athletes||[]);
+    if(!Array.isArray(raw))return [];
+    const rows=raw.flatMap(a=>Array.isArray(a?.items)?a.items:[a]).map(a=>a?.athlete||a);
+    const result=new Map();
+    for(const a of rows){
+      const id=String(a?.id||""),name=a?.displayName||a?.fullName;
+      if(!/^\d{1,18}$/.test(id)||typeof name!=="string"||!name.trim())continue;
+      const p=String(a.position?.abbreviation||"").toUpperCase().trim();
+      const position=/^[A-Z0-9-]{1,7}$/.test(p)?(p==="HB"?"RB":p):"Other";
+      if(!result.has(id))result.set(id,{id,name,position,teamId:String(team.id),team:team.abbreviation||team.shortDisplayName||team.displayName||""});
+    }
+    return [...result.values()];
+  }
+  function firstInitial(s){const [first,...rest]=normalize(s).split(" ");return first&&rest.length?first[0]+" "+rest.join(" "):"";}
+  function identify(label,players){
+    const exact=players.filter(p=>normalize(p.name)===normalize(label));
+    if(exact.length)return exact.length===1?exact[0]:null;
+    const alias=firstInitial(label);
+    const partial=alias?players.filter(p=>firstInitial(p.name)===alias):[];
+    return partial.length===1?partial[0]:null;
+  }
+  function tabs(players,offers,league){
+    const group=new Set([...players.map(p=>p.position),...offers.map(o=>identify(o.player,players)?.position||"Other")]);
+    const order=(preferred[String(league).split("/")[0]]||"").split(" ");
+    const number=x=>x==="Other"?1000:order.includes(x)?order.indexOf(x):999;
+    return [...group].sort((a,b)=>number(a)-number(b)||a.localeCompare(b));
+  }
+  function tabName(position,league){
+    if(position==="C")return league.startsWith("baseball/")?"Catchers":"Centers";
+    if(position==="G"&&league==="hockey/nhl")return "Goaltenders";
+    if(position==="P")return league.startsWith("baseball/")?"Pitchers":"Punters";
+    return names[position]||position;
+  }
+  function cards(offers,players,position){
+    const group=new Map();
+    for(const o of offers){
+      const p=identify(o.player,players),pos=p?.position||"Other";
+      if(position!=="All"&&position!==pos)continue;
+      const key=JSON.stringify([p?.id||normalize(o.player),o.market,o.line]);
+      if(!group.has(key))group.set(key,{name:p?.name||o.player,team:p?.team||"",position:pos,market:o.market,line:o.line,offers:[]});
+      const choices=group.get(key).offers;
+      if(!choices.some(x=>x.side===o.side))choices.push(o);
+    }
+    return [...group.values()].sort((a,b)=>a.name.localeCompare(b.name)||a.market.localeCompare(b.market)||a.line-b.line)
+      .map(x=>({...x,offers:x.offers.sort((a,b)=>a.side==="Over"?-1:b.side==="Over"?1:0)}));
+  }
+  const api={roster,identify,tabs,tabName,cards};
+  if(typeof module==="object"&&module.exports)module.exports=api;
+  else root.BGMatchupPropBoard=api;
+})(globalThis);
