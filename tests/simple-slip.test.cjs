@@ -18,6 +18,7 @@ function simulate(input=[]){
     return els.get(id);
   };
   const env={legs:[...input],$,node:make,window:{},BGSlip:{update(){}},activeGameLink(){},
+    active:'slip',slipLineCheck:{note(){return make('div','Saved line check')},refresh(){}},
     localStorage:{setItem(key,value){calls.push([key,JSON.parse(value)])}}};
   vm.runInNewContext("const reviewHeading=$('saved-picks-title');"+script+"\ncalculate();",env);
   return {$,env,calls};
