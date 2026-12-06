@@ -39,3 +39,28 @@
   .bg-redesign #slip .slip-sources a,.bg-redesign #slip #quickpick-fallback a {min-height:44px}
   .bg-redesign #slip:has(:is(input,textarea):focus) .review-bar {display:none}
 }
+
+/* The builder stays in place while the slip updates. */
+.bg-redesign #slip .slip-path {display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
+.bg-redesign #slip .slip-path button {display:inline-flex;gap:.5rem;align-items:center;min-height:44px;padding:.45rem .7rem;background:#1e1e1e;border:1px solid #3f3f3f;color:#fff}
+.bg-redesign #slip .slip-path button > span:first-child {display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:#e1b914;color:#000;font-size:.85rem}
+.bg-redesign #slip :is(.slip-layout,.slip-layout>*) {min-width:0}
+.bg-redesign #slip .slip-layout {display:grid;gap:1rem;align-items:start}
+.bg-redesign #slip .slip-layout #saved-picks {margin:0;min-width:0}
+.bg-redesign #slip #matchup-builder {scroll-margin-top:10rem}
+.bg-redesign #slip .slip-head .section-title {margin:0}
+.bg-redesign #slip .slip-empty {display:grid;justify-items:start;gap:.25rem;padding:.6rem 0}
+.bg-redesign #slip .slip-empty p,.bg-redesign #slip .slip-review-note {margin:0 0 .5rem;font-size:.88rem;color:#b2b2b2}
+.bg-redesign #slip .slip-bottom .slip-actions {grid-template-columns:minmax(0,1fr)}
+.bg-redesign #slip .slip-actions button {min-height:44px}
+.bg-redesign #slip .slip-actions button#copyslip.slip-secondary-copy {background:#242424;color:#fff;border-color:#525252}
+.bg-redesign #slip .slip-actions button#open-dk {background:#e1b914;color:#000;border-color:#e1b914}
+.bg-redesign #slip .slip-draft-note {color:#e1b914}
+.bg-redesign #slip .slip-undo-area {display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin:.5rem .8rem;border-top:1px solid #3f3f3f;padding-top:.5rem;color:#fff}
+.bg-redesign #slip #copystatus textarea {display:block;max-width:100%;width:100%;min-height:5rem;font:inherit}
+.bg-redesign #slip .slip-visually-hidden {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:1000px) {
+  .bg-redesign #slip .slip-layout {grid-template-columns:minmax(0,1fr) minmax(300px,355px)}
+  .bg-redesign #slip .slip-layout #saved-picks {position:sticky;top:5.5rem;max-height:calc(100vh - 6.5rem);overflow:auto;scrollbar-gutter:stable}
+  .bg-redesign #slip #slip-review-bar {display:none}
+}
