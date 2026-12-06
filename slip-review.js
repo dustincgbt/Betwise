@@ -1,6 +1,36 @@
 (function(root) {
   "use strict";
+  const cleanText=(value,max)=>typeof value==="string"?value.replace(/[\x00-\x1f\x7f]/g," ").trim().slice(0,max):"";
+  function milestones(stat,prediction){
+    if(typeof stat!=="string"||!Number.isFinite(prediction)||Math.abs(prediction)>100000)return [];
+    const step=/passing yards/i.test(stat)?25:/yards/i.test(stat)?10:1;
+    const center=Math.max(2*step,Math.round(prediction/step)*step);
+    return [center-step,center,center+step];
+  }
+  function cleanDraft(draft){
+    if(!draft||!Number.isSafeInteger(draft.threshold)||draft.threshold<1||draft.threshold>100050)return null;
+    const player=cleanText(draft.player,120),stat=cleanText(draft.stat,95);
+    if(!player||!stat)return null;
+    return {player,stat,threshold:draft.threshold};
+  }
+  function draftPick(player,stat,threshold,game){
+    const data=cleanDraft({player,stat,threshold});
+    if(!data||!/^\d{1,20}$/.test(String(game?.id)))return null;
+    const match=cleanText(game.matchup,160);
+    const name=data.player+" · "+data.threshold+"+ "+data.stat;
+    return {name,p:null,event:String(game.id),matchup:match||null,
+      propKey:"draft/"+game.id+"/"+JSON.stringify([data.player,data.stat,data.threshold]),draft:data};
+  }
+  function quickPickText(legs){
+    return legs.map(l=>{
+      const draft=cleanDraft(l.draft), matchup=cleanText(l.matchup,160);
+      const name=draft?draft.player+" "+draft.threshold+"+ "+draft.stat:
+        cleanText(l.name,300).replace(/\s*\((?:DraftKings|FanDuel|BetMGM|Caesars|Fanatics|TheScore US)\)$/i,"").replace(/ · /g," ");
+      return name+(matchup?" ("+matchup+")":"");
+    }).filter(Boolean).join("\n");
+  }
   function estimate(legs, mode, stake) {
+    if(legs.some(l=>l.draft))return {message:"Draft selections have no sportsbook odds."};
     if (!legs.length) return { message: "Add a pick to see an estimate." };
     if (mode === "parlay") {
       if (legs.length < 2) return { message: "Add another pick to compare a parlay." };
@@ -22,6 +52,6 @@
     }
     return { total, returned, profit: returned - total };
   }
-  if (typeof module === "object" && module.exports) module.exports = { estimate };
-  else root.BGSlipReview = { estimate };
+  if (typeof module === "object" && module.exports) module.exports = { estimate, milestones, cleanDraft, draftPick, quickPickText };
+  else root.BGSlipReview = { estimate, milestones, cleanDraft, draftPick, quickPickText };
 })(typeof window === "undefined" ? globalThis : window);

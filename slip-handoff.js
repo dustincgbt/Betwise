@@ -186,7 +186,7 @@ window.BGSlip = (() => {
     const quoteFocus=focused?.dataset.localQuote,groupFocus=focused?.dataset.marketKey;
     list.replaceChildren();
     function marketRow(player,m){
-      const row=el("div",null,"dk-market-row"),label=el("div",(groupView?m.book:m.market+" · "+m.book),"dk-market-label"),buttons=el("div",null,"dk-quote-actions");
+      const row=el("div",null,"dk-market-row"),label=el("div",groupView?"":m.market,"dk-market-label"),buttons=el("div",null,"dk-quote-actions");
       if(comparison)label.append(el("span",m.delta===0?" · Same line as projection":" · "+Math.abs(m.delta).toFixed(1)+(m.delta>0?" above projection":" below projection"),"dk-market-distance"));
       for(const o of m.offers){
         const b=el("button",null,"dk-quote"); b.type="button";
@@ -194,18 +194,18 @@ window.BGSlip = (() => {
         if(o.offer)b.dataset.quote=quoteId(o.offer.id,o.offer.points);
         else b.dataset.quote=b.dataset.localQuote;
         b.dataset.canUpgrade=String(Boolean(o.offer&&current.some(p=>p.propKey===b.dataset.localQuote&&!p.dk)));
-        const price=(o.price>0?"+":"")+o.price;
-        b.append(el("span",(o.side==="Over"?"Over ":"Under ")+o.line,"dk-quote-line"),
-          el("strong",price),el("span","","dk-quote-state"));
+        const milestone=nflGame()&&o.side==="Over"&&o.line>=0&&o.line%1===.5;
+        b.append(el("span",milestone?(o.line+.5)+"+":(o.side==="Over"?"Over ":"Under ")+o.line,"dk-quote-line"),
+          el("span","","dk-quote-state"));
         const stale=(o.offer?.until||o.until)<=Date.now();
         b.disabled=stale||!isPregame();
-        b.setAttribute("aria-label",(b.disabled?"Expired price for ":"Add ")+player.name+" "+o.side+" "+o.line+" "+m.market+" at "+price);
+        b.setAttribute("aria-label",(b.disabled?"Expired price for ":"Add ")+player.name+" "+o.side+" "+o.line+" "+m.market);
         if(stale)b.title="Last seen price. Wait for a fresh line before adding.";
 
         b.onclick=()=>{
           if(!isPregame()||(o.offer?.until||o.until)<=Date.now()){pickStatus.textContent="This price is no longer available to add. Refresh odds for a current line.";return;}
           const added=addPick?.({
-            name:player.name+" · "+o.side+" "+o.line+" "+m.market+" ("+o.book+")",
+            name:player.name+" · "+o.side+" "+o.line+" "+m.market,
             matchup:o.matchup,p:o.price,event:currentGame.id,propKey:b.dataset.localQuote,
             ...(o.offer?{dk:{href:o.href,offer:o.offer}}:{})
           });
@@ -214,7 +214,7 @@ window.BGSlip = (() => {
         };
         buttons.append(b);
       }
-      row.append(label,buttons);return row;
+      if(!groupView)row.append(label);row.append(buttons);return row;
     }
     const scope=BOARD_SPORTS[currentGame.league], available=compareRows.some(p=>p.markets.length>0);
     function renderPlayer(player){
@@ -227,7 +227,13 @@ window.BGSlip = (() => {
         header.append(stats);
       }
       row.append(header);
-      if(player.markets.length)row.append(...player.markets.map(m=>marketRow(player,m)));
+      if(player.markets.length){
+        const selections=board.distinctSelections(player.markets,Date.now());
+        if(groupView){
+          const wrap=el("div",null,"dk-line-stack");
+          wrap.append(...selections.map(m=>marketRow(player,m)));row.append(wrap);
+        }else row.append(...selections.map(m=>marketRow(player,m)));
+      }
       else if(!pendingOdds&&!comparison)row.append(el("span",oddsNote.startsWith("Couldn’t load")?"Odds unavailable":"No listed odds","dk-player-empty"));
       return row;
     }
@@ -399,6 +405,16 @@ window.BGSlip = (() => {
       render();
     }
   }
+  function addStatDraft(player,stat,threshold){
+    if(!currentGame||!isPregame()||player?.eventKey!==currentGame.id||
+       !currentGame.teams.some(t=>String(t.id)===String(player.teamId)))return false;
+    const game=currentGame, names=["away","home"].map(side=>{
+      const t=game.teams.find(x=>x.homeAway===side);
+      return t?.displayName||t?.shortDisplayName||t?.abbreviation;
+    });
+    const item=BGSlipReview.draftPick(player.name,stat,threshold,{id:game.id,matchup:names.every(Boolean)?names.join(" @ "):""});
+    return Boolean(item&&addPick?.(item));
+  }
   function findClosest(player,market,target){
     const pos=String(player?.position||"").toUpperCase(),key=pos==="PK"?"K":pos==="HB"?"RB":pos;
     if(!currentGame||shelf.hidden||!isPregame()||!nflGame()||player?.eventKey!==currentGame.id||
@@ -433,5 +449,5 @@ window.BGSlip = (() => {
   byMarket.onclick=()=>{groupMode="market";render();};
   byPlayer.onclick=()=>{groupMode="player";render();};
   function connect(add,options={}){addPick=add;config=options;load.onclick=()=>{begin();if(nflGame()){requestSelected(true);render();}else loadPrices();};checkTransfer.onclick=()=>loadPrices(true);}
-  return {update,connect,choose,safeLink,forMatchup,findClosest};
+  return {update,connect,choose,safeLink,forMatchup,findClosest,addStatDraft};
 })();

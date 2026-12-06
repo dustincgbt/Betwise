@@ -51,9 +51,8 @@
           control.type = "button";
           control.addEventListener("click", () => onLocal?.(m, control));
         }
-        control.append(n("strong", m.line || signed(m.price)));
-        if (m.line) control.append(n("span", signed(m.price)));
-        control.setAttribute("aria-label", m.name + ", " + signed(m.price) +
+        control.append(n("strong", m.line || "Win"));
+        control.setAttribute("aria-label", m.name +
           (demo ? ". Try preview selection" : href ? ". Open in " + m.book + " (new tab)" : ". Add to research slip"));
         td.append(control);
       }
@@ -76,7 +75,7 @@
     const grid = marketTable(sample, {demo:true, onLocal(m, button) {
       grid.querySelectorAll("[aria-pressed]").forEach(el => el.setAttribute("aria-pressed", "false"));
       button.setAttribute("aria-pressed","true");
-      output.textContent = m.name + " (" + signed(m.price) + ") selected. With a matching live sportsbook link, this tap would open that selection in DraftKings. This sample stays here.";
+      output.textContent = m.name + " selected. With a matching live sportsbook link, this tap would open that selection in DraftKings. This sample stays here.";
     }});
     grid.querySelectorAll("button").forEach(el => el.setAttribute("aria-pressed", "false"));
     demoCard.querySelector("[data-sample-grid]").replaceWith(grid);

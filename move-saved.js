@@ -15,8 +15,12 @@
       pos:str(v.pos,24),jersey:str(v.jersey,12)};
   }
   function pick(v){
-    if(!v||!str(v.name,300)||!Number.isFinite(v.p)||Math.abs(v.p)<100||Math.abs(v.p)>10000000)return null;
-    return {name:str(v.name,300),p:v.p,propKey:str(v.propKey,300)||null};
+    if(!v||!str(v.name,300))return null;
+    const helpers=root.BGSlipReview||(typeof module==="object"&&module.exports?require("./slip-review.js"):null);
+    const draft=v.p===null?helpers?.cleanDraft(v.draft):null;
+    if(!draft&&(!Number.isFinite(v.p)||Math.abs(v.p)<100||Math.abs(v.p)>10000000))return null;
+    return draft?{name:str(v.name,300),p:null,draft,matchup:str(v.matchup,160)||null,propKey:str(v.propKey,300)||null}:
+      {name:str(v.name,300),p:v.p,propKey:str(v.propKey,300)||null};
   }
   function list(raw){
     try{const a=JSON.parse(raw||"[]");return Array.isArray(a)?a:[];}catch{return [];}

@@ -22,7 +22,7 @@
   function row(p, removable=false) {
     const wrap=make("div",null,"slip-pick"), l=make("div"), r=make("div",null,"slip-pick-aside");
     l.append(make("strong",p.name+" · "+p.line),make("span",p.eligible?"DraftKings · Sample odds":p.matchup));
-    r.append(make("span",p.price,"slip-price"));
+
     if(removable){const remove=button("Remove",()=>{chosen.delete(p.id);paint();focus()});remove.setAttribute("aria-label","Remove "+p.name);r.append(remove)}
     wrap.append(l,r);return wrap;
   }
@@ -34,12 +34,12 @@
     stepper.textContent=stages[stage];
     if(stage===0) {
       heading.textContent="Start with player research";
-      pane.append(make("p","Compare the next-game estimate with the sportsbook line. These example prices and projections are not current."));
+      pane.append(make("p","Compare the next-game estimate with the sportsbook line. These example lines and projections are not current."));
       for(const p of picks.slice(0,2)){
         const card=make("article",null,"slip-demo-card");
         card.append(make("h3",p.name),make("span",p.matchup,"slip-demo-muted"),
           make("p","Next-game estimate: "+p.estimate),make("p",p.form,"slip-demo-muted"));
-        const add=button(chosen.has(p.id)?"Added: "+p.line:p.line+" ("+p.price+")",()=>{
+        const add=button(chosen.has(p.id)?"Added: "+p.line:p.line,()=>{
           chosen.has(p.id)?chosen.delete(p.id):chosen.add(p.id);
           paint();
           pane.querySelector("[data-demo-pick='"+p.id+"']")?.focus();
@@ -62,7 +62,7 @@
       const open=button("Open in DraftKings (demo)",()=>move(2));
       open.disabled=unsupported||!current.length;
       const copy=button("Copy sample picks",async()=>{
-        const value=current.map(p=>p.name+" · "+p.line+" ("+p.price+")").join("\n");
+        const value=current.map(p=>p.name+" · "+p.line).join("\n");
         try{await navigator.clipboard.writeText(value);status.textContent="Sample picks copied. Nothing was sent to a sportsbook."}
         catch{const a=make("textarea");a.value=value;a.readOnly=true;a.setAttribute("aria-label","Sample picks to copy");pane.append(a);a.select()}
       },"slip-demo-secondary");

@@ -49,3 +49,9 @@
 .bg-redesign #dk-board .dk-market-count{display:inline-block;margin-left:.6rem;font-size:.82rem;color:#bed5cc}
 .bg-redesign #dk-board .dk-market-players{list-style:none;margin:0;padding:.1rem .45rem .45rem}
 .bg-redesign #dk-board .dk-market-players .dk-player-row{background:#203630}
+.bg-redesign #dk-board .dk-line-stack{display:flex;flex-wrap:wrap;align-items:stretch;gap:.35rem}
+.bg-redesign #dk-board .dk-line-stack .dk-market-row{padding:.1rem;border:0}
+.bg-redesign #dk-board .dk-line-stack .dk-quote{min-width:75px;flex:0 0 auto}
+.bg-redesign .bg-draft-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0}
+.bg-redesign .bg-draft-chips button{min-height:44px;padding:.3rem .6rem;background:#364821;border:1px solid #879e63;color:#effacc;font-weight:700}
+.bg-redesign .bg-draft-note {font-size:.88rem;color:#c8dccf}

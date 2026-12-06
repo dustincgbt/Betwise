@@ -153,7 +153,22 @@
     const order=key=>preferred.includes(key)?preferred.indexOf(key):preferred.length;
     return [...map.values()].sort((a,b)=>order(a.key)-order(b.key)||a.title.localeCompare(b.title));
   }
-  const api={roster,identify,tabs,tabName,cards,teamView,nflRoute,snapshotStore,freshMs,displayMs,forecastMarket,closestMarkets,marketGroups};
+  function distinctSelections(markets,now){
+    const map=new Map();
+    for(const m of markets){
+      const key=JSON.stringify([m.market,m.line]);
+      if(!map.has(key))map.set(key,{...m,offers:[]});
+      const group=map.get(key);
+      for(const o of m.offers){
+        const index=group.offers.findIndex(x=>x.side===o.side);
+        const score=x=>(x.offer?.until||x.until)>now?(x.offer?2:1):0;
+        if(index<0)group.offers.push(o);
+        else if(score(o)>score(group.offers[index]))group.offers[index]=o;
+      }
+    }
+    return [...map.values()];
+  }
+  const api={roster,identify,tabs,tabName,cards,teamView,nflRoute,snapshotStore,freshMs,displayMs,forecastMarket,closestMarkets,marketGroups,distinctSelections};
   if(typeof module==="object"&&module.exports)module.exports=api;
   else root.BGMatchupPropBoard=api;
 })(globalThis);
