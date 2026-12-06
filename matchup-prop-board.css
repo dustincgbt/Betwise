@@ -1,0 +1,23 @@
+.bg-redesign #dk-board {scroll-margin-top:8rem}
+.bg-redesign #dk-board summary {min-height:44px;padding:.5rem 0}
+.bg-redesign #dk-position-tabs {display:flex;flex-wrap:wrap;gap:.4rem;margin:.65rem 0}
+.bg-redesign #dk-position-tabs button {min-width:45px;min-height:44px;padding:.45rem .65rem;border:1px solid #456277;background:#1a3042;color:#dceaf1;font-size:.86rem}
+.bg-redesign #dk-position-tabs button[aria-pressed=true] {border-color:#7ee3b5;background:#22483c;color:#c2f9df}
+.bg-redesign #dk-board .dk-quote-actions {display:flex;gap:.4rem;align-items:stretch;flex-wrap:wrap}
+.bg-redesign #dk-board .dk-quote {display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:72px;min-height:52px;border:1px solid #56736b;background:#203c38;color:#d9faee;white-space:nowrap}
+.bg-redesign #dk-board .dk-quote[aria-pressed=true] {border-color:#8ef0bf;background:#28584a}
+.bg-redesign #dk-board .dk-quote span {margin:0;color:#c3e2d9;font-size:.77rem}
+.bg-redesign #dk-board .dk-quote strong {font-size:1.08rem}
+.bg-redesign #dk-board .dk-market-label {min-width:0}
+.bg-redesign #dk-board .dk-scope {font-size:.9rem;color:#b9cedb}
+.bg-redesign #dk-roster-research {margin:.75rem 0;display:flex;flex-wrap:wrap;gap:.6rem;align-items:end}
+.bg-redesign #dk-roster-research label {min-width:0;flex:1 1 12rem}
+.bg-redesign #dk-roster-research select {width:100%;min-width:0}
+.bg-redesign #dk-roster-research button,.bg-redesign #dk-load {min-height:44px}
+.bg-redesign #dk-pick-status:empty {display:none}
+.bg-redesign #dk-pick-status {color:#b2f6d4}
+@media(max-width:460px){
+ .bg-redesign #dk-board .dk-market-row {grid-template-columns:minmax(0,1fr)}
+ .bg-redesign #dk-board .dk-quote {min-width:80px;flex:1 1 0}
+ .bg-redesign #dk-roster-research label {flex-basis:100%}
+}

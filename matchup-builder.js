@@ -177,7 +177,7 @@ window.BGMatchups = (() => {
     }
     if(token!==matchToken)return;
     const t=c.competitors.map(x=>({...x.team,id:teamId(x),homeAway:x.homeAway})).filter(x=>x.id);
-    picked={id:String(e.id),league:l,teams:t,startsAt:e.date};
+    picked={id:String(e.id),league:l,teams:t,startsAt:e.date,state:gameState(event)};
     const card=config.gameCard(event,c,l,true);
     if(gameState(event)==="pre"){
       const box=n("section",null,"line-projection");box.append(n("h4","Better Gamblers projection"),n("p","Checking recent scores…"));
@@ -185,11 +185,35 @@ window.BGMatchups = (() => {
     }
     cardHost.append(card);
     status.textContent=gameState(event)==="pre"?"Choose a player to compare more prop categories.":"Game in progress · pregame odds may not be available.";
-    if(gameState(event)==="pre")config.draftKings?.(picked);
+    config.draftKings?.(picked,{open:fromScoreboard});
     choices(sideMenu,"Choose a roster");choices(playerMenu,"Choose a player");
     t.forEach(x=>sideMenu.add(new Option(x.displayName||x.name||"Team",x.id)));
     sideMenu.disabled=!t.length;props.hidden=!t.length;
     if(t.some(x=>x.id===teamMenu.value)){sideMenu.value=teamMenu.value;chooseRoster()}
+  }
+  const rosterCache=new Map();
+  function getRoster(league,id){
+    if(typeof league!=="string"||!/^\d{1,18}$/.test(String(id)))return Promise.reject(Error("Invalid roster"));
+    const key=league+"/"+id, cached=rosterCache.get(key);
+    if(cached&&cached.until>Date.now())return cached.result;
+    if(rosterCache.size>=24)rosterCache.delete(rosterCache.keys().next().value);
+    const result=config.get(config.base+league+"/teams/"+encodeURIComponent(id)+"/roster").catch(error=>{
+      if(rosterCache.get(key)?.result===result)rosterCache.delete(key);
+      throw error;
+    });
+    rosterCache.set(key,{until:Date.now()+120000,result});
+    return result;
+  }
+  async function inspectPlayer(team,player){
+    const game=picked;
+    if(!game||!game.teams.some(t=>t.id===String(team)))return;
+    sideMenu.value=String(team);
+    await chooseRoster();
+    if(game!==picked||sideMenu.value!==String(team))return;
+    const heading=byId("ai-predictions-title");
+    if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});heading.closest("section").scrollIntoView({block:"start"});}
+    if(![...playerMenu.options].some(o=>o.value===String(player))){playerStatus.textContent="This player is no longer on the returned roster.";return;}
+    playerMenu.value=String(player);choosePlayer();
   }
   async function chooseRoster(){
     const token=++rosterToken, match=picked, id=sideMenu.value;
@@ -197,7 +221,7 @@ window.BGMatchups = (() => {
     if(!id||!match){playerStatus.textContent="Choose one of the teams in this matchup.";return}
     playerStatus.textContent="Loading the roster…";
     try{
-      const d=await config.get(config.base+match.league+"/teams/"+encodeURIComponent(id)+"/roster");
+      const d=await getRoster(match.league,id);
       if(token!==rosterToken||match!==picked)return;
       rosterPlayers=(d.athletes||d.team?.athletes||[]).flatMap(x=>x.items||[x]).map(x=>x.athlete||x).filter(x=>x.id&&(x.displayName||x.fullName));
       rosterPlayers.sort((a,b)=>(a.displayName||a.fullName).localeCompare(b.displayName||b.fullName));
@@ -229,5 +253,5 @@ window.BGMatchups = (() => {
   eventMenu.onchange=()=>chooseEvent();
   sideMenu.onchange=chooseRoster;
   playerMenu.onchange=choosePlayer;
-  return {connect(options){Object.assign(config,options)},sync,selectScoreboardGame};
+  return {connect(options){Object.assign(config,options)},sync,selectScoreboardGame,getRoster,inspectPlayer};
 })();
