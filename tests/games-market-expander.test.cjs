@@ -67,3 +67,17 @@ test("a scoreboard shortcut keeps the exact event instead of the team's first li
  assert.ok(getElementById("match-event").options.some(x=>x.value==="1222"));
  assert.equal(builder.selectScoreboardGame({...requested,status:{type:{state:"post"}}},"football/nfl"),false);
 });
+
+test("two-way moneyline outlook removes the margin and picks the favorite",()=>{
+ const {moneylineOutlook}=require("../games-market-expander.js");
+ const rows=(a,b)=>[a,b].map(price=>({markets:[null,null,price==null?null:{price}]}));
+ const x=moneylineOutlook(rows(+130,-155));
+ assert.equal(x.favorite,1);
+ assert.ok(Math.abs(x.shares[0]+x.shares[1]-1)<1e-10);
+ assert.equal(Math.round(x.shares[1]*100),58);
+ assert.equal(moneylineOutlook(rows(-105,-120)).favorite,1);
+ assert.equal(moneylineOutlook(rows(+100,-100)).favorite,null);
+ assert.equal(moneylineOutlook(rows(-110,-110)).favorite,null);
+ assert.equal(moneylineOutlook(rows(-120,null)),null);
+ assert.equal(moneylineOutlook(rows(0,-120)),null);
+});
