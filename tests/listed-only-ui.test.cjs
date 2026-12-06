@@ -6,3 +6,6 @@ test("site removes manual pick and odds entry without removing the published odd
  assert.match(html,/id="ai-predictions"/);
  assert.match(html,/id="saved-picks"/);
 });
+test("the matchup prop panel asks for team and position before listing players",()=>{
+ assert.match(html,/id="dk-board"[\s\S]*?id="dk-team-tabs"[\s\S]*?id="dk-position-tabs"[^>]*hidden[\s\S]*?id="dk-board-lines"/);
+});
