@@ -1,0 +1,8 @@
+.bg-redesign .move-saved-panel {margin:0 0 1rem;padding:.65rem .95rem;border:1px solid #3d576b;border-radius:12px;background:#152432;scroll-margin-top:9rem}
+.bg-redesign .move-saved-panel summary {min-height:44px;padding:.63rem 0;cursor:pointer;color:#ebfff4;font-weight:760}
+.bg-redesign .move-saved-panel p {font-size:.92rem;margin:.3rem 0 .75rem}
+.bg-redesign .move-saved-controls {display:flex;gap:.6rem 1rem;align-items:end;flex-wrap:wrap}
+.bg-redesign .move-saved-controls button,.bg-redesign .move-saved-controls input {min-height:44px;max-width:100%;font-size:16px}
+.bg-redesign .move-saved-controls label {min-width:0;max-width:100%}
+.bg-redesign .move-saved-panel [role=status]:empty {display:none}
+.bg-redesign .move-saved-panel [role=status] {margin:.85rem 0 0;color:#b9f5d4;overflow-wrap:anywhere}
