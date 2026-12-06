@@ -18,3 +18,21 @@ test("white text stays readable with very bright team colors or missing data",()
    assert.ok(colors.contrast(p.chip,"#e1e9f3")>=4.5);
  }
 });
+test("all 32 saved NFL roster badges get contrast-safe colors without feed metadata",()=>{
+ const ids=[...Array.from({length:30},(_,i)=>i+1),33,34];
+ const neutral=colors.palette({},"football/nfl").primary;
+ const schemes=ids.map(id=>{
+   const p=colors.palette({id},"football/nfl",{badge:true});
+   assert.notEqual(p.primary,neutral,id);
+   assert.ok(colors.contrast(p.panel,p.ink)>=5.5,id);
+   return p.primary+"/"+p.accent;
+ });
+ assert.equal(new Set(schemes).size,32);
+});
+test("badge fallback fills missing colors without replacing valid feed colors or affecting Games",()=>{
+ const p=colors.palette({id:"2",color:"ABCDEF",alternateColor:"invalid"},"football/nfl",{badge:true});
+ assert.equal(p.primary,"#abcdef");
+ assert.equal(p.accent,"#d50a0a");
+ assert.equal(colors.palette({id:2},"football/nfl").primary,"#526478");
+ assert.equal(colors.palette({id:2},"basketball/nba",{badge:true}).primary,"#526478");
+});
