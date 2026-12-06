@@ -30,7 +30,7 @@
     const colors=scope.BGTeamColors.palette(team,league,{badge:true});
     badge.type="button";badge.className="bg-team-badge";badge.dataset.teamId=String(team.id);
     badge.dataset.motif=motif(team,league);
-    badge.title=label;badge.setAttribute("aria-label",label);
+    badge.title=label+(team.customPalette?" · Original site palette":"");badge.setAttribute("aria-label",label);
     badge.style.setProperty("--badge-primary",colors.primary);
     badge.style.setProperty("--badge-accent",colors.accent);
     badge.style.setProperty("--badge-panel",colors.panel);
