@@ -64,3 +64,8 @@ test("matches an omitted roster suffix without guessing between namesakes",()=>{
  assert.equal(board.identify("Brian Thomas",[...rows,wr]),wr);
  assert.equal(board.identify("Brian Thomas",[wr,{...wr,id:"9",name:"Brian Thomas III"}]),null);
 });
+test("NFL prop routes are restricted to five common positions and normalize placekicker",()=>{
+ assert.deepEqual(["QB","RB","WR","TE","K","P","DL","constructor"].map(board.nflRoute),
+  ["nfl-quarterbacks","nfl-skill","nfl-skill","nfl-skill","nfl-kickers","","",""]);
+ assert.equal(board.roster({athletes:[{id:"1",displayName:"A Kicker",position:{abbreviation:"PK"}}]},team)[0].position,"K");
+});

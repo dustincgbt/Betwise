@@ -12,7 +12,7 @@
       const id=String(a?.id||""),name=a?.displayName||a?.fullName;
       if(!/^\d{1,18}$/.test(id)||typeof name!=="string"||!name.trim())continue;
       const p=String(a.position?.abbreviation||"").toUpperCase().trim();
-      const position=/^[A-Z0-9-]{1,7}$/.test(p)?(p==="HB"?"RB":p):"Other";
+      const position=/^[A-Z0-9-]{1,7}$/.test(p)?(p==="HB"?"RB":p==="PK"?"K":p):"Other";
       if(!result.has(id))result.set(id,{id,name,position,teamId:String(team.id),team:team.abbreviation||team.shortDisplayName||team.displayName||""});
     }
     return [...result.values()];
@@ -72,7 +72,9 @@
       .sort((a,b)=>Number(Boolean(b.markets.length))-Number(Boolean(a.markets.length))||a.name.localeCompare(b.name));
     return {positions,rows,unassigned};
   }
-  const api={roster,identify,tabs,tabName,cards,teamView};
+  const nflPositionRoutes=Object.freeze({QB:"nfl-quarterbacks",RB:"nfl-skill",WR:"nfl-skill",TE:"nfl-skill",K:"nfl-kickers"});
+  function nflRoute(position){return Object.hasOwn(nflPositionRoutes,position)?nflPositionRoutes[position]:"";}
+  const api={roster,identify,tabs,tabName,cards,teamView,nflRoute};
   if(typeof module==="object"&&module.exports)module.exports=api;
   else root.BGMatchupPropBoard=api;
 })(globalThis);
