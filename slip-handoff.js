@@ -87,7 +87,7 @@ window.BGSlip = (() => {
     "hockey/nhl":{route:"nhl",scope:"NHL shots on goal"}
   };
   let epoch=0, currentGame=null, teamId="", position="", offers=[], players=[], oddsNote="", started=false,
-      pendingOdds=false, pendingRosters=false, addPick, config={};
+      pendingOdds=false, slowOdds=false, pendingRosters=false, addPick, config={};
   const quoteId=(id,points)=>JSON.stringify([String(id),String(points)]);
   const listedBooks=new Set(["DraftKings","FanDuel","BetMGM","Caesars","Fanatics","TheScore US"]);
   const lookupKey=o=>JSON.stringify([normalize(o.player),o.market.toLowerCase(),o.line,o.side,o.book]);
@@ -180,14 +180,14 @@ window.BGSlip = (() => {
       }
       row.append(header);
       if(player.markets.length)row.append(...player.markets.map(m=>marketRow(player,m)));
-      else if(!pendingOdds)row.append(el("span","No listed odds","dk-player-empty"));
+      else if(!pendingOdds)row.append(el("span",oddsNote.startsWith("Couldn’t load")?"Odds unavailable":"No listed odds","dk-player-empty"));
       list.append(row);
     }
     hint.textContent=!team?"Choose either team to see its player positions.":
       pendingRosters&&!view.positions.length?"Loading "+teamName(team)+" roster…":
       !view.positions.length?"The "+teamName(team)+" roster isn’t available right now.":
       !position?"Choose a position. The number shows how many players have listed odds.":
-      pendingOdds?"Checking listed prop prices…":
+      pendingOdds?(slowOdds?"The odds feed is taking longer than usual. Prices will appear automatically if it responds.":"Checking listed prop prices…"):
       available?(oddsNote||""):
       oddsNote||"No listed odds for "+teamName(team)+" "+position+" right now.";
     if(position&&!pendingRosters&&view.unassigned)hint.textContent+=" Prices we couldn’t match to either roster aren’t shown.";
@@ -198,10 +198,28 @@ window.BGSlip = (() => {
   async function loadPrices(signed=false){
     const scope=BOARD_SPORTS[currentGame?.league],game=currentGame,token=epoch;
     if(!scope||!isPregame()||pendingOdds)return;
-    pendingOdds=true;oddsNote="";pickStatus.textContent="";if(!signed)offers=[];render();
+    pendingOdds=true;slowOdds=false;oddsNote="";pickStatus.textContent="";
+    offers=offers.filter(o=>(o.offer?.until||o.until)>Date.now());
+    render();
+    const slow=setTimeout(()=>{if(token===epoch&&pendingOdds){slowOdds=true;render();}},7500);
     try{
       const route=signed?"draftkings-props/":"site-props/";
-      const r=await fetch(api+"/api/"+route+scope.route,{signal:AbortSignal.timeout(scope.route==="nba"?22000:50000)});
+      const url=api+"/api/"+route+scope.route;
+      const request=()=>fetch(url,{signal:AbortSignal.timeout(scope.route==="nba"?22000:43000)});
+      const requestedAt=Date.now();
+      let r=await request();
+      if(!signed&&[429,503,504].includes(r.status)&&Date.now()-requestedAt<12000&&token===epoch){
+        const header=r.headers.get("Retry-After");
+        const parsed=header==null?0:/^\d+$/.test(header)?Number(header)*1000:Date.parse(header)-Date.now();
+        const wait=Math.max(6000,Number.isFinite(parsed)?parsed:0);
+        if(wait<=12000){
+          await r.body?.cancel().catch(()=>{});
+          if(token===epoch){slowOdds=true;render();}
+          await new Promise(resolve=>setTimeout(resolve,wait));
+          if(token!==epoch)return;
+          r=await fetch(url,{signal:AbortSignal.timeout(Math.max(1000,43000-(Date.now()-requestedAt)))});
+        }
+      }
       const data=await r.json();
       if(token!==epoch)return;
       if(!r.ok||data.league!==scope.route||!Array.isArray(data.rows))throw Error("unavailable");
@@ -230,8 +248,8 @@ window.BGSlip = (() => {
           "No exact DraftKings transfer links for this matchup right now.";
       }else offers=fresh;
     }catch{if(token===epoch)oddsNote=signed?"Couldn’t check DraftKings transfer right now. Listed prices can still be saved as research picks.":
-      "The prop feed couldn’t load. No prices are shown until the feed returns them.";}
-    finally{if(token===epoch){pendingOdds=false;render();}}
+      "Couldn’t load fresh prop odds. Use Refresh prop odds to try again.";}
+    finally{clearTimeout(slow);if(token===epoch){pendingOdds=false;slowOdds=false;offers=offers.filter(o=>(o.offer?.until||o.until)>Date.now());render();}}
   }
   async function loadRoster(){
     const token=epoch,game=currentGame;
@@ -256,7 +274,7 @@ window.BGSlip = (() => {
   }
   function forMatchup(game,{open=false,host=null}={}){
     epoch++;currentGame=game;teamId="";position="";offers=[];players=[];oddsNote="";
-    started=false;pendingOdds=false;pendingRosters=false;pickStatus.textContent="";
+    started=false;pendingOdds=false;slowOdds=false;pendingRosters=false;pickStatus.textContent="";
     teamHost.replaceChildren();tabHost.replaceChildren();list.replaceChildren();
     if(host&&game)host.insertBefore(shelf,host.querySelector(".line-projection")||host.lastElementChild);
     else shelfHome.append(shelf);
