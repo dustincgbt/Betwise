@@ -17,3 +17,25 @@
 .bg-redesign #quickpick-fallback {background:#192e3d;border:1px solid #405b70;border-radius:10px;padding:.65rem .8rem;margin:.75rem 0 0}
 .bg-redesign #quickpick-fallback p {margin:.2rem 0 .4rem}
 .bg-redesign #quickpick-fallback a,.bg-redesign .slip-sources a {display:inline-flex;align-items:center;min-height:42px}
+
+/* The global navigation stays fixed; keep the jumped-to heading below it. */
+.bg-redesign #saved-picks {scroll-margin-top:9rem}
+@media(max-width:600px) {
+  .bg-redesign #saved-picks {scroll-margin-top:10rem}
+  .bg-redesign #slip .match-controls {grid-template-columns:1fr}
+  .bg-redesign #slip :is(.match-controls label,.slip-pick,.dk-market-row)>* {min-width:0}
+  .bg-redesign #slip :is(select,input) {min-width:0;max-width:100%;font-size:16px;min-height:44px}
+  .bg-redesign #slip .slip-tools input {display:block;width:100%;margin:.35rem 0 .65rem}
+  .bg-redesign #slip :is(.slip-pick,.dk-market-row,.slip-tools,.slip-bottom,.review-bar,.match-player-area) button {min-height:44px}
+  .bg-redesign #slip .slip-tools summary,.bg-redesign #slip #dk-board summary {min-height:44px;padding:.65rem 0;cursor:pointer}
+  .bg-redesign #slip .slip-pick button {border-color:#3a5265;border-radius:8px}
+  .bg-redesign #slip :is(.slip-head,.slip-bottom) {padding:.8rem}
+  .bg-redesign #slip :is(#legs,.slip-tools) {padding-inline:.8rem}
+  .bg-redesign #slip .slip-bottom .slip-actions {grid-template-columns:minmax(0,1fr)}
+  .bg-redesign #slip .review-bar {bottom:max(10px,env(safe-area-inset-bottom));font-size:.88rem}
+  .bg-redesign #slip :is(#match-player-props,#connected-props) {min-width:0;overflow-wrap:anywhere}
+  .bg-redesign #slip #match-player-props table {table-layout:fixed}
+  .bg-redesign #slip #match-player-props table button {white-space:normal;max-width:100%}
+  .bg-redesign #slip .slip-sources a,.bg-redesign #slip #quickpick-fallback a {min-height:44px}
+  .bg-redesign #slip:has(:is(input,textarea):focus) .review-bar {display:none}
+}
