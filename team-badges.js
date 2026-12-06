@@ -27,7 +27,7 @@
   }
   function build(doc,team,league,onClick,withName=false){
     const label=name(team), badge=doc.createElement("button"), text=doc.createElement("span");
-    const colors=scope.BGTeamColors.palette(team,league);
+    const colors=scope.BGTeamColors.palette(team,league,{badge:true});
     badge.type="button";badge.className="bg-team-badge";badge.dataset.teamId=String(team.id);
     badge.dataset.motif=motif(team,league);
     badge.title=label;badge.setAttribute("aria-label",label);

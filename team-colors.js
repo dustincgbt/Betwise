@@ -14,8 +14,46 @@
     "3":["#0b162a","#c83803"],
     "9":["#203731","#ffb612"]
   };
-  function palette(team,league){
-    const fallback=league==="football/nfl"?nfl[String(team?.id)]||[]:[];
+  // Color pairs only, keyed by the same team IDs as the saved NFL directory.
+  // These are for original patterned badges, not for replacing game-card colors.
+  const nflBadgeColors={
+    "1":["#a71930","#000000"], // ATL
+    "2":["#00338d","#d50a0a"], // BUF
+    "3":["#0b162a","#c83803"], // CHI
+    "4":["#fb4f14","#000000"], // CIN
+    "5":["#472a08","#ff3c00"], // CLE
+    "6":["#002a5c","#b0b7bc"], // DAL
+    "7":["#0a2343","#fc4c02"], // DEN
+    "8":["#0076b6","#bbbbbb"], // DET
+    "9":["#203731","#ffb612"], // GB
+    "10":["#4495d2","#001532"], // TEN
+    "11":["#003b75","#ffffff"], // IND
+    "12":["#e31837","#ffb612"], // KC
+    "13":["#000000","#a5acaf"], // LV
+    "14":["#003594","#ffd100"], // LAR
+    "15":["#008e97","#fc4c02"], // MIA
+    "16":["#4f2683","#ffc62f"], // MIN
+    "17":["#002a5c","#c60c30"], // NE
+    "18":["#d3bc8d","#000000"], // NO
+    "19":["#003c7f","#c9243f"], // NYG
+    "20":["#115740","#ffffff"], // NYJ
+    "21":["#06424d","#000000"], // PHI
+    "22":["#a40227","#ffffff"], // ARI
+    "23":["#000000","#ffb612"], // PIT
+    "24":["#0080c6","#ffc20e"], // LAC
+    "25":["#aa0000","#b3995d"], // SF
+    "26":["#002a5c","#69be28"], // SEA
+    "27":["#bd1c36","#3e3a35"], // TB
+    "28":["#5a1414","#ffb612"], // WSH
+    "29":["#0085ca","#000000"], // CAR
+    "30":["#007487","#d7a22a"], // JAX
+    "33":["#29126f","#000000"], // BAL
+    "34":["#021018","#eb0028"], // HOU
+  };
+  function palette(team,league,{badge=false}={}){
+    const table=badge?nflBadgeColors:nfl;
+    const id=String(team?.id);
+    const fallback=league==="football/nfl"&&Object.hasOwn(table,id)?table[id]:[];
     const primary=safe(team?.color)||fallback[0]||"#526478";
     const second=safe(team?.alternateColor)||fallback[1]||primary;
     const accent=second===primary?mix(primary,"#e9f1fb",.37):second;
