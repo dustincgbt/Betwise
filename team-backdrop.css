@@ -1,0 +1,49 @@
+/* Art stays decorative, behind every control, with no external images. */
+.bg-redesign {isolation:isolate}
+.bg-redesign .team-sport-symbols {position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.bg-redesign #team-backdrop {
+  position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 9% 73%,var(--context-rim),transparent 53%),
+    radial-gradient(ellipse at 92% 21%,var(--context-glow),transparent 65%),
+    linear-gradient(147deg,#0b1320 15%,#0c1521 48%,var(--context-panel));
+}
+.bg-redesign #team-backdrop::before {
+  content:"";position:absolute;inset:0;
+  background-image:linear-gradient(#c6d5ff11 1px,transparent 1px),linear-gradient(90deg,#c6d5ff11 1px,transparent 1px);
+  background-size:48px 48px;mask-image:linear-gradient(117deg,transparent 18%,#000 86%);opacity:.5;
+}
+.bg-redesign .team-backdrop-art {
+  position:absolute;width:clamp(180px,38vw,520px);height:auto;right:clamp(-105px,-6vw,-28px);top:17vh;
+  color:var(--context-outline);opacity:.77;transform:rotate(-13deg)
+}
+.bg-redesign .team-backdrop-code {
+  position:absolute;left:-.035em;bottom:-.25em;color:#f4f8ff0d;line-height:1;
+  font:900 clamp(100px,26vw,440px)/1 system-ui,sans-serif;letter-spacing:-.07em
+}
+.bg-redesign[data-team-context] .dash-hero {
+  border-color:var(--context-rim);
+  background:radial-gradient(ellipse at 95% 85%,var(--context-rim),transparent 62%),
+    linear-gradient(120deg,#111b27 26%,var(--context-panel) 100%);
+}
+.bg-redesign[data-team-context="research"] #research,
+.bg-redesign[data-team-context="slip"] #slip {
+  border-color:var(--context-rim);
+  background:linear-gradient(155deg,var(--context-panel),var(--card) 360px);
+}
+.bg-redesign .team-context-label {
+  display:inline-flex;width:max-content;max-width:100%;align-items:center;gap:.55rem;padding:.38rem .72rem .38rem .5rem;
+  margin:.05rem 0 .8rem;border:1px solid var(--context-rim);border-radius:100px;
+  background:#0c1520ed;color:#f4f8fc;font-size:.85rem;font-weight:750;overflow-wrap:anywhere;
+}
+.bg-redesign .team-context-label svg {color:#eaf3fc;width:23px;height:23px;flex:none}
+@media(max-width:730px){
+  .bg-redesign .team-backdrop-art {top:11vh;right:-36px;opacity:.5}
+  .bg-redesign #team-backdrop {background:
+    radial-gradient(ellipse at 94% 13%,var(--context-glow),transparent 56%),
+    linear-gradient(152deg,#0b1320 20%,var(--context-panel) 100%)}
+}
+@media(forced-colors:active){
+ .bg-redesign .team-context-label {border:1px solid CanvasText}
+ .bg-redesign #team-backdrop {display:none}
+}
