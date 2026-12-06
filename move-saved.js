@@ -19,8 +19,9 @@
     const helpers=root.BGSlipReview||(typeof module==="object"&&module.exports?require("./slip-review.js"):null);
     const draft=v.p===null?helpers?.cleanDraft(v.draft):null;
     if(!draft&&(!Number.isFinite(v.p)||Math.abs(v.p)<100||Math.abs(v.p)>10000000))return null;
+    const lineRef=root.BGSlipLineCheck?.clean(v.lineRef);
     return draft?{name:str(v.name,300),p:null,draft,matchup:str(v.matchup,160)||null,propKey:str(v.propKey,300)||null}:
-      {name:str(v.name,300),p:v.p,propKey:str(v.propKey,300)||null,...(str(v.matchup,160)?{matchup:str(v.matchup,160)}:{})};
+      {name:str(v.name,300),p:v.p,propKey:str(v.propKey,300)||null,...(lineRef?{lineRef}:{}),...(str(v.matchup,160)?{matchup:str(v.matchup,160)}:{})};
   }
   function list(raw){
     try{const a=JSON.parse(raw||"[]");return Array.isArray(a)?a:[];}catch{return [];}

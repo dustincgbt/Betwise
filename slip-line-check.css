@@ -1,0 +1,11 @@
+.bg-redesign .slip-pick .slip-line-note {
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:.2rem .55rem;
+  margin-top:.38rem; font-size:.78rem; line-height:1.35;
+  color:#b2b2b2; overflow-wrap:anywhere;
+}
+.bg-redesign .slip-pick .slip-line-note .slip-line-saved { color:#f2f2f2; font-weight:650; }
+.bg-redesign .slip-pick .slip-line-note .slip-line-source { font-size:.72rem; opacity:.85; }
+.bg-redesign .slip-pick .slip-line-note[data-line-status="changed"] {
+  border-inline-start:2px solid #e1b914; padding-inline-start:.5rem;
+}
+.bg-redesign .slip-pick .slip-line-note .slip-line-alert { color:#e1b914; }

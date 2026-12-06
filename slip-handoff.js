@@ -225,6 +225,7 @@ window.BGSlip = (() => {
           const added=addPick?.({
             name:player.name+" · "+o.side+" "+o.line+" "+m.market,
             matchup:o.matchup,p:o.price,event:currentGame.id,propKey:b.dataset.localQuote,
+            lineRef:window.BGSlipLineCheck?.captureProp({game:currentGame,player:player.name,quote:o}),
             ...(o.offer?{dk:{href:o.href,offer:o.offer}}:{})
           });
           pickStatus.textContent=added?player.name+" added to your Bet Slip.":"That price is already in your Bet Slip.";
@@ -232,7 +233,7 @@ window.BGSlip = (() => {
         };
         buttons.append(b);
       }
-      if(!groupView)row.append(label);row.append(buttons);return row;
+      if(!groupView)row.append(label);row.append(buttons);if(player.id&&player.teamId)window.BGPropResearch?.mount(row,currentGame,player,m);return row;
     }
     const scope=BOARD_SPORTS[currentGame.league], available=compareRows.some(p=>p.markets.length>0);
     function renderPlayer(player){
@@ -358,6 +359,7 @@ window.BGSlip = (() => {
           fresh.push({...row,href,market});
         }else fresh.push({player:row.player,book:row.book,market,side:row.side,line:row.line,price:row.price,matchup:row.matchup,until});
       }
+      if(!signed)window.BGSlipLineCheck?.rememberProps(game,fresh,{at:receivedAt,stale:historical});
       if(signed){
         const verified=new Map(fresh.map(row=>[lookupKey(row),row]));
         offers=offers.map(row=>{
