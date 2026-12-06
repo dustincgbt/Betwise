@@ -1,10 +1,10 @@
 .bg-redesign .forecast .bg-projection-kicker {display:block;margin:.25rem 0 .45rem;color:#bbd1df;font-size:.85rem}
 .bg-redesign .forecast .bg-forecast-meta {display:block;color:#bed3de;font-size:.79rem;line-height:1.3;margin-top:.3rem}
-.bg-redesign .forecast .bg-forecast-value {color:#f4ca26;font-size:1.1em;font-variant-numeric:tabular-nums}
+.bg-redesign .forecast .bg-forecast-value {color:#e1b914;font-size:1.1em;font-variant-numeric:tabular-nums}
 .bg-redesign .forecast .bg-model-method {margin:.7rem 0 .3rem}
 .bg-redesign .forecast .bg-model-method summary {cursor:pointer;font-weight:700;min-height:44px;padding:.6rem 0;color:#dceaf0}
 .bg-redesign .bg-forecast-scroll {max-width:100%;overflow-x:auto}
-.bg-redesign .bg-forecast-scroll:focus-visible {outline:2px solid #f4ca26;outline-offset:2px}
+.bg-redesign .bg-forecast-scroll:focus-visible {outline:2px solid #e1b914;outline-offset:2px}
 @media(max-width:600px){
  .bg-redesign .forecast .bg-forecast-scroll table {min-width:285px}
 }

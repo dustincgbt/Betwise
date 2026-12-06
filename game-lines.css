@@ -66,7 +66,7 @@
 .bg-redesign .tracked-player .tracked-remove {background:transparent;color:#b4c5ce}
 .bg-redesign .tracked-panel [role=status]:not(:empty) {margin:.5rem 0 0}
 .bg-redesign .follow-player {margin:.5rem 0 1rem}
-.bg-redesign .follow-player[aria-pressed=true] {background:#223e33;border-color:#f4ca26;color:#ffe187}
+.bg-redesign .follow-player[aria-pressed=true] {background:#223e33;border-color:#e1b914;color:#ffe187}
 .bg-redesign .slip-workbench h3 {margin:0}
 .bg-redesign .slip-actions {display:flex;flex-wrap:wrap;gap:.5rem}
 .bg-redesign .slip-workbench details {margin-top:.85rem}
@@ -85,7 +85,7 @@
 .bg-redesign .slip-pick strong,.bg-redesign .dk-market-row strong {display:block;overflow-wrap:anywhere}
 .bg-redesign .slip-pick span,.bg-redesign .dk-market-row span {display:block;color:#bdd0da;font-size:.88rem;margin-top:.3rem}
 .bg-redesign .slip-pick-aside {text-align:right}
-.bg-redesign .slip-pick .slip-price {font-size:1.12rem;font-weight:800;color:#f4ca26;margin-top:0}
+.bg-redesign .slip-pick .slip-price {font-size:1.12rem;font-weight:800;color:#e1b914;margin-top:0}
 .bg-redesign .slip-pick button {margin-top:.2rem;padding:.32rem .5rem;font-size:.85rem;color:#c4d3da;background:transparent;border-color:transparent}
 .bg-redesign .slip-empty {padding:1.1rem 0 .8rem;color:#bdd0da;margin:0}
 .bg-redesign .slip-bottom {padding:1rem;background:#12202e}
