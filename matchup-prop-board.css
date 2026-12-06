@@ -29,3 +29,7 @@
 .bg-redesign #dk-board .dk-player-heading strong {overflow-wrap:anywhere}
 .bg-redesign #dk-board .dk-player-research {min-height:44px;padding:.4rem .6rem;background:#253f36;color:#d9f1e7;border:1px solid #5a7b71;font-size:.8rem}
 .bg-redesign #dk-board .dk-player-empty {color:#aac7be;font-size:.85rem}
+.bg-redesign #dk-board-status:empty,.bg-redesign #dk-board .dk-quote-state:empty {display:none}
+.bg-redesign #dk-board .dk-market-row {margin:0;grid-template-columns:minmax(0,1fr);gap:.35rem;background:transparent}
+.bg-redesign #dk-board .dk-market-label {color:#c5d8ce;font-size:.83rem}
+.bg-redesign #dk-board .dk-quote {min-height:48px}

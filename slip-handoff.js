@@ -101,7 +101,7 @@ window.BGSlip = (() => {
     for(const btn of list.querySelectorAll("[data-quote]")){
       const selected=ids.has(btn.dataset.quote)||ids.has(btn.dataset.localQuote);
       btn.setAttribute("aria-pressed",String(selected));
-      btn.querySelector(".dk-quote-state").textContent=selected?(btn.dataset.canUpgrade==="true"?"Link pick":"Added"):"Add";
+      btn.querySelector(".dk-quote-state").textContent=selected?(btn.dataset.canUpgrade==="true"?"Link pick":"Added"):"";
     }
   }
   function sameMatch(row,game){
@@ -152,7 +152,7 @@ window.BGSlip = (() => {
         b.dataset.canUpgrade=String(Boolean(o.offer&&current.some(p=>p.propKey===b.dataset.localQuote&&!p.dk)));
         const price=(o.price>0?"+":"")+o.price;
         b.append(el("span",(o.side==="Over"?"O ":"U ")+o.line,"dk-quote-line"),
-          el("strong",price),el("span","Add","dk-quote-state"));
+          el("strong",price),el("span","","dk-quote-state"));
         b.setAttribute("aria-label","Add "+player.name+" "+o.side+" "+o.line+" "+m.market+" at "+price);
         b.onclick=()=>{
           if(!isPregame()||(o.offer?.until||o.until)<=Date.now()){pickStatus.textContent="This price is no longer available to add. Refresh odds for a current line.";return;}
@@ -172,7 +172,7 @@ window.BGSlip = (() => {
     for(const player of view.rows){
       const row=el("li",null,"dk-player-row"), header=el("div",null,"dk-player-heading");
       header.append(el("strong",player.name));
-      if(typeof config.inspectPlayer==="function"){
+      if(!player.markets.length&&!pendingOdds&&typeof config.inspectPlayer==="function"){
         const stats=el("button","Research","dk-player-research");stats.type="button";
         stats.setAttribute("aria-label","Research "+player.name);
         stats.onclick=()=>config.inspectPlayer(player.teamId,player.id);
@@ -188,7 +188,7 @@ window.BGSlip = (() => {
       !view.positions.length?"The "+teamName(team)+" roster isn’t available right now.":
       !position?"Choose a position. The number shows how many players have listed odds.":
       pendingOdds?"Checking listed prop prices…":
-      available?(oddsNote||"Tap a listed price to add it to your slip."):
+      available?(oddsNote||""):
       oddsNote||"No listed odds for "+teamName(team)+" "+position+" right now.";
     if(position&&!pendingRosters&&view.unassigned)hint.textContent+=" Prices we couldn’t match to either roster aren’t shown.";
     load.hidden=!scope||!isPregame();load.disabled=pendingOdds;
