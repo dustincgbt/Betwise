@@ -67,6 +67,7 @@
 </section>
 <section id="trending-slips" class="bg-trending" aria-labelledby="trending-title" hidden>
 <div class="section-title"><span class="eyebrow">MATCHUP WATCH</span><h2 id="trending-title" tabindex="-1">Trending Slips</h2></div>
+<p id="trending-league-label" class="trending-badge">NFL</p>
 <p class="trending-intro">Explore prebuilt research slips for matchups covered this week. Our pairings are editorial, not the most-bet combinations or a recommendation. Review a slip to add its picks without replacing your own.</p>
 <p id="trending-status" class="trending-status" role="status"></p>
 <div id="trending-grid" class="trending-grid"></div>
@@ -182,7 +183,7 @@
 <h2 id="slip-demo-title" tabindex="-1"></h2>
 <div id="slip-demo-body"></div>
 </dialog>
-</main><script src="game-lines.js?v=5"></script><script src="games-market-expander.js?v=7"></script><script src="research-workflow.js?v=1"></script><script src="matchup-prop-board.js?v=13"></script><script src="slip-handoff.js?v=26"></script><script src="slip-review.js?v=3"></script><script src="matchup-builder.js?v=9"></script><script src="team-data/pro.js?v=1"></script><script src="team-data/college-hoops.js?v=1"></script><script src="team-data/college-football.js?v=1"></script><script src="team-data/college-diamond.js?v=1"></script><script src="team-directory.js?v=1"></script><script src="game-days.js?v=3"></script><script src="trending-slips.js?v=1"></script><script src="team-colors.js?v=3"></script><script src="upcoming-scoreboard.js?v=1"></script><script src="team-badges.js?v=3"></script><script src="team-backdrop.js?v=1"></script><script src="player-forecast.js?v=3"></script><script src="player-line-lab.js?v=1"></script><script src="team-injuries.js?v=1"></script><script src="team-schedule.js?v=1"></script><script src="team-record.js?v=1"></script><script src="slip-line-check.js?v=4"></script><script src="player-prop-research.js?v=3"></script><script>
+</main><script src="game-lines.js?v=5"></script><script src="games-market-expander.js?v=7"></script><script src="research-workflow.js?v=1"></script><script src="matchup-prop-board.js?v=13"></script><script src="slip-handoff.js?v=26"></script><script src="slip-review.js?v=3"></script><script src="matchup-builder.js?v=9"></script><script src="team-data/pro.js?v=1"></script><script src="team-data/college-hoops.js?v=1"></script><script src="team-data/college-football.js?v=1"></script><script src="team-data/college-diamond.js?v=1"></script><script src="team-directory.js?v=1"></script><script src="game-days.js?v=3"></script><script src="trending-slips-leagues.js?v=1"></script><script src="team-colors.js?v=3"></script><script src="upcoming-scoreboard.js?v=1"></script><script src="team-badges.js?v=3"></script><script src="team-backdrop.js?v=1"></script><script src="player-forecast.js?v=3"></script><script src="player-line-lab.js?v=1"></script><script src="team-injuries.js?v=1"></script><script src="team-schedule.js?v=1"></script><script src="team-record.js?v=1"></script><script src="slip-line-check.js?v=4"></script><script src="player-prop-research.js?v=3"></script><script>
 const $=id=>document.getElementById(id),base='https://site.api.espn.com/apis/site/v2/sports/',core='https://site.web.api.espn.com/apis/common/v3/sports/';let players=[],limit=48,version=0,dv=0,failed=0,loading=false;async function get(url,options){const r=await fetch(url,options);if(!r.ok)throw Error(r.status);return r.json()}function node(tag,value,cls){const n=document.createElement(tag);n.textContent=value;if(cls)n.className=cls;return n}let teamList=[];
 const injuryPanel=$('team-injuries'),teamInjuries=BGTeamInjuries.mount({panel:injuryPanel,list:$('team-injury-list'),status:$('team-injury-status'),note:$('team-injury-note'),endpoint:base,get,context:()=>({league:$('league').value,id:$('team').value,players,loading})});
 const schedulePanel=$('team-schedule'),scheduleButton=$('scheduleopen'),scheduleSeason=$('schedule-season');
@@ -247,7 +248,7 @@ BGSlip.connect(pick=>{
 },{getRoster:(league,team)=>BGMatchups.getRoster(league,team),inspectPlayer:(team,player)=>BGMatchups.inspectPlayer(team,player),reviewSlip:()=>{show('slip');jumpToReview()}});try{const stored=JSON.parse(localStorage.getItem('bg-slip-v1')||'[]');if(Array.isArray(stored))legs=stored.slice(0,100).filter(x=>x&&typeof x.name==='string'&&x.name.length<=300&&((Number.isFinite(x.p)&&Math.abs(x.p)>=100)||(x.p===null&&BGSlipReview.cleanDraft(x.draft)))).map(x=>({name:x.name,p:x.p,draft:BGSlipReview.cleanDraft(x.draft),event:typeof x.event==='string'?x.event:null,lineRef:BGSlipLineCheck.clean(x.lineRef),propKey:typeof x.propKey==='string'?x.propKey:null,matchup:typeof x.matchup==='string'?x.matchup.slice(0,180):null}));}catch{}for(const [id,label] of [['how-to-use','How to Use'],['odds','Games'],['past','Past Games'],['research','Players'],['slip','Bet Slip'],['trending-slips','Trending Slips'],['insights','Research']]){const b=node('button',label);b.onclick=()=>{show(id);if(id==='how-to-use'){$('how-to-use').scrollIntoView({block:'start'});$('guide-title').focus({preventScroll:true});}};b.dataset.tab=id;$('nav').append(b)}function show(id){
   if(['how-to-use','trending-slips'].includes(id)&&(!location.hash||['#how-to-use','#trending-slips'].includes(location.hash)))history.replaceState(history.state,'','#'+id);
   else if(!['how-to-use','trending-slips'].includes(id)&&['#how-to-use','#trending-slips'].includes(location.hash))history.replaceState(history.state,'',location.pathname+location.search);
-  active=id;for(const x of ['odds','past','research','slip','insights','how-to-use','trending-slips'])$(x).hidden=x!==id;BGSlip.showSurface(id==='odds'?'games':id==='slip'?'slip':'other');for(const b of $('nav').children)b.setAttribute('aria-pressed',String(b.dataset.tab===id));slipLineCheck.setActive(id==='slip');if(id==='research'&&!teamList.length&&!loading)load();if(id==='odds')odds();if(id==='past')pastGames();if(id==='slip'){calculate();BGMatchups.sync(leagueControl.value);if($('slip-roster-fallback').open)browseSlip()}if(id==='trending-slips')trendingSlips.refresh();if(id==='insights'){fillCompare();insight('standings')}paintTheme()}$('refresh').onclick=()=>{BGUpcoming.clear();odds();};
+  active=id;for(const x of ['odds','past','research','slip','insights','how-to-use','trending-slips'])$(x).hidden=x!==id;BGSlip.showSurface(id==='odds'?'games':id==='slip'?'slip':'other');for(const b of $('nav').children)b.setAttribute('aria-pressed',String(b.dataset.tab===id));slipLineCheck.setActive(id==='slip');if(id==='research'&&!teamList.length&&!loading)load();if(id==='odds')odds();if(id==='past')pastGames();if(id==='slip'){calculate();BGMatchups.sync(leagueControl.value);if($('slip-roster-fallback').open)browseSlip()}if(id==='trending-slips')refreshTrending();if(id==='insights'){fillCompare();insight('standings')}paintTheme()}$('refresh').onclick=()=>{BGUpcoming.clear();odds();};
 for(const button of document.querySelectorAll('[data-guide-view]'))button.onclick=()=>{
   const id=button.dataset.guideView;show(id);
   $('nav').scrollIntoView({block:'start'});
@@ -255,7 +256,7 @@ for(const button of document.querySelectorAll('[data-guide-view]'))button.onclic
 };
 $('go-past').onclick=()=>{show('past');$('past-date').focus()};
 $('go-today').onclick=()=>{show('odds');$('refresh').focus()};
-leagueControl.onchange=()=>{if(BGSlip.inlineGameKey()&&!BGSlip.inlineGameKey().startsWith(leagueControl.value+'|'))gameInlineProps.reset();themeSelections.research=null;themeSelections.slip=null;paintTheme();$('mobile-league').value=leagueControl.value;limit=48;$('team-badge-query').value='';$('team-badge-status').textContent='';for(const x of $('sportsbar').children)x.setAttribute('aria-pressed',String(x.dataset.league===leagueControl.value));$('games').replaceChildren();$('next-games').replaceChildren();$('games-finals').replaceChildren();$('games-final-section').hidden=true;$('past-games').replaceChildren();$('insightbody').replaceChildren();$('comparison').replaceChildren();load();if(active==='slip'){BGMatchups.sync(leagueControl.value);if($('slip-roster-fallback').open)browseSlip()};if(active==='odds')odds();if(active==='past')pastGames();if(active==='insights')insight('standings')};function recordSlipBuild(wasEmpty){
+leagueControl.onchange=()=>{if(BGSlip.inlineGameKey()&&!BGSlip.inlineGameKey().startsWith(leagueControl.value+'|'))gameInlineProps.reset();themeSelections.research=null;themeSelections.slip=null;paintTheme();$('mobile-league').value=leagueControl.value;limit=48;$('team-badge-query').value='';$('team-badge-status').textContent='';for(const x of $('sportsbar').children)x.setAttribute('aria-pressed',String(x.dataset.league===leagueControl.value));$('games').replaceChildren();$('next-games').replaceChildren();$('games-finals').replaceChildren();$('games-final-section').hidden=true;$('past-games').replaceChildren();$('insightbody').replaceChildren();$('comparison').replaceChildren();load();if(active==='slip'){BGMatchups.sync(leagueControl.value);if($('slip-roster-fallback').open)browseSlip()};if(active==='odds')odds();if(active==='past')pastGames();if(active==='trending-slips')refreshTrending();if(active==='insights')insight('standings')};function recordSlipBuild(wasEmpty){
   if(wasEmpty)recordSlipMetric('slip-built');
 }
 function recordSlipMetric(event){
@@ -335,9 +336,9 @@ function boardForDate(l,day){
 }
 const trendingSlips=BGTrendingSlips.mount({
   container:$('trending-grid'),status:$('trending-status'),read:boardForDate,marketBoard:BGGameMarkets.marketBoard,
-  readCatalog:()=>get('./trending-slips-data.json',{cache:'no-store',signal:AbortSignal.timeout(8000)}),
+  readCatalog:()=>get('./trending-slips-leagues-data.json',{cache:'no-store',signal:AbortSignal.timeout(8000)}),
   onReview({event,competition,league,board,markets}){
-    if(active!=='trending-slips')return 'Open Trending Slips to review these selections.';
+    if(active!=='trending-slips'||leagueControl.value!==league)return 'Open Trending Slips to review these selections.';
     const additions=markets.filter(m=>!legs.some(p=>p.event===String(event.id)&&p.name===m.name));
     if(legs.length+additions.length>100)return 'There is not enough room. Remove a pick and try again.';
     const picks=additions.map(m=>({
@@ -350,9 +351,14 @@ const trendingSlips=BGTrendingSlips.mount({
     show('slip');jumpToReview();
   }
 });
-$('trending-refresh').onclick=()=>trendingSlips.refresh();
+function refreshTrending(){
+  const label=leagueControl.selectedOptions[0]?.textContent||'this league';
+  $('trending-league-label').textContent=label;
+  return trendingSlips.refresh(leagueControl.value,label);
+}
+$('trending-refresh').onclick=refreshTrending;
 setInterval(()=>{
-  if(active==='trending-slips'&&!document.hidden&&!$('trending-grid').contains(document.activeElement))trendingSlips.refresh();
+  if(active==='trending-slips'&&!document.hidden&&!$('trending-grid').contains(document.activeElement))refreshTrending();
 },120000);
 $('trending-games').onclick=()=>{show('odds');$('refresh').focus();};
 function renderScoreCard(e,l,view="today"){return BGTeamColors.paint(buildGameCard(e,e.competitions[0],l,false,view),e.competitions[0],l)}

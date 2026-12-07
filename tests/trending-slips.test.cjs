@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {matchFeature,isUpcoming,cleanCatalog}=require('../trending-slips.js');
-const catalog=require('../trending-slips-data.json');
+const {matchFeature,isUpcoming,cleanCatalog}=require('../trending-slips-leagues.js');
+const catalog=require('../trending-slips-leagues-data.json');
 const {features}=cleanCatalog(catalog);
 const feature=features[0], start=Date.parse(feature.starts);
 const listing=()=>({events:[{id:feature.id,date:feature.starts,status:{type:{state:'pre'}},competitions:[{
@@ -38,4 +38,18 @@ test('rejects unsafe source URLs and repeated market kinds',()=>{
   data.features[1].selections.push(data.features[1].selections[0]);
   assert.equal(cleanCatalog(data).features.length,features.length-2);
   assert.throws(()=>cleanCatalog(null));
+});
+
+test('all site leagues share the exact verification path without a hard-coded NFL board',()=>{
+  const page=require('node:fs').readFileSync(require.resolve('../index.html'),'utf8');
+  const options=[...page.match(/<select id="league">([\s\S]*?)<\/select>/)[1].matchAll(/value="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(options.length,10);
+  for(const league of options){
+    const candidate={...feature,league};
+    assert.equal(cleanCatalog({...catalog,features:[candidate]}).features.length,1,league);
+    const match=matchFeature(candidate,listing(),(_,actual)=>{assert.equal(actual,league);return board();},start-1);
+    assert.equal(match.league,league);
+    assert.equal(matchFeature(candidate,listing(),()=>board('O 52'),start-1),null);
+  }
+  assert.equal(matchFeature({...feature,league:'football/unknown'},listing(),()=>board(),start-1),null);
 });
