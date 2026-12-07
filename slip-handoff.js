@@ -91,6 +91,8 @@ window.BGSlip = (() => {
   };
   const refreshMs=30000;
   let lastOddsRequest=-Infinity, timer=null, queued=null, loadedProfile="";
+  let lineCoverage={profile:"",until:0};
+  const verifiedProfiles=new Map();
   const nflGame=()=>currentGame?.league==="football/nfl";
   const wanted=()=>nflGame()?board.nflRoute(position):"";
   let epoch=0, currentGame=null, teamId="", position="", offers=[], players=[], oddsNote="", started=false,
@@ -131,7 +133,8 @@ window.BGSlip = (() => {
   const visibleOdds=o=>(o.offer?.until||o.until)+board.displayMs-board.freshMs>Date.now();
   function restoreProfile(){
     const profile=wanted()||(!nflGame()?BOARD_SPORTS[currentGame?.league]?.route:"");if(!profile||!currentGame||!isPregame()||profile===loadedProfile)return;
-    const saved=stored.get(keyFor(currentGame,profile));
+    const key=keyFor(currentGame,profile), saved=stored.get(key);
+    lineCoverage={profile,until:verifiedProfiles.get(key)||0};
     offers=saved?.rows||[];oddsNote="";checked.hidden=!saved;
     if(saved){checkedAt(saved.at);if(!saved.fresh)oddsNote="Showing last known lines while checking for updates.";}
     loadedProfile=saved?.fresh?profile:"";
@@ -139,6 +142,10 @@ window.BGSlip = (() => {
   const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
   const isPregame=()=>currentGame?.state!=="in"&&Date.parse(currentGame?.startsAt)>Date.now();
   function syncPicked(){
+    if(inlineReviewButton){
+      inlineReviewButton.hidden=surface!=="games"||!current.length||typeof config.reviewSlip!=="function";
+      inlineReviewButton.textContent="Review slip ("+current.length+")";
+    }
     const ids=new Set(current.flatMap(x=>[x.propKey,x.dk?.offer?quoteId(x.dk.offer.id,x.dk.offer.points):null]).filter(Boolean));
     for(const btn of list.querySelectorAll("[data-quote]")){
       const selected=ids.has(btn.dataset.quote)||ids.has(btn.dataset.localQuote);
@@ -291,10 +298,19 @@ window.BGSlip = (() => {
         name.onclick=()=>{selectedPlayerId=opened?"":player.id;selectedMarket="";render();};header.append(name);
       }else header.append(el("strong",player.name));
       if(player.depthLabel)header.append(el("span",player.depthLabel+(player.depthSlot!==player.position?" · "+player.depthSlot:""),"dk-player-depth"));
-      if(!player.markets.length&&!pendingOdds&&typeof config.inspectPlayer==="function"){
+      if(playerView){
+        const now=Date.now(), profile=nflGame()?wanted():scope?.route;
+        const coverage=board.playerLineBadge(player.markets,{
+          now,pregame:isPregame(),supported:Boolean(profile),checking:pendingOdds||queued!==null,
+          confirmed:lineCoverage.profile===profile&&lineCoverage.until>now
+        });
+        const status=el("span",coverage.label,"dk-player-line-badge");status.dataset.kind=coverage.kind;
+        header.append(status);
+      }
+      if(!player.markets.length&&!pendingOdds&&canInspectPlayer()){
         const stats=el("button","Full projections","dk-player-research");stats.type="button";
         stats.setAttribute("aria-label","Full projections for "+player.name);
-        stats.onclick=()=>config.inspectPlayer(player.teamId,player.id);
+        stats.onclick=()=>inspectPlayer(player.teamId,player.id);
         header.append(stats);
       }
       row.append(header);
@@ -317,7 +333,6 @@ window.BGSlip = (() => {
         }else row.append(...selections.map(m=>marketRow(player,m)));
       }
       else if(!pendingOdds&&!comparison){
-        row.append(el("span",oddsNote.startsWith("Couldn’t load")?"Odds unavailable":"No listed odds","dk-player-empty"));
         if(player.id&&player.teamId)window.BGPropResearch?.mount(row,currentGame,player);
       }
       return row;
@@ -368,7 +383,7 @@ window.BGSlip = (() => {
     else if(marketFocus)Array.from(list.querySelectorAll("[data-player-market]")).find(b=>b.dataset.playerMarket===marketFocus)?.focus({preventScroll:true});
   }
   function requestSelected(force=false){
-    if(!nflGame()||!wanted()||!isPregame()||pendingOdds||queued!==null)return;
+    if(!nflGame()||!wanted()||!isPregame()||pendingOdds||queued!==null||document.hidden||shelf.hidden||!shelf.open)return;
     if(!force&&loadedProfile===wanted()&&Date.now()-lastOddsRequest<refreshMs)return;
     const wait=Math.max(0,6100-(Date.now()-lastOddsRequest));
     if(!wait){loadPrices(false,true,force);return;}
@@ -390,6 +405,7 @@ window.BGSlip = (() => {
       const url=wide?api+"/api/site-props/"+profile+"?recent=1":standard;
       const request=()=>fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(scope.route==="nba"?22000:43000)});
       const requestedAt=Date.now();
+      let fallbackUsed=false;
       let {r,data,arrivedAt}=!signed?await early.get(profile||scope.route,{priority:true,force}):{r:await request().catch(()=>null),data:null,arrivedAt:Date.now()};
       if(!signed&&!wide&&r&&[429,503,504].includes(r.status)&&Date.now()-requestedAt<12000&&token===epoch){
         const header=r.headers.get("Retry-After");
@@ -409,6 +425,7 @@ window.BGSlip = (() => {
       if(token!==epoch||!isPregame())return;
       if(wide&&profile!=="nfl-kickers"&&(!r||(r.ok&&Array.isArray(data?.rows)&&!data.rows.some(row=>sameMatch(row,game)))||r.status===404||(r.status===503&&Date.now()-requestedAt<12000&&!r.headers.get("Retry-After")))){
         if(profile!==wanted())return;
+        fallbackUsed=true;
         ({r,data,arrivedAt}=await early.get(profile==="nfl-skill"?"nfl-expanded":"nfl",{priority:true,force}));
       }
       if(token!==epoch||!isPregame())return;
@@ -419,7 +436,8 @@ window.BGSlip = (() => {
       const receivedAt=[serverAt,at].find(t=>Number.isFinite(t)&&t<=now)??arrivedAt;
       const historical=r.headers.get("X-Prop-Snapshot")==="recent";
       const until=historical?Math.min(now,receivedAt+board.freshMs):receivedAt+board.freshMs, fresh=[];
-      for(const row of data.rows.filter(r=>sameMatch(r,game)).slice(0,850)){
+      const matchupRows=data.rows.filter(r=>sameMatch(r,game));
+      for(const row of matchupRows.slice(0,850)){
         const market=String(row.market||data.market||"").trim().slice(0,100);
         if(!listedBooks.has(row.book)||typeof row.player!=="string"||!row.player.trim()||!market||
           !["Over","Under"].includes(row.side)||!Number.isFinite(row.line)||!Number.isInteger(row.price)||Math.abs(row.price)<100)continue;
@@ -444,6 +462,10 @@ window.BGSlip = (() => {
         const snapshotProfile=profile||scope.route;
         if(fresh.length)stored.set(keyFor(game,snapshotProfile),receivedAt,fresh);
         if(profile&&profile!==wanted())return;
+        const coverageKey=keyFor(game,snapshotProfile);
+        if(verifiedProfiles.size>=32&&!verifiedProfiles.has(coverageKey))verifiedProfiles.delete(verifiedProfiles.keys().next().value);
+        lineCoverage={profile:snapshotProfile,until:historical||fallbackUsed||matchupRows.length>850?0:receivedAt+board.freshMs};
+        verifiedProfiles.set(coverageKey,lineCoverage.until);
         loadedProfile=snapshotProfile;
         const signedByKey=new Map(offers.filter(o=>o.offer?.until>now).map(o=>[lookupKey(o),o]));
         checkedAt(receivedAt);
@@ -468,7 +490,12 @@ window.BGSlip = (() => {
           oddsNote="No current lines returned. Showing the last known lines for reference.";
         }
       }
-    }catch{if(token===epoch)oddsNote=signed?"Couldn’t check DraftKings transfer right now. Listed prices can still be saved as research picks.":
+    }catch{
+      if(token===epoch&&!signed&&(!profile||profile===wanted())){
+        const coverageProfile=profile||scope.route;
+        lineCoverage={profile:coverageProfile,until:0};verifiedProfiles.delete(keyFor(game,coverageProfile));
+      }
+      if(token===epoch)oddsNote=signed?"Couldn’t check DraftKings transfer right now. Listed prices can still be saved as research picks.":
       "Couldn’t load fresh prop odds. Use Refresh prop odds to try again.";}
     finally{clearTimeout(slow);if(token===epoch){pendingOdds=false;slowOdds=false;offers=isPregame()?offers.filter(visibleOdds):[];if(nflGame()&&wanted()&&wanted()!==profile){restoreProfile();requestSelected();}render();}}
   }
@@ -534,24 +561,72 @@ window.BGSlip = (() => {
     compareHost.scrollIntoView({block:"start"});
     return true;
   }
-  function forMatchup(game,{open=false,host=null}={}){
-    clearInterval(timer);clearTimeout(queued);queued=null;timer=null;loadedProfile="";
-    epoch++;currentGame=game;comparison=null;teamId="";position="";offers=[];players=[];oddsNote="";
-    compareHost.hidden=true;compareHost.replaceChildren();expandedByPosition.clear();selectedPlayerId=selectedMarket="";groupMode="player";
-    started=false;pendingOdds=false;slowOdds=false;pendingRosters=false;pickStatus.textContent="";
-    teamHost.replaceChildren();tabHost.replaceChildren();list.replaceChildren();checked.hidden=true;
-    if(host&&game)host.insertBefore(shelf,host.querySelector(".line-projection")||host.lastElementChild);
-    else shelfHome.append(shelf);
-    shelf.hidden=!game||!host;shelf.open=Boolean(game&&host&&open);
-    if(!game)return;
+  let surface="slip", inlineMount=null, builderMount=null;
+  const inlineReviewButton=el("button","Review slip (0)");
+  inlineReviewButton.type="button";inlineReviewButton.hidden=true;
+  inlineReviewButton.onclick=()=>config.reviewSlip?.();
+  shelf.querySelector(".dk-board-actions")?.append(inlineReviewButton);
+  const identity=game=>game?game.league+"|"+game.id:"";
+  const boardIdentity=game=>identity(game)+"|"+(game?.startsAt||"")+"|"+(game?.state||"");
+  function park(){
+    if(shelf.parentNode!==shelfHome)shelfHome.append(shelf);
+    shelf.open=false;shelf.hidden=true;
+  }
+  function mount(mountPoint){
+    const game=mountPoint?.game,host=mountPoint?.host,open=Boolean(mountPoint?.open);
+    if(!game||!host){park();return;}
+    const changed=boardIdentity(game)!==boardIdentity(currentGame);
+    if(changed){
+      clearInterval(timer);clearTimeout(queued);queued=null;timer=null;loadedProfile="";
+      epoch++;comparison=null;teamId="";position="";offers=[];players=[];oddsNote="";
+      lineCoverage={profile:"",until:0};
+      compareHost.hidden=true;compareHost.replaceChildren();expandedByPosition.clear();selectedPlayerId=selectedMarket="";groupMode="player";
+      started=false;pendingOdds=false;slowOdds=false;pendingRosters=false;pickStatus.textContent="";
+      teamHost.replaceChildren();tabHost.replaceChildren();list.replaceChildren();checked.hidden=true;
+    }
+    if(changed)currentGame=game;
+    const opening=changed||shelf.hidden||!shelf.open;
+    if(shelf.parentNode!==host)host.insertBefore(shelf,host.querySelector(".line-projection")||null);
+    shelf.hidden=false;
+    if(changed||opening||surface==="games")shelf.open=open;
     const scope=BOARD_SPORTS[game.league]?.scope;
     description.textContent=scope?(nflGame()?"Free feed · "+scope+". Loading starts before you open this panel. Older lines may appear for reference while we refresh.":"Free feed · "+scope+". Coverage varies by matchup."):
       "Browse both rosters by position. This league doesn’t have automatic prop prices in our current feed.";
-    render();if(open)begin();
+    if(changed||opening)render();else syncPicked();
+    if(open){begin();if(!changed&&opening)refreshVisibleOdds();}
+  }
+  function forMatchup(game,{open=false,host=null}={}){
+    builderMount=game&&host?{game,host,open}:null;
+    if(surface==="slip")mount(builderMount);
+  }
+  function showInline(game,host,{inspectPlayer=null}={}){
+    if(!game||!host)return false;
+    inlineMount={game,host,open:true,inspectPlayer};
+    if(surface==="games")mount(inlineMount);
+    return true;
+  }
+  function hideInline(){
+    inlineMount=null;
+    if(surface==="games")park();
+  }
+  function showSurface(next){
+    if(surface===next)return;
+    if(surface==="slip"&&builderMount&&shelf.parentNode===builderMount.host)builderMount.open=shelf.open;
+    surface=next;
+    const nextMount=next==="games"?inlineMount:next==="slip"?builderMount:null;
+    mount(nextMount?.host?.isConnected===false?null:nextMount);
+  }
+  function inlineGameKey(){return identity(inlineMount?.game);}
+  function inspectPlayer(teamId,playerId){
+    const callback=surface==="games"?inlineMount?.inspectPlayer:config.inspectPlayer;
+    return callback?.(teamId,playerId);
+  }
+  function canInspectPlayer(){
+    return typeof (surface==="games"?inlineMount?.inspectPlayer:config.inspectPlayer)==="function";
   }
   shelf.addEventListener("toggle",begin);
   byMarket.onclick=()=>{groupMode="market";render();};
   byPlayer.onclick=()=>{groupMode="player";render();};
   function connect(add,options={}){addPick=add;config=options;load.onclick=()=>{begin();if(nflGame()){requestSelected(true);render();}else loadPrices();};checkTransfer.onclick=()=>loadPrices(true);}
-  return {update,connect,choose,safeLink,forMatchup,findClosest,addStatDraft,warmLeague,checkQuickPick};
+  return {update,connect,choose,safeLink,forMatchup,findClosest,addStatDraft,warmLeague,checkQuickPick,showInline,hideInline,inlineGameKey,showSurface};
 })();
