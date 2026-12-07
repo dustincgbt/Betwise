@@ -57,9 +57,19 @@ test('stores only the supported outbound label, not a URL or a pick', async () =
   const send = (destination,marker=destination) => app.fetch(new Request(site+'/api/metrics/'+destination,{
     method:'POST',headers:{'Origin':site,'Sec-Fetch-Site':'same-origin','X-BG-Metric':marker},
   }),env,{});
-  assert.equal((await send('draftkings')).status,204);
+  assert.equal((await send('draftkings')).status,404);
   assert.equal((await send('pikkit')).status,204);
   assert.equal((await send('fanduel')).status,404);
   assert.equal((await send('pikkit','draftkings')).status,403);
-  assert.deepEqual(seen,['draftkings','pikkit']);
+  assert.deepEqual(seen,['pikkit']);
+});
+
+
+test('the slip only offers Pikkit handoff and the practice flow never leaves the site',()=>{
+  const read=name=>fs.readFileSync(require.resolve('../'+name),'utf8');
+  assert.match(read('index.html'),/id="open-quickpick" href="https:\/\/quickpick\.pikkit\.com\//);
+  assert.doesNotMatch(read('index.html'),/id="(?:open-dk|dk-check-transfer)/);
+  assert.doesNotMatch(read('slip-handoff.js'),/draftkings-slip|draftkings-props|window\.location\.assign/);
+  assert.doesNotMatch(read('slip-demo.js'),/DraftKings|window\.open|location\.assign/);
+  assert.ok(!require('../_routes.json').include.includes('/api/metrics/draftkings'));
 });
