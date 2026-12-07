@@ -2,88 +2,9 @@ window.BGSlip = (() => {
   "use strict";
   const api = "https://betwise-api.dustinabbitt03.workers.dev";
   const $ = (id) => document.getElementById(id);
-  const button = $("open-dk"), status = $("handoff-status"), link = $("open-dk-ready");
-  const retryText = "You can still copy the picks as text.";
-  let generation = 0, getGameLink = null;
-  function safeLink(raw) {
-    try {
-      const u = new URL(raw);
-      return u.origin === "https://www.gambly.com" && !u.username && !u.password && !u.hash &&
-        u.pathname.startsWith("/deeplink/odds/") && u.searchParams.get("utm_campaign") === "betwise" ? u.href : null;
-    } catch { return null; }
-  }
-  function choose(legs, now = Date.now()) {
-    if (!legs.length) return {reason:"Add a pick to start."};
-    const direct=legs.length===1 && getGameLink?.(legs[0]);
-    if(direct)return {href:direct};
-    if (legs.length > 20) return {reason:"Only up to 20 supported picks can transfer at once."};
-    if (legs.some(l=>!l.dk)) return {reason:"No exact link for the full slip. Use Copy for QuickPickBot instead."};
-    if (legs.some(l=>!Number.isSafeInteger(l.dk.offer?.until) || l.dk.offer.until <= now)) return {reason:"Some lines expired. Reload the DraftKings picks and add them again, or copy the slip."};
-    if (new Set(legs.map(l=>l.dk.offer.event)).size!==legs.length) return {reason:"Same-game picks can’t be imported on this plan. You can still copy them."};
-    const refs=legs.map(l=>l.dk.offer);
-    if (legs.length===1) {
-      const href=safeLink(legs[0].dk.href);
-      if (!href || !new URL(href).pathname.startsWith("/deeplink/odds/1/")) return {reason:"No exact link for this selection. You can still copy it."};
-      return {href};
-    }
-    return {refs};
-  }
   let current = [];
-  const resetLink = () => {link.hidden=true;link.removeAttribute("href");};
-  function update(legs,resolveGameLink=getGameLink) {
-    getGameLink=resolveGameLink;
-    generation++;
-    current=legs.slice();
-    syncPicked();
-    resetLink();
-    const pick=choose(current);
-    const visible=current.length>0;
-    button.hidden=!visible||!!pick.reason;
-    $("copyslip").classList.toggle("slip-secondary-copy",visible&&!pick.reason);
-    button.disabled=!!pick.reason;
-    button.textContent="Open in DraftKings";
-    status.textContent=pick.reason||(current.length===1?"Opens this pick for review. Confirm the current line in DraftKings.":"Opens only if DraftKings can import every pick. Confirm the current lines there.");
-  }
-  button.addEventListener("click",async()=>{
-    const pick=choose(current), token=++generation;
-    resetLink();
-    if(pick.reason) {update(current);return}
-    if(pick.href) { window.recordSlipMetric?.("draftkings");window.location.assign(pick.href);return }
-    button.disabled=true;
-    button.textContent="Checking selections…";
-    status.textContent="Checking whether all picks can transfer.";
-    try {
-      const r=await fetch(api+"/api/draftkings-slip",{
-        method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({picks:pick.refs}),
-        signal:AbortSignal.timeout(12000)
-      });
-      const result=await r.json();
-      if(token!==generation)return;
-      if(!r.ok || result.status!=="ready" || !safeLink(result.href)) {
-        status.textContent=result.status==="not_supported"
-          ? "DraftKings couldn’t import every pick. Nothing was sent. "+retryText
-          : result.status==="refresh_required"
-          ? "The lines expired. Reload the DraftKings picks, or copy your slip."
-          : "The sportsbook link isn’t available right now. "+retryText;
-        return;
-      }
-      if(choose(current).reason) {status.textContent="These lines expired before they could open. "+retryText;return}
-      link.href=safeLink(result.href);
-      link.hidden=false;
-      status.textContent="All picks are ready. If DraftKings doesn’t open automatically, use the link below.";
-      // Count the confirmed outbound attempt once, not again if the backup link is used.
-      window.recordSlipMetric?.("draftkings");
-      window.location.assign(link.href);
-    } catch {
-      if(token===generation)status.textContent="The sportsbook link isn’t available right now. "+retryText;
-    } finally {
-      if(token===generation){button.disabled=!!choose(current).reason;button.textContent="Open in DraftKings";}
-    }
-  });
-  link.addEventListener("click",event=>{
-    if(choose(current).reason){event.preventDefault();update(current);}
-  });
-  const shelf=$("dk-board"), shelfHome=$("dk-board-home"), list=$("dk-board-lines"), load=$("dk-load"), checkTransfer=$("dk-check-transfer"), hint=$("dk-board-status"),
+  function update(legs){current=legs.slice();syncPicked();}
+  const shelf=$("dk-board"), shelfHome=$("dk-board-home"), list=$("dk-board-lines"), load=$("dk-load"), hint=$("dk-board-status"),
     tabHost=$("dk-position-tabs"), description=$("dk-feed-scope"), pickStatus=$("dk-pick-status"),
     compareHost=$("dk-closest"),viewSwitch=$("dk-view-switch"),byMarket=$("dk-by-market"),byPlayer=$("dk-by-player"),checked=$("dk-last-checked"), teamHost=$("dk-team-tabs"), positionStep=$("dk-position-step"), playerStep=$("dk-player-step");
   const BOARD_SPORTS={
@@ -101,7 +22,6 @@ window.BGSlip = (() => {
       pendingOdds=false, slowOdds=false, pendingRosters=false, comparison=null, addPick, config={};
   let groupMode="player", selectedPlayerId="", selectedMarket="";
   const expandedByPosition=new Map();
-  const quoteId=(id,points)=>JSON.stringify([String(id),String(points)]);
   const listedBooks=new Set(["DraftKings","FanDuel","BetMGM","Caesars","Fanatics","TheScore US"]);
   const lookupKey=o=>JSON.stringify([normalize(o.player),o.market.toLowerCase(),o.line,o.side,o.book]);
   const localKey=(game,o)=>"listed-prop/"+game.id+"/"+lookupKey(o);
@@ -148,11 +68,11 @@ window.BGSlip = (() => {
       inlineReviewButton.hidden=surface!=="games"||!current.length||typeof config.reviewSlip!=="function";
       inlineReviewButton.textContent="Review slip ("+current.length+")";
     }
-    const ids=new Set(current.flatMap(x=>[x.propKey,x.dk?.offer?quoteId(x.dk.offer.id,x.dk.offer.points):null]).filter(Boolean));
+    const ids=new Set(current.map(x=>x.propKey).filter(Boolean));
     for(const btn of list.querySelectorAll("[data-quote]")){
       const selected=ids.has(btn.dataset.quote)||ids.has(btn.dataset.localQuote);
       btn.setAttribute("aria-pressed",String(selected));
-      btn.querySelector(".dk-quote-state").textContent=selected?(btn.dataset.canUpgrade==="true"?"Link pick":"Added"):"";
+      btn.querySelector(".dk-quote-state").textContent=selected?"Added":"";
     }
   }
   function sameMatch(row,game){
@@ -263,9 +183,7 @@ window.BGSlip = (() => {
       for(const o of m.offers){
         const b=el("button",null,"dk-quote"); b.type="button";
         b.dataset.localQuote=localKey(currentGame,o);
-        if(o.offer)b.dataset.quote=quoteId(o.offer.id,o.offer.points);
-        else b.dataset.quote=b.dataset.localQuote;
-        b.dataset.canUpgrade=String(Boolean(o.offer&&current.some(p=>p.propKey===b.dataset.localQuote&&!p.dk)));
+        b.dataset.quote=b.dataset.localQuote;
         const milestone=nflGame()&&o.side==="Over"&&o.line>=0&&o.line%1===.5;
         b.append(el("span",milestone?(o.line+.5)+"+":(o.side==="Over"?"Over ":"Under ")+o.line,"dk-quote-line"),
           el("span","","dk-quote-state"));
@@ -279,8 +197,7 @@ window.BGSlip = (() => {
           const added=addPick?.({
             name:player.name+" · "+o.side+" "+o.line+" "+m.market,
             matchup:o.matchup,p:o.price,event:currentGame.id,propKey:b.dataset.localQuote,
-            lineRef:window.BGSlipLineCheck?.captureProp({game:currentGame,player:player.name,quote:o}),
-            ...(o.offer?{dk:{href:o.href,offer:o.offer}}:{})
+            lineRef:window.BGSlipLineCheck?.captureProp({game:currentGame,player:player.name,quote:o})
           });
           pickStatus.textContent=added?player.name+" added to your Bet Slip.":"That price is already in your Bet Slip.";
           syncPicked();
@@ -375,7 +292,6 @@ window.BGSlip = (() => {
     else if(position&&!pendingRosters)hint.textContent+=" No depth order available for this position.";
     if(position&&!pendingRosters&&view.unassigned)hint.textContent+=" Prices we couldn’t match to either roster aren’t shown.";
     load.hidden=!scope||!isPregame()||(nflGame()&&!wanted());load.disabled=pendingOdds||queued!==null;
-    checkTransfer.hidden=load.hidden||(nflGame()&&position!=="QB");checkTransfer.disabled=pendingOdds||queued!==null;
     syncPicked();
     if(quoteFocus)Array.from(list.querySelectorAll("[data-local-quote]"))
       .find(b=>b.dataset.localQuote===quoteFocus)?.focus({preventScroll:true});
@@ -388,11 +304,11 @@ window.BGSlip = (() => {
     if(!nflGame()||!wanted()||!isPregame()||pendingOdds||queued!==null||document.hidden||shelf.hidden||!shelf.open)return;
     if(!force&&loadedProfile===wanted()&&Date.now()-lastOddsRequest<refreshMs)return;
     const wait=Math.max(0,6100-(Date.now()-lastOddsRequest));
-    if(!wait){loadPrices(false,true,force);return;}
+    if(!wait){loadPrices(true,force);return;}
     const token=epoch;
-    queued=setTimeout(()=>{queued=null;if(token===epoch&&!document.hidden&&shelf.open&&shelf.getClientRects().length)loadPrices(false,true,force);},wait);
+    queued=setTimeout(()=>{queued=null;if(token===epoch&&!document.hidden&&shelf.open&&shelf.getClientRects().length)loadPrices(true,force);},wait);
   }
-  async function loadPrices(signed=false,automatic=false,force=false){
+  async function loadPrices(automatic=false,force=false){
     const scope=BOARD_SPORTS[currentGame?.league],game=currentGame,token=epoch;
     const profile=nflGame()?wanted():"";
     if(!scope||!isPregame()||pendingOdds||(nflGame()&&!profile))return;
@@ -401,15 +317,13 @@ window.BGSlip = (() => {
     render();
     const slow=setTimeout(()=>{if(token===epoch&&pendingOdds){slowOdds=true;render();}},7500);
     try{
-      const route=signed?"draftkings-props/":"site-props/";
-      const wide=!signed&&Boolean(profile);
-      const standard=api+"/api/"+route+scope.route;
+      const wide=Boolean(profile);
+      const standard=api+"/api/site-props/"+scope.route;
       const url=wide?api+"/api/site-props/"+profile+"?recent=1":standard;
-      const request=()=>fetch(url,{cache:"no-cache",signal:AbortSignal.timeout(scope.route==="nba"?22000:43000)});
       const requestedAt=Date.now();
       let fallbackUsed=false;
-      let {r,data,arrivedAt}=!signed?await early.get(profile||scope.route,{priority:true,force}):{r:await request().catch(()=>null),data:null,arrivedAt:Date.now()};
-      if(!signed&&!wide&&r&&[429,503,504].includes(r.status)&&Date.now()-requestedAt<12000&&token===epoch){
+      let {r,data,arrivedAt}=await early.get(profile||scope.route,{priority:true,force});
+      if(!wide&&r&&[429,503,504].includes(r.status)&&Date.now()-requestedAt<12000&&token===epoch){
         const header=r.headers.get("Retry-After");
         const parsed=header==null?0:/^\d+$/.test(header)?Number(header)*1000:Date.parse(header)-Date.now();
         const wait=Math.max(6000,Number.isFinite(parsed)?parsed:0);
@@ -443,62 +357,41 @@ window.BGSlip = (() => {
         const market=String(row.market||data.market||"").trim().slice(0,100);
         if(!listedBooks.has(row.book)||typeof row.player!=="string"||!row.player.trim()||!market||
           !["Over","Under"].includes(row.side)||!Number.isFinite(row.line)||!Number.isInteger(row.price)||Math.abs(row.price)<100)continue;
-        if(signed){
-          const href=safeLink(row.href);
-          if(row.book!=="DraftKings"||!href||!Number.isSafeInteger(row.offer?.until)||row.offer.until<=now||
-             !new URL(href).pathname.startsWith("/deeplink/odds/1/"))continue;
-          fresh.push({...row,href,market});
-        }else fresh.push({player:row.player,book:row.book,market,side:row.side,line:row.line,price:row.price,matchup:row.matchup,until});
+        fresh.push({player:row.player,book:row.book,market,side:row.side,line:row.line,price:row.price,matchup:row.matchup,until});
       }
-      if(!signed)window.BGSlipLineCheck?.rememberProps(game,fresh,{at:receivedAt,stale:historical});
-      if(signed){
-        const verified=new Map(fresh.map(row=>[lookupKey(row),row]));
-        offers=offers.map(row=>{
-          const quote=verified.get(lookupKey(row));
-          if(!quote)return row;
-          verified.delete(lookupKey(row));return quote;
-        }).concat([...verified.values()]);
-        oddsNote=fresh.length?"Matching DraftKings offers are ready. Tap a price to save or link that pick.":
-          "No exact DraftKings transfer links for this matchup right now.";
-      }else{
-        const snapshotProfile=profile||scope.route;
-        if(fresh.length)stored.set(keyFor(game,snapshotProfile),receivedAt,fresh);
-        if(profile&&profile!==wanted())return;
-        const coverageKey=keyFor(game,snapshotProfile);
-        if(verifiedProfiles.size>=32&&!verifiedProfiles.has(coverageKey))verifiedProfiles.delete(verifiedProfiles.keys().next().value);
-        lineCoverage={profile:snapshotProfile,until:historical||fallbackUsed||matchupRows.length>850?0:receivedAt+board.freshMs};
-        verifiedProfiles.set(coverageKey,lineCoverage.until);
-        loadedProfile=snapshotProfile;
-        const signedByKey=new Map(offers.filter(o=>o.offer?.until>now).map(o=>[lookupKey(o),o]));
-        checkedAt(receivedAt);
-        if(historical)oddsNote="Showing the last received board while the feed refreshes.";
-        const previous=offers;
-        offers=fresh.map(row=>{
-          const exact=signedByKey.get(lookupKey(row));
-          return !historical&&exact?.price===row.price?exact:row;
-        });
-        if(fresh.length&&previous.length){
-          const latestKeys=new Set(fresh.map(lookupKey));
-          const lastSeen=previous.filter(o=>visibleOdds(o)&&!latestKeys.has(lookupKey(o)))
-            .map(({offer,href,...row})=>({...row,until:Math.min(now,offer?.until||row.until)}));
-          offers=offers.concat(lastSeen);
-        }
-        if(!fresh.length&&previous.length){
-          // A temporarily empty response must not erase the last useful board.
-          // A market omitted by the new response is not a currently selectable line.
-          offers=previous.filter(visibleOdds).map(({offer,href,...row})=>({...row,until:Math.min(now,offer?.until||row.until)}));
-          const key=keyFor(game,snapshotProfile), snapshot=stored.get(key);
-          if(snapshot&&offers.length)stored.set(key,snapshot.at,offers);
-          oddsNote="No current lines returned. Showing the last known lines for reference.";
-        }
+      window.BGSlipLineCheck?.rememberProps(game,fresh,{at:receivedAt,stale:historical});
+      const snapshotProfile=profile||scope.route;
+      if(fresh.length)stored.set(keyFor(game,snapshotProfile),receivedAt,fresh);
+      if(profile&&profile!==wanted())return;
+      const coverageKey=keyFor(game,snapshotProfile);
+      if(verifiedProfiles.size>=32&&!verifiedProfiles.has(coverageKey))verifiedProfiles.delete(verifiedProfiles.keys().next().value);
+      lineCoverage={profile:snapshotProfile,until:historical||fallbackUsed||matchupRows.length>850?0:receivedAt+board.freshMs};
+      verifiedProfiles.set(coverageKey,lineCoverage.until);
+      loadedProfile=snapshotProfile;
+      checkedAt(receivedAt);
+      if(historical)oddsNote="Showing the last received board while the feed refreshes.";
+      const previous=offers;
+      offers=fresh;
+      if(fresh.length&&previous.length){
+        const latestKeys=new Set(fresh.map(lookupKey));
+        const lastSeen=previous.filter(o=>visibleOdds(o)&&!latestKeys.has(lookupKey(o)))
+          .map(({offer,href,...row})=>({...row,until:Math.min(now,offer?.until||row.until)}));
+        offers=offers.concat(lastSeen);
+      }
+      if(!fresh.length&&previous.length){
+        // A temporarily empty response must not erase the last useful board.
+        // A market omitted by the new response is not a currently selectable line.
+        offers=previous.filter(visibleOdds).map(({offer,href,...row})=>({...row,until:Math.min(now,offer?.until||row.until)}));
+        const key=keyFor(game,snapshotProfile), snapshot=stored.get(key);
+        if(snapshot&&offers.length)stored.set(key,snapshot.at,offers);
+        oddsNote="No current lines returned. Showing the last known lines for reference.";
       }
     }catch{
-      if(token===epoch&&!signed&&(!profile||profile===wanted())){
+      if(token===epoch&&(!profile||profile===wanted())){
         const coverageProfile=profile||scope.route;
         lineCoverage={profile:coverageProfile,until:0};verifiedProfiles.delete(keyFor(game,coverageProfile));
       }
-      if(token===epoch)oddsNote=signed?"Couldn’t check DraftKings transfer right now. Listed prices can still be saved as research picks.":
-      "Couldn’t load fresh prop odds. Use Refresh prop odds to try again.";}
+      if(token===epoch)oddsNote="Couldn’t load fresh prop odds. Use Refresh prop odds to try again.";}
     finally{clearTimeout(slow);if(token===epoch){pendingOdds=false;slowOdds=false;offers=isPregame()?offers.filter(visibleOdds):[];if(nflGame()&&wanted()&&wanted()!==profile){restoreProfile();requestSelected();}render();}}
   }
   async function loadRoster(){
@@ -522,7 +415,7 @@ window.BGSlip = (() => {
       return;
     }
     if(nflGame()){requestSelected();return;}
-    if(Date.now()-lastOddsRequest>=refreshMs&&!pendingOdds)loadPrices(false,true);
+    if(Date.now()-lastOddsRequest>=refreshMs&&!pendingOdds)loadPrices(true);
   }
   document.addEventListener("visibilitychange",refreshVisibleOdds);
   function begin(){
@@ -530,7 +423,7 @@ window.BGSlip = (() => {
     started=true;
     loadRoster();
     if(BOARD_SPORTS[currentGame.league]&&isPregame()){
-      if(!nflGame()){restoreProfile();loadPrices(false,true);}timer=setInterval(refreshVisibleOdds,refreshMs);
+      if(!nflGame()){restoreProfile();loadPrices(true);}timer=setInterval(refreshVisibleOdds,refreshMs);
     }
     else{
       oddsNote=isPregame()?"Automatic prop prices aren’t available for this league. You can still browse player research.":
@@ -629,6 +522,6 @@ window.BGSlip = (() => {
   shelf.addEventListener("toggle",begin);
   byMarket.onclick=()=>{groupMode="market";render();};
   byPlayer.onclick=()=>{groupMode="player";render();};
-  function connect(add,options={}){addPick=add;config=options;load.onclick=()=>{begin();if(nflGame()){requestSelected(true);render();}else loadPrices();};checkTransfer.onclick=()=>loadPrices(true);}
-  return {update,connect,choose,safeLink,forMatchup,findClosest,addStatDraft,warmLeague,checkQuickPick,showInline,hideInline,inlineGameKey,showSurface};
+  function connect(add,options={}){addPick=add;config=options;load.onclick=()=>{begin();if(nflGame()){requestSelected(true);render();}else loadPrices();};}
+  return {update,connect,forMatchup,findClosest,addStatDraft,warmLeague,checkQuickPick,showInline,hideInline,inlineGameKey,showSurface};
 })();
