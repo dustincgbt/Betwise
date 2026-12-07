@@ -1,1 +1,1 @@
-{"version":1,"include":["/api/depth/*"],"exclude":[]}
+{"version":1,"include":["/api/depth/*","/api/metrics/slip-built"],"exclude":[]}
