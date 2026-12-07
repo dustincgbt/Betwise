@@ -21,11 +21,12 @@ test('accepts a bodyless same-site build and returns no count', async () => {
   assert.equal(res.headers.get('Cache-Control'),'no-store');
   assert.equal((await send(site+path)).status,405);
   assert.equal((await send(site+path,{method:'POST',headers:{...headers,Origin:'https://example.org'}})).status,403);
-  assert.equal((await send(site+path,{method:'POST',headers,body:'anything'})).status,403);
+  assert.equal((await send(site+path,{method:'POST',headers:{...headers,'Content-Length':'8'},body:'anything'})).status,403);
   assert.equal((await send(site+path+'?x=1',{method:'POST',headers})).status,403);
   assert.equal((await send('https://better-gamblers.pages.dev'+path,{method:'POST',headers})).status,404);
   assert.equal((await send(site+path,{method:'POST',headers},{})).status,503);
-  assert.equal(writes,1);
+  assert.equal((await send(site+path,{method:'POST',headers:{...headers,'Content-Length':'0'},body:''})).status,204);
+  assert.equal(writes,2);
 });
 
 test('client only calls the cookieless counter when starting a slip', () => {
