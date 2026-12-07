@@ -31,8 +31,9 @@ test('accepts a bodyless same-site build and returns no count', async () => {
 test('client only calls the cookieless counter when starting a slip', () => {
   const html = fs.readFileSync(require.resolve('../index.html'),'utf8');
   const func = html.match(/function recordSlipBuild\(wasEmpty\)\{[\s\S]+?\n\}/)[0];
+  const metric = html.match(/function recordSlipMetric\(event\)\{[\s\S]+?\n\}/)[0];
   const calls = [];
-  const run = (origin,privacy,empty)=>new Function('location','navigator','fetch','wasEmpty',func+';recordSlipBuild(wasEmpty)')(
+  const run = (origin,privacy,empty)=>new Function('location','navigator','fetch','wasEmpty',func+metric+';recordSlipBuild(wasEmpty)')(
     {origin},privacy,(...args)=>{calls.push(args);return Promise.resolve();},empty);
   run(site,{},false);run(site,{globalPrivacyControl:true},true);run(site,{doNotTrack:'1'},true);
   run('https://better-gamblers.pages.dev',{},true);run(site,{},true);
@@ -43,4 +44,21 @@ test('client only calls the cookieless counter when starting a slip', () => {
   assert.equal(calls[0][1].body,undefined);
   assert.equal((html.match(/recordSlipBuild\(wasEmpty\)/g)||[]).length,3);
   assert.ok(require('../_routes.json').include.includes(path));
+});
+
+test('stores only the supported outbound label, not a URL or a pick', async () => {
+  const { default: app } = await worker;
+  const seen = [];
+  const env = {SLIP_METRICS:{prepare(sql) {
+    assert.match(sql,/ON CONFLICT\(utc_day,destination\)/);
+    return {bind:destination=>({run:async()=>seen.push(destination)})};
+  }}};
+  const send = (destination,marker=destination) => app.fetch(new Request(site+'/api/metrics/'+destination,{
+    method:'POST',headers:{'Origin':site,'Sec-Fetch-Site':'same-origin','X-BG-Metric':marker},
+  }),env,{});
+  assert.equal((await send('draftkings')).status,204);
+  assert.equal((await send('pikkit')).status,204);
+  assert.equal((await send('fanduel')).status,404);
+  assert.equal((await send('pikkit','draftkings')).status,403);
+  assert.deepEqual(seen,['draftkings','pikkit']);
 });
