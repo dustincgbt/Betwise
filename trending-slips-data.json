@@ -1,0 +1,86 @@
+{
+  "featuredOn": "2026-12-07",
+  "features": [
+    {
+      "id": "401873108",
+      "day": "2026-12-07",
+      "starts": "2026-12-08T01:15Z",
+      "teams": [
+        "DAL",
+        "SEA"
+      ],
+      "title": "Cowboys at Seahawks",
+      "context": "Dallas’s scoring offense against Seattle’s defense is the matchup to study.",
+      "source": [
+        "Seattle Seahawks preview",
+        "https://www.seahawks.com/news/what-to-watch-in-seahawks-week-13-game-vs-cowboys"
+      ],
+      "selections": [
+        {
+          "row": 1,
+          "kind": 2,
+          "line": ""
+        },
+        {
+          "row": 0,
+          "kind": 1,
+          "line": "O 51.5"
+        }
+      ]
+    },
+    {
+      "id": "401873109",
+      "day": "2026-12-10",
+      "starts": "2026-12-11T01:15Z",
+      "teams": [
+        "MIN",
+        "NE"
+      ],
+      "title": "Vikings at Patriots",
+      "context": "The Thursday night coverage looks at whether Minnesota’s defense keeps the score down.",
+      "source": [
+        "Sports Illustrated matchup preview",
+        "https://www.si.com/betting/vikings-vs-patriots-prediction-odds-spread-injuries-trends-for-nfl-week-14-2026"
+      ],
+      "selections": [
+        {
+          "row": 0,
+          "kind": 2,
+          "line": ""
+        },
+        {
+          "row": 1,
+          "kind": 1,
+          "line": "U 39.5"
+        }
+      ]
+    },
+    {
+      "id": "401873122",
+      "day": "2026-12-13",
+      "starts": "2026-12-14T01:20Z",
+      "teams": [
+        "BUF",
+        "GB"
+      ],
+      "title": "Bills at Packers",
+      "context": "Early Sunday night coverage focuses on Buffalo opening as the road favorite at Lambeau Field.",
+      "source": [
+        "CBS Sports opening-line coverage",
+        "https://www.cbssports.com/nfl/news/nfl-week-14-early-odds-packers-bills-chiefs-bengals-2026/"
+      ],
+      "selections": [
+        {
+          "row": 0,
+          "kind": 0,
+          "line": "-2.5"
+        },
+        {
+          "row": 0,
+          "kind": 1,
+          "line": "O 49.5"
+        }
+      ]
+    }
+  ]
+}

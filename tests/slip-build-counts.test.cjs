@@ -43,7 +43,7 @@ test('client only calls the cookieless counter when starting a slip', () => {
   assert.equal(calls[0][1].credentials,'omit');
   assert.equal(calls[0][1].referrerPolicy,'no-referrer');
   assert.equal(calls[0][1].body,undefined);
-  assert.equal((html.match(/recordSlipBuild\(wasEmpty\)/g)||[]).length,3);
+  assert.equal((html.match(/recordSlipBuild\(wasEmpty\)/g)||[]).length,4);
   assert.ok(require('../_routes.json').include.includes(path));
 });
 
