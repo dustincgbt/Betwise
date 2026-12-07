@@ -10,8 +10,8 @@ test("the matchup prop panel asks for team and position before listing players",
  assert.match(html,/id="dk-board"[\s\S]*?id="dk-team-tabs"[\s\S]*?id="dk-position-tabs"[^>]*hidden[\s\S]*?id="dk-board-lines"/);
 });
 test("the slip uses line-only text handoff and does not offer amounts or payout controls",()=>{
- assert.match(html,/>Copy for QuickPickBot<\/button>/);
- assert.match(html,/BGSlipReview\.quickPickText\(legs\)/);
+ assert.match(html,/>Check &amp; copy for QuickPick<\/button>/);
+ assert.match(html,/BGSlipReview\.quickPickText\(snapshot\)/);
  assert.doesNotMatch(html,/id="stake"|Estimate payouts/);
 });
 test("pregame cards keep one visible selections table and stop accepting picks at game time",()=>{
