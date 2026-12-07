@@ -33,6 +33,24 @@
       return view==="past" ? when===day&&state(e)==="post" : state(e)==="in"||when===day;
     }).sort((a,b)=>view==="past" ? Date.parse(b.date)-Date.parse(a.date) : category(a)-category(b)||Date.parse(a.date)-Date.parse(b.date));
   }
+  function scoreboardSections(boards,day,carryovers=new Set()){
+    const active=[], finals=[];
+    for(const e of uniqueGames(boards)){
+      const status=state(e), sameDay=eventDay(e)===day, id=String(e.id);
+      if(status==="in"){
+        active.push(e);
+        if(!sameDay)carryovers.add(id);
+      }else if(status==="post"){
+        if(sameDay||carryovers.has(id))finals.push(e);
+      }else if(sameDay){
+        active.push(e);
+      }
+    }
+    const priority=e=>state(e)==="in"?0:state(e)==="pre"?1:2;
+    active.sort((a,b)=>priority(a)-priority(b)||Date.parse(a.date)-Date.parse(b.date));
+    finals.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+    return {active,finals};
+  }
   const scheduled=e=>state(e)==="pre"&&!/cancel|postpon|suspend|delay/i.test(
     e.status?.type?.name||e.competitions?.[0]?.status?.type?.name||""
   );
@@ -74,7 +92,7 @@
       : [...days,...[...new Set(markers)].sort().slice(0,16)];
     return [...new Set(values)].filter(d=>d>afterDay).sort();
   }
-  const api={dayKey,parse,shift,state,nearby,collect,upcoming,candidateDays,eventDay};
+  const api={dayKey,parse,shift,state,nearby,collect,scoreboardSections,upcoming,candidateDays,eventDay};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   else scope.BGGameDays=api;
 })(globalThis);
