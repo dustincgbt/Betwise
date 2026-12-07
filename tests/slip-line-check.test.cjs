@@ -95,7 +95,7 @@ test('QuickPick warnings cannot be labeled verified if any saved pick changed or
   assert.equal(line.quickPickStatus([{status:'same'}]).clear,true);
   const report=line.quickPickStatus([{status:'same'},{status:'price-changed'},{status:'unsupported'}]);
   assert.equal(report.clear,false);
-  assert.match(report.message,/1 pick changed.*1 pick could not be verified.*No substitutions/);
+  assert.match(report.message,/1 pick has different odds.*1 pick couldn’t be verified.*No thresholds were substituted/);
 });
 test('offers closest available lines from the same provider; updates only an explicitly selected threshold',()=>{
   const game={id:'9898',league,startsAt:date};
