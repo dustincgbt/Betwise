@@ -20,3 +20,17 @@
   .bg-redesign .game-market-expander .game-market-grid {min-width:270px}
   .bg-redesign .game-market-expander .game-market-more {width:100%}
 }
+.bg-redesign .game-props-button {
+  min-height:44px;width:100%;margin:.75rem 0 0;padding:.55rem .75rem;
+  border:1px solid #edc74b;border-radius:10px;background:#e1b914;color:#1e1805;font-weight:800;
+}
+.bg-redesign .game-props-button[aria-expanded="true"] {
+  background:#554626;color:#fcdfa0;
+}
+.bg-redesign .game-props-button:focus-visible {
+  outline:2px solid #f9dc68;outline-offset:3px;
+}
+.bg-redesign .game-props-anchor:empty {display:none}
+.bg-redesign .game-inline-props {min-width:0;margin:.6rem 0 0}
+.bg-redesign .game-inline-props .dk-board-actions {display:flex;flex-wrap:wrap;gap:.55rem}
+.bg-redesign .game-inline-props .dk-board-actions button {min-height:44px}

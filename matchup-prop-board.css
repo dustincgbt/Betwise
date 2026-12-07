@@ -59,3 +59,6 @@
 .bg-redesign #dk-board .dk-player-market-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
 .bg-redesign #dk-board .dk-player-market-tabs button{background:#252525;color:#fff;border:1px solid #666;border-radius:7px;min-height:38px;font-size:.82rem;padding:.35rem .6rem}
 .bg-redesign #dk-board .dk-player-market-tabs button[aria-pressed=true]{background:#e1b914;color:#000;border-color:#e1b914}
+.bg-redesign #dk-board .dk-player-line-badge{display:inline-block;font-size:.75rem;line-height:1.35;color:#dadada;background:#252525;border:1px solid #5f5f5f;border-radius:12px;padding:.15rem .5rem}
+.bg-redesign #dk-board .dk-player-line-badge[data-kind="listed"]{color:#f6e483;border-color:#89752e}
+.bg-redesign #dk-board .dk-player-line-badge[data-kind="last-seen"]{color:#dfd2a4}

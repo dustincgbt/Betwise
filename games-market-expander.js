@@ -118,12 +118,86 @@
     if(eventsState(payload.header,payload.header?.competitions?.[0])!=="pre")return [];
     return payload.pickcenter;
   }
+  function inlineGame(event,competition,league,now=Date.now()){
+    const id=String(event?.id??""),startsAt=event?.date;
+    if(typeof league!=="string"||!league||!/^\d{1,20}$/.test(id)||
+       eventsState(event,competition)!=="pre"||competition?.timeValid===false||
+       !Number.isFinite(Date.parse(startsAt))||Date.parse(startsAt)<=now)return null;
+    const rivals=competition?.competitors;
+    if(!Array.isArray(rivals)||rivals.length!==2)return null;
+    const teams=["away","home"].map(side=>{
+      const t=rivals.find(x=>x?.homeAway===side);
+      return t?.team&&teamId(t)?{...t.team,id:teamId(t),homeAway:side}:null;
+    });
+    if(teams.some(t=>!t)||teams[0].id===teams[1].id)return null;
+    return {id,league,startsAt,state:"pre",teams};
+  }
+  function inlinePicker(board,doc=document){
+    let active=null;
+    function reset(){
+      if(active){
+        active.button.setAttribute("aria-expanded","false");
+        active.button.textContent="Player props";
+        active.host.hidden=true;
+        active=null;
+      }
+      board.hideInline();
+    }
+    function attach(card,event,competition,league,{inspectPlayer}={}){
+      const game=inlineGame(event,competition,league);
+      const key=league+"|"+String(event?.id??"");
+      if(!game){
+        // A game can move to another group, but only close it once we
+        // actually see that it has started or otherwise lost eligibility.
+        if(board.inlineGameKey()===key&&active)reset();
+        return false;
+      }
+      const button=node(doc,"button","Player props","game-props-button");
+      const anchor=node(doc,"div",null,"game-props-anchor");
+      button.type="button";
+      button.setAttribute("aria-expanded","false");
+      anchor.id="game-inline-props-"+game.id;
+      button.setAttribute("aria-controls",anchor.id);
+      card.append(button,anchor);
+      function move(host,focused){
+        anchor.append(host);
+        host.hidden=false;
+        button.setAttribute("aria-expanded","true");
+        button.textContent="Hide player props";
+        active={button,host,key};
+        board.showInline(game,host,{inspectPlayer});
+        if(focused?.isConnected)focused.focus({preventScroll:true});
+      }
+      if(active?.key===key&&board.inlineGameKey()===key){
+        const restored=active;
+        const focused=restored.host.contains(doc.activeElement)?doc.activeElement:null;
+        // Cards are built before their containing scoreboard is replaced.
+        queueMicrotask(()=>{
+          if(!anchor.isConnected||active!==restored||board.inlineGameKey()!==key)return;
+          move(restored.host,focused);
+        });
+      }
+      button.onclick=()=>{
+        if(active?.key===key&&board.inlineGameKey()===key){reset();return;}
+        if(active)reset();
+        if(!inlineGame(event,competition,league)){
+          button.disabled=true;
+          button.textContent="Pregame props closed";
+          return;
+        }
+        const host=node(doc,"div",null,"game-inline-props");
+        move(host);
+      };
+      return true;
+    }
+    return {attach,reset};
+  }
   function expand(card,event,competition,league,config={}){
     if(config.researchOnly||!validState(event,competition))return false;
     const doc=card.ownerDocument, id=String(event?.id??""), state=eventsState(event,competition);
     if(!/^\d{1,20}$/.test(id))return false;
     const details=node(doc,"details",null,"game-market-expander");
-    const summary=node(doc,"summary","Game markets & player props");
+    const summary=node(doc,"summary",config.inlineProps?"Game markets":"Game markets & player props");
     const body=node(doc,"div",null,"game-market-expander-body");
     const message=node(doc,"p",null,"line-status");
     message.setAttribute("role","status");
@@ -189,7 +263,7 @@
     });
     return panel;
   }
-  const api={marketBoard,moneylineOutlook,summaryOdds,expand,details};
+  const api={marketBoard,moneylineOutlook,summaryOdds,inlineGame,inlinePicker,expand,details};
   if(typeof module==="object"&&module.exports)module.exports=api;
   else scope.BGGameMarkets=api;
 })(globalThis);

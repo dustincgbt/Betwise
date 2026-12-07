@@ -148,14 +148,51 @@
     return {...pick,name:ref.player+' · '+ref.side+' '+quote.line+' '+ref.market,
       propKey,p:quote.price,lineRef,dk:null};
   }
+  function quickPickRow(pick,result,{refreshed=false,now=Date.now()}={}){
+    const ref=clean(pick?.lineRef),r=result||{};
+    const priceText=p=>Number.isInteger(p)&&Math.abs(p)>=100&&Math.abs(p)<=1000000?(p>0?'+'+p:String(p)):'';
+    const original=ref?display(ref,ref.original):cleanText(pick?.name,300)||'Saved pick';
+    const originalPrice=ref?.kind==='prop'?priceText(pick.p):'';
+    const provider=ref?.provider||'';
+    const out={original,originalPrice,latest:'Not verified',latestPrice:'',provider,
+      status:'unverified',label:'Couldn’t verify',note:'',alternates:[]};
+    if(r.status==='started'||(ref&&startPassed(ref,now))){
+      return {...out,latest:'Pregame line closed',note:'Game started.'};
+    }
+    if(!ref||pick.draft){
+      return {...out,note:pick.draft?'This is a research draft, not a listed quote.':'This saved pick has no verifiable source.'};
+    }
+    if(ref.kind==='prop'){
+      if(!Number.isFinite(r.validUntil)||r.validUntil<=now)return out;
+      if(Array.isArray(r.alternates))out.alternates=r.alternates;
+      if(r.status==='line-not-listed')return {...out,latest:'Exact line not listed',note:'Other thresholds are separate choices.'};
+      if(!['same','price-changed'].includes(r.status))return out;
+      const latestPrice=priceText(r.price);
+      if(r.status==='price-changed'&&!latestPrice)return {...out,latest:original,note:'The feed did not show one consistent set of odds.'};
+      if(r.status==='price-changed'){
+        return {...out,latest:original,latestPrice,status:'price-changed',label:'Odds changed',
+          note:refreshed?'Odds refreshed. Threshold unchanged.':'Same threshold, different odds.'};
+      }
+      return {...out,latest:original,latestPrice,status:'same',label:'Matched in our feed',
+        note:latestPrice?'':'The exact threshold is listed, but the feed showed multiple odds.'};
+    }
+    if((r.status==='same'||r.status==='changed')&&numeric(r.latest)){
+      const moved=r.status==='changed'&&r.latest!==ref.original;
+      return {...out,latest:display(ref,r.latest),status:moved?'changed':'same',label:moved?'Line moved':'Matched in our feed'};
+    }
+    if(r.status==='stale'&&numeric(r.latest))return {...out,latest:'Last seen '+display(ref,r.latest),note:'The current line is unverified.'};
+    return out;
+  }
   function quickPickStatus(results){
     const all=results.length>0&&results.every(r=>r.status==='same');
-    if(all)return {clear:true,message:'Exact picks found in our feed. Confirm lines in your sportsbook.'};
-    const changed=results.filter(r=>['changed','line-not-listed','price-changed'].includes(r.status)).length;
-    const unverified=results.filter(r=>!['changed','line-not-listed','price-changed','same'].includes(r.status)).length;
-    const details=[changed?changed+(changed===1?' pick changed or lost its exact quote':' picks changed or lost their exact quotes'):'',
-      unverified?unverified+(unverified===1?' pick could not be verified':' picks could not be verified'):''].filter(Boolean);
-    return {clear:false,message:details.join(' · ')+'. No substitutions were made.'};
+    if(all)return {clear:true,message:'Picks matched in our feed. QuickPick and your sportsbook may differ.'};
+    const moved=results.filter(r=>r.status==='changed').length;
+    const prices=results.filter(r=>r.status==='price-changed').length;
+    const unverified=results.length-moved-prices-results.filter(r=>r.status==='same').length;
+    const details=[moved?moved+(moved===1?' line moved':' lines moved'):'',
+      prices?prices+(prices===1?' pick has different odds':' picks have different odds'):'',
+      unverified?unverified+(unverified===1?' pick couldn’t be verified':' picks couldn’t be verified'):''].filter(Boolean);
+    return {clear:false,message:(details.length?details.join(' · ')+'. ':'')+'No thresholds were substituted.'};
   }
   const matchKey=ref=>ref.league+'/'+ref.event;
   function mount({doc,getSummary,onSummary}){
@@ -241,5 +278,5 @@
     function setActive(value){active=!!value;if(active)refresh();}
     return {note,refresh,setActive};
   }
-  return {capture,clean,evaluate,display,captureProp,rememberProps,evaluateProp,verifyPropQuote,updateExactPropPrice,replacePropLine,quickPickStatus,mount};
+  return {capture,clean,evaluate,display,captureProp,rememberProps,evaluateProp,verifyPropQuote,updateExactPropPrice,replacePropLine,quickPickRow,quickPickStatus,mount};
 });
