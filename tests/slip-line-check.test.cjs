@@ -80,3 +80,20 @@ test('slip renders change and reports counts without leaking away-side data into
   note.isConnected=false;
   assert.equal((await check.refresh()).changed,0);
 });
+test('QuickPick verification uses the exact provider, player, market, side and threshold',()=>{
+  const game={id:'9898',league,startsAt:date};
+  const q={player:'Example Player',market:'Receiving Yards',side:'Over',book:'DraftKings',line:50.5,price:-110};
+  const ref=line.captureProp({game,player:q.player,quote:q});
+  assert.equal(line.verifyPropQuote(ref,[q],-110,now).status,'same');
+  assert.equal(line.verifyPropQuote(ref,[{...q,price:-125}, {...q,side:'Under'}],-110,now).status,'price-changed');
+  assert.equal(line.verifyPropQuote(ref,[{...q,line:55.5},{...q,book:'FanDuel'}],-110,now).status,'line-not-listed');
+  assert.equal(line.verifyPropQuote(ref,[{...q,player:'Different Player'}],-110,now).status,'unavailable');
+  assert.equal(line.verifyPropQuote(ref,[q],-110,Date.parse(date)).status,'started');
+  assert.equal(ref.original,50.5);
+});
+test('QuickPick warnings cannot be labeled verified if any saved pick changed or could not be checked',()=>{
+  assert.equal(line.quickPickStatus([{status:'same'}]).clear,true);
+  const report=line.quickPickStatus([{status:'same'},{status:'price-changed'},{status:'unsupported'}]);
+  assert.equal(report.clear,false);
+  assert.match(report.message,/1 pick changed.*1 pick could not be verified.*No substitutions/);
+});
