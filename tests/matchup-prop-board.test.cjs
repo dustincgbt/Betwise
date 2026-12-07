@@ -36,9 +36,9 @@ test("listed prices preserve each sportsbook rather than combining opposing choi
  assert.equal(quote.find(x=>x.book==="FanDuel").offers[0].side,"Over");
  assert.equal(quote.find(x=>x.book==="DraftKings").offers[0].side,"Under");
 });
-test("team then position shows only that roster, with priced players first and no invented prices",()=>{
+test("team then position shows only that roster, with known starters first and no invented prices",()=>{
  const away=[{id:"4",name:"Away Starter",teamId:"9",position:"QB"},{id:"5",name:"Away Receiver",teamId:"9",position:"WR"}];
- const home=[...rows,{id:"6",name:"A. Backup",teamId:"34",position:"QB"}];
+ const home=board.applyDepth([...rows,{id:"6",name:"A. Backup",teamId:"34",position:"QB"}],{team:{id:"34"},depthchart:[{name:"Offense",positions:{qb:{athletes:[{id:"1"},{id:"6"}]}}}]},"34","football/nfl");
  const pick={player:"C.J. Stroud",market:"Passing yards",line:218.5,side:"Over",price:-112,book:"FanDuel"};
  const playerOffers=[pick,{...pick,player:"Away Starter"},{...pick,player:"Unknown Player"}];
  const first=board.teamView(playerOffers,[...away,...home],"34","QB","football/nfl");
@@ -146,4 +146,14 @@ test("saved lines can remain visible without becoming selectable again",()=>{
  const last=cache.get("same-match");
  assert.equal(last.fresh,false);
  assert.equal(last.rows.length,1);
+});
+test('verified starters outrank backups even if only a backup has odds; unmapped players stay unlabeled',()=>{
+  const d={team:{id:'34'},depthchart:[{name:'3WR 1TE',positions:{wr2:{athletes:[{id:'7'},{id:'8'},{id:'9'}]}}},
+    {name:'Special Teams',positions:{pr:{athletes:[{id:'6'}]}}}]};
+  const a=[{id:'8',position:'WR',name:'B',teamId:'34'},{id:'6',position:'WR',name:'A',teamId:'34'},
+    {id:'9',position:'WR',name:'C',teamId:'34'},{id:'7',position:'WR',name:'Z',teamId:'34'}];
+  const ranked=board.applyDepth(a,d,'34','football/nfl');
+  assert.deepEqual(board.teamView([{player:'B',market:'Receptions',line:3.5,book:'DraftKings',side:'Over'}],ranked,'34','WR','football/nfl').rows.map(p=>[p.id,p.depthLabel]),
+    [['7','Starter'],['8','1st backup'],['9','2nd backup'],['6',undefined]]);
+  assert.equal(board.applyDepth(a,d,'35','football/nfl').some(p=>p.depthRank),false);
 });

@@ -3,6 +3,57 @@
   const normalize=s=>String(s||"").toLowerCase().normalize("NFKD").replace(/\p{Diacritic}/gu,"").replace(/[^a-z0-9]+/g," ").trim();
   const preferred={football:"QB RB FB WR TE K P OL OT OG C G T DE DT NT DL EDGE LB OLB ILB MLB CB DB S FS SS LS",basketball:"PG SG G SF PF F C G-F F-C",baseball:"SP RP P C 1B 2B 3B SS LF CF RF OF DH IF DP UT",hockey:"C LW RW F D G"};
   const names={QB:"Quarterbacks",RB:"Running backs",FB:"Fullbacks",WR:"Wide receivers",TE:"Tight ends",K:"Kickers",P:"Pitchers or punters",PG:"Point guards",SG:"Shooting guards",G:"Guards",SF:"Small forwards",PF:"Power forwards",F:"Forwards",C:"Centers or catchers",LW:"Left wings",RW:"Right wings",D:"Defense",SP:"Starting pitchers",RP:"Relief pitchers",OF:"Outfielders",IF:"Infielders"};
+  // Prefer the player's own lineup slot, then grouped positions. Never infer a
+  // starter from alphabetical order, sportsbook coverage, or a special unit.
+  const slots={WR:/^WR[1-9]?$/,K:/^(K|PK)$/,RB:/^(RB|HB)$/,P:/^(P|SP)$/,SP:/^(P|SP)$/,
+    RP:/^(RP|CL)$/,OF:/^(LF|CF|RF|OF)$/,IF:/^(1B|2B|3B|SS|IF)$/,
+    G:/^(G|PG|SG)$/,F:/^(F|SF|PF)$/,D:/^(D|LD|RD|DE|DT)$/,
+    'G-F':/^(PG|SG|SF|PF|F|G)$/,'F-C':/^(PF|SF|F|C)$/,
+    DE:/^(LDE|RDE|DE|EDGE)$/,DT:/^(LDT|RDT|DT|NT)$/,CB:/^(LCB|RCB|CB|NB)$/,
+    LB:/^(LB|WLB|SLB|MLB|ILB|OLB)$/,OLB:/^(OLB|WLB|SLB)$/,ILB:/^(ILB|MLB)$/,
+    OL:/^(LT|RT|LG|RG|C|OL)$/,OT:/^(LT|RT|OT)$/,OG:/^(LG|RG|OG)$/,
+    T:/^(LT|RT|T)$/,S:/^(FS|SS|S)$/,DB:/^(CB|LCB|RCB|NB|FS|SS|S|DB)$/};
+  function depthFor(data,teamId,league){
+    if(!Array.isArray(data?.depthchart)||String(data?.team?.id)!==String(teamId))return new Map();
+    const positions=new Map();
+    for(const chart of data.depthchart){
+      if(/power play|penalty kill|kick return|punt return/i.test(chart?.name||''))continue;
+      for(const [raw,slot] of Object.entries(chart?.positions||{})){
+        const key=raw.toUpperCase();
+        if(['H','PR','KR'].includes(key)||!Array.isArray(slot?.athletes))continue;
+        slot.athletes.forEach((p,i)=>{
+          const id=String(p?.id||'');if(!/^\d{1,18}$/.test(id))return;
+          const rank=Number.isInteger(p.rank)&&p.rank>0&&p.rank<25?p.rank:i+1;
+          if(!positions.has(id))positions.set(id,[]);
+          positions.get(id).push({key,rank});
+        });
+      }
+    }
+    return positions;
+  }
+  function depthInfo(map,id,position,league){
+    const rows=(map.get(String(id))||[]).filter(row=>row.key===position||slots[position]?.test(row.key));
+    if(!rows.length)return {};
+    rows.sort((a,b)=>Number(b.key===position)-Number(a.key===position)||a.rank-b.rank||a.key.localeCompare(b.key));
+    const {rank,key}=rows[0],label=league==='hockey/nhl'&&position!=='G'?'Line '+rank:
+      league.startsWith('baseball/')&&['P','SP','RP'].includes(position)?'Chart #'+rank:
+      rank===1?'Starter':rank===2?'1st backup':rank===3?'2nd backup':rank===4?'3rd backup':(rank-1)+'th backup';
+    return {depthRank:rank,depthSlot:key,depthLabel:label};
+  }
+  const depthOrder=(a,b)=>(a.depthRank??99)-(b.depthRank??99)||
+    (a.depthSlot||'').localeCompare(b.depthSlot||'')||a.name.localeCompare(b.name);
+  const depths=new Map();
+  function getDepth(league,id){
+    if(!/^[a-z-]+\/[a-z-]+$/.test(league)||!/^\d{1,18}$/.test(String(id)))return Promise.resolve(null);
+    const key=league+'/'+id,now=Date.now();if(depths.get(key)?.until>now)return depths.get(key).job;
+    if(depths.size>=40)depths.delete(depths.keys().next().value);
+    const job=fetch('/api/depth/'+key,{signal:AbortSignal.timeout(7500)}).then(r=>r.ok?r.json():null).catch(()=>null);
+    depths.set(key,{until:now+600000,job});return job;
+  }
+  function applyDepth(players,depth,team,league){
+    const map=depthFor(depth,team,league);
+    return players.map(p=>({...p,...depthInfo(map,p.id,p.position,league)}));
+  }
   function roster(data,team){
     const raw=(data?.athletes||data?.team?.athletes||[]);
     if(!Array.isArray(raw))return [];
@@ -69,7 +120,7 @@
     }));
     const rows=team.filter(p=>p.position===position)
       .map(p=>({...p,markets:marketsByPlayer.get(p.id)||[]}))
-      .sort((a,b)=>Number(Boolean(b.markets.length))-Number(Boolean(a.markets.length))||a.name.localeCompare(b.name));
+      .sort(depthOrder);
     return {positions,rows,unassigned};
   }
   const nflPositionRoutes=Object.freeze({QB:"nfl-quarterbacks",RB:"nfl-skill",WR:"nfl-skill",TE:"nfl-skill",K:"nfl-kickers"});
@@ -200,7 +251,7 @@
     }
     return [...map.values()];
   }
-  const api={roster,identify,tabs,tabName,cards,teamView,nflRoute,earlyFeed,snapshotStore,freshMs,displayMs,forecastMarket,closestMarkets,marketGroups,distinctSelections};
+  const api={roster,depthFor,depthInfo,depthOrder,getDepth,applyDepth,identify,tabs,tabName,cards,teamView,nflRoute,earlyFeed,snapshotStore,freshMs,displayMs,forecastMarket,closestMarkets,marketGroups,distinctSelections};
   if(typeof module==="object"&&module.exports)module.exports=api;
   else root.BGMatchupPropBoard=api;
 })(globalThis);
