@@ -79,7 +79,7 @@
     const grid = marketTable(sample, {demo:true, onLocal(m, button) {
       grid.querySelectorAll("[aria-pressed]").forEach(el => el.setAttribute("aria-pressed", "false"));
       button.setAttribute("aria-pressed","true");
-      output.textContent = m.name + " selected. With a matching live sportsbook link, this tap would open that selection in DraftKings. This sample stays here.";
+      output.textContent = m.name + " selected. In the live flow, this adds the pick to your research slip. This sample stays here.";
     }});
     grid.querySelectorAll("button").forEach(el => el.setAttribute("aria-pressed", "false"));
     demoCard.querySelector("[data-sample-grid]").replaceWith(grid);
