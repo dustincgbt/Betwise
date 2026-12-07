@@ -21,7 +21,7 @@
   const focus=()=>heading.focus({preventScroll:true});
   function row(p, removable=false) {
     const wrap=make("div",null,"slip-pick"), l=make("div"), r=make("div",null,"slip-pick-aside");
-    l.append(make("strong",p.name+" · "+p.line),make("span",p.eligible?"DraftKings · Sample odds":p.matchup));
+    l.append(make("strong",p.name+" · "+p.line),make("span",p.eligible?"Sample odds":p.matchup));
 
     if(removable){const remove=button("Remove",()=>{chosen.delete(p.id);paint();focus()});remove.setAttribute("aria-label","Remove "+p.name);r.append(remove)}
     wrap.append(l,r);return wrap;
@@ -57,10 +57,9 @@
       for(const p of current)card.append(row(p,true));
       pane.append(card);
       const status=make("p",null,"slip-demo-muted");status.setAttribute("role","status");
-      const unsupported=current.some(p=>!p.eligible);
-      status.textContent=unsupported?"A research-only pick can’t transfer. Remove it or use Copy picks.":"In the live flow, the sportsbook must support every selection before the slip can open.";
-      const open=button("Open in DraftKings (demo)",()=>move(2));
-      open.disabled=unsupported||!current.length;
+      status.textContent="Copy the picks into QuickPickBot. Not every research line has a match.";
+      const open=button("Preview QuickPick (demo)",()=>move(2));
+      open.disabled=!current.length;
       const copy=button("Copy sample picks",async()=>{
         const value=current.map(p=>p.name+" · "+p.line).join("\n");
         try{await navigator.clipboard.writeText(value);status.textContent="Sample picks copied. Nothing was sent to a sportsbook."}
@@ -75,15 +74,15 @@
         },"slip-demo-secondary"),
         button("Back to research",()=>move(0),"slip-demo-secondary"));
     } else if(stage===2) {
-      heading.textContent="Open your bet slip";
-      pane.append(make("p","This recreates the handoff screen. On a live transfer, Continue opens the sportsbook app or website. The sportsbook shows the current prices and handles any final decision."));
+      heading.textContent="Check your picks in QuickPick";
+      pane.append(make("p","In the live flow, open Pikkit QuickPickBot, paste your picks into Text, and check what matches. This preview stays on Better Gamblers."));
       const card=make("div",null,"slip-demo-card");
       current.forEach(p=>card.append(row(p)));
-      pane.append(card,button("Continue to DraftKings (demo)",()=>move(3)),
+      pane.append(card,button("Finish QuickPick preview",()=>move(3)),
         button("Back to sample slip",()=>move(1),"slip-demo-secondary"));
     } else {
-      heading.textContent="You’ve reached sportsbook review";
-      pane.append(make("p","In a live transfer, you’d check that every selection and price matches and decide whether to proceed in DraftKings. Better Gamblers never submits a wager. This demo did not open an account, send a pick, or place a bet."),
+      heading.textContent="You’ve reached QuickPick review";
+      pane.append(make("p","Check that every player, stat, and line matches before opening a sportsbook from Pikkit. Better Gamblers never submits a wager. This demo did not open an account, send a pick, or place a bet."),
         button("Back to sample slip",()=>move(1),"slip-demo-secondary"),
         button("Finish walkthrough",()=>dialog.close()));
     }

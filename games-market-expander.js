@@ -22,26 +22,6 @@
   const types=["Spread","Total","Moneyline"];
   const validState=(e,c)=>["pre","in"].includes(eventsState(e,c));
   function providerId(o){return String(o?.provider?.id||o?.provider?.name||o?.provider?.displayName||"").trim();}
-  function exactDraftKingsLink(quote,competition,league,rel,side,detail){
-    // Use only the link attached to this priced quote, with matching event and side.
-    const link=quote?.link,tags=link?.tracking?.tags, [sport,lg]=league.split("/");
-    if(!competition?.id||String(tags?.gameId)!==String(competition.id)||
-       tags?.sport!==sport||tags?.league!==lg||tags?.betType!=="straight"||
-       tags?.betSide!==side||!Array.isArray(link?.rel)||!link.rel.includes(rel))return null;
-    if(detail && String(tags.betDetails||"").replace(/\s/g,"").toLowerCase()!==detail.toLowerCase())return null;
-    if(!detail && tags.betDetails)return null;
-    try{
-      const u=new URL(link.href);
-      if(u.origin!=="https://sportsbook.draftkings.com"||u.username||u.password||u.hash||u.pathname!=="/gateway")return null;
-      const allowed=new Set(["s","wpcid","wpsrc","wpcn","wpscn","wpcrn","wpscid","wpcrid","wpcsid","preurl"]);
-      const keys=[...u.searchParams.keys()];
-      if(new Set(keys).size!==keys.length||keys.some(key=>!allowed.has(key)))return null;
-      const d=new URL(u.searchParams.get("preurl"));
-      if(d.origin!==u.origin||d.username||d.password||d.hash||!/^\/event\/\d+$/.test(d.pathname)||
-         [...d.searchParams.keys()].join()!=="outcomes"||!/^[a-z0-9_]+$/i.test(d.searchParams.get("outcomes")||""))return null;
-      return u.href;
-    }catch{return null;}
-  }
   function listed(odds,competition,league){
     const rows=["away","home"].map((side,i)=>{
       const t=competition?.competitors?.find(x=>x.homeAway===side);
@@ -66,14 +46,6 @@
         totalLine!==null&&totalPrice!==null?{name:(match?match+" · ":"")+sideLabel+" "+totalLine,line:(i?"U ":"O ")+totalLine,price:totalPrice}:null,
         money!==null?{name:name+" moneyline",line:"",price:money}:null
       ]};
-      if((odds?.provider?.name||odds?.provider?.displayName)==="DraftKings"){
-        const links=[
-          t?.team?.abbreviation&&exactDraftKingsLink(spread,competition,league,side+"Spread","none","Spread:"+t.team.abbreviation+signed(spreadLine)),
-          exactDraftKingsLink(total,competition,league,sideText,sideText,sideLabel+":"+totalNumber),
-          exactDraftKingsLink(ml,competition,league,side,side)
-        ];
-        row.markets.forEach((m,j)=>{if(m&&links[j])m.directDraftKings=links[j]});
-      }
       return row;
     });
     return {provider:odds?.provider?.name||odds?.provider?.displayName||"Listed provider",providerId:providerId(odds),rows,

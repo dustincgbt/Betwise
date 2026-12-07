@@ -6,7 +6,7 @@ export default {async fetch(request,env,ctx){
   if(url.pathname.startsWith('/api/metrics/')){
     const empty=status=>new Response(null,{status,headers:{'Cache-Control':'no-store'}});
     const event=url.pathname.slice('/api/metrics/'.length);
-    if(url.origin!=='https://bettergamblers.com'||!['slip-built','draftkings','pikkit'].includes(event))return empty(404);
+    if(url.origin!=='https://bettergamblers.com'||!['slip-built','pikkit'].includes(event))return empty(404);
     if(request.method!=='POST')return empty(405);
     const site=request.headers.get('Sec-Fetch-Site');
     const length=request.headers.get('Content-Length');

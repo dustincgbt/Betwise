@@ -82,19 +82,15 @@ test("two-way moneyline outlook removes the margin and picks the favorite",()=>{
  assert.equal(moneylineOutlook(rows(0,-120)),null);
 });
 
-test("direct DraftKings handoff only uses the exact trusted game selection link",()=>{
- const destination='https://sportsbook.draftkings.com/event/123?outcomes=0ML888_3';
- const link={rel:['away','desktop','bets','draftkings'],href:'https://sportsbook.draftkings.com/gateway?wpcrid=xx&preurl='+encodeURIComponent(destination),
-   tracking:{tags:{gameId:1234,league:'nfl',sport:'football',betSide:'away',betType:'straight'}}};
- const oddsFor=(input, provider='DraftKings')=>({provider:{name:provider},moneyline:{away:{close:{odds:-110,link:input}}}});
- const get=(input,provider)=>marketBoard({...lineup,id:'1234',odds:[oddsFor(input,provider)]},'football/nfl').rows[0].markets[2].directDraftKings;
- assert.equal(get(link),link.href);
- assert.equal(get(link,'Another provider'),undefined);
- assert.equal(get({...link,rel:['home']}),undefined);
- assert.equal(get({...link,tracking:{tags:{...link.tracking.tags,gameId:9999}}}),undefined);
- assert.equal(get({...link,href:link.href.replace(encodeURIComponent(destination),encodeURIComponent('https://other.example/event/123?outcomes=0ML888_3'))}),undefined);
- assert.equal(get({...link,href:link.href+'&preurl='+encodeURIComponent(destination)}),undefined);
- assert.equal(get({...link,href:link.href+'&redirect=https://other.example'}),undefined);
+test("priced game quotes retain attribution but never expose a sportsbook transfer URL",()=>{
+ const link={href:'https://sportsbook.draftkings.com/gateway'};
+ const odds={provider:{name:'DraftKings'},moneyline:{away:{close:{odds:-110,link}}}};
+ const result=marketBoard({...lineup,id:'1234',odds:[odds]},'football/nfl');
+ assert.equal(result.provider,'DraftKings');
+ const moneyline=result.rows[0].markets[2];
+ assert.equal(moneyline.price,-110);
+ assert.equal(moneyline.directDraftKings,undefined);
+ assert.equal(moneyline.href,undefined);
 });
 
 test("completed game details alternate open and closed without duplicating panels or in-flight requests",async()=>{
