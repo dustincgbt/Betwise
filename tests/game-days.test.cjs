@@ -40,3 +40,20 @@ test("calendar candidates can reach across a break without probing every interve
   assert.equal(dates[0],"2026-12-06");
   assert.equal(dates[1],"2027-01-12");
 });
+
+test("Games separates live and upcoming from finals so future groups can sit above scores",()=>{
+  const day="2026-12-05", date=hour=>day+"T"+hour+":00:00Z";
+  const boards=[{events:[e("early-final",date("15"),"post"),e("later",date("23"),"pre"),e("live",date("19"),"in"),e("later-final",date("17"),"post")]}];
+  const sections=days.scoreboardSections(boards,day);
+  assert.deepEqual(sections.active.map(e=>e.id),["live","later"]);
+  assert.deepEqual(sections.finals.map(e=>e.id),["later-final","early-final"]);
+  const refresh=days.scoreboardSections([{events:[...boards[0].events,e("live",date("19"),"post")]}],day);
+  assert.deepEqual(refresh.active.map(e=>e.id),["later"]);
+  assert.deepEqual(refresh.finals.map(e=>e.id),["live","later-final","early-final"]);
+});
+test("a live game that crosses local midnight stays visible when it becomes final",()=>{
+  const day="2026-12-05", kickoff="2026-12-05T04:00:00Z", carryovers=new Set();
+  assert.equal(days.scoreboardSections([{events:[e("carry",kickoff,"in")]}],day,carryovers).active.length,1);
+  const refreshed=days.scoreboardSections([{events:[e("carry",kickoff,"post"),e("old",kickoff,"post")]}],day,carryovers);
+  assert.deepEqual(refreshed.finals.map(e=>e.id),["carry"]);
+});
