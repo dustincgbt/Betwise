@@ -15,3 +15,11 @@ test('guide covers the current research and Pikkit flow with a local practice bu
   for(const label of ['Player props','Game markets','Injured / out players','Copy checked picks','Open Pikkit QuickPickBot','data-start-slip-demo'])assert.ok(guide.includes(label),label);
   assert.doesNotMatch(guide,/DraftKings|href="https:\/\//);
 });
+
+test('gold guide comes before Games and the finals region follows both schedule regions',()=>{
+  assert.ok(page.includes("[['how-to-use','How to Use'],['odds','Games']"));
+  assert.ok(page.indexOf('id="games"')<page.indexOf('id="next-games"'));
+  assert.ok(page.indexOf('id="next-games"')<page.indexOf('id="games-final-section"'));
+  const css=fs.readFileSync(require.resolve('../how-to-use.css'),'utf8');
+  assert.ok(css.includes('button[data-tab="how-to-use"]{background:#e1b914'));
+});
