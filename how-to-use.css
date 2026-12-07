@@ -1,0 +1,24 @@
+.bg-redesign nav#nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+.bg-redesign nav#nav button[data-tab="how-to-use"][aria-pressed="true"]{background:#e1b914;border-color:#e1b914;color:#000}
+.bg-how-to{padding:clamp(14px,3vw,32px) 0 26px;color:#fff;scroll-margin-top:142px}
+.bg-how-to .guide-intro{margin:0 0 24px}
+.bg-how-to .eyebrow{color:#e1b914}
+.bg-how-to h2{font-size:clamp(1.7rem,4.4vw,2.85rem);line-height:1.1;margin:6px 0 11px}
+.bg-how-to h3{font-size:clamp(1.08rem,2.4vw,1.4rem);line-height:1.25;margin:0 0 6px;color:#fff}
+.bg-how-to p{color:#b2b2b2;line-height:1.55;margin:0;max-width:70ch}
+.bg-how-to p strong{color:#fff}
+.bg-how-to .guide-steps{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.bg-how-to .guide-steps li{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:clamp(10px,2vw,18px);padding:clamp(12px,2.4vw,20px);border:1px solid #3f3f3f;border-radius:14px;background:#191919}
+.bg-how-to .guide-number{display:grid;place-items:center;align-self:start;min-width:36px;height:36px;border:1px solid #8b741e;border-radius:9px;background:#302917;color:#e1b914;font-weight:800;font-variant-numeric:tabular-nums}
+.bg-how-to .guide-example{max-width:max-content;margin-top:10px;padding:6px 10px;border:1px solid #8b741e;border-radius:8px;background:#302917;color:#e1b914;font-size:.88rem}
+.bg-how-to .guide-example strong{color:inherit}
+.bg-how-to .guide-link{margin-top:8px;min-height:44px;padding:6px 10px;background:#202020;border:1px solid #727272;color:#fff}
+.bg-how-to .guide-practice{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:14px;padding:clamp(12px,2.4vw,20px);border:1px solid #8b741e;border-radius:14px;background:#251f11}
+.bg-how-to .guide-practice h3{color:#e1b914}
+.bg-how-to .guide-practice button{min-height:44px;background:#e1b914;border:1px solid #e1b914;color:#000;font-weight:800}
+.bg-how-to button:focus-visible,.bg-redesign nav#nav button[data-tab="how-to-use"]:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:600px){
+  .bg-redesign nav#nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bg-how-to{scroll-margin-top:164px}
+  .bg-how-to .guide-number{min-width:30px;height:32px;font-size:.85rem}
+}
