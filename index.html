@@ -676,6 +676,7 @@ async function slipRoster(l,t){const v=++slipVersion,el=$('slipplayers');el.repl
   $('quickpick-fallback').hidden=false;
 };BGMatchups.connect({base,core,get,backup,gameCard:buildGameCard,forecast:renderForecast,draftKings:BGSlip.forMatchup});$('match-team').addEventListener('change',()=>themeDirectoryTeam('slip',$('match-team').value,leagueControl.value));$('slip-roster-fallback').ontoggle=()=>{if($('slip-roster-fallback').open)browseSlip()};BetterGamblersResearch.openWith(p=>{show('research');$('detail').hidden=false;details(p)});const guideEntry=location.hash==='#how-to-use';show(guideEntry?'how-to-use':'odds');
 if(guideEntry)requestAnimationFrame(()=>{if(active==='how-to-use')$('how-to-use').scrollIntoView({block:'start'});});
+window.addEventListener('hashchange',()=>{if(location.hash==='#how-to-use'&&active!=='how-to-use'){show('how-to-use');$('how-to-use').scrollIntoView({block:'start'});}});
 function warmOddsIfVisible(){if(!document.hidden)BGSlip.warmLeague(leagueControl.value)}
 if(document.readyState==='complete')warmOddsIfVisible();else window.addEventListener('load',warmOddsIfVisible,{once:true});
 leagueControl.addEventListener('change',warmOddsIfVisible);document.addEventListener('visibilitychange',warmOddsIfVisible);
