@@ -280,6 +280,258 @@
           "line": "U 37.5"
         }
       ]
+    },
+    {
+      "league": "football/nfl",
+      "id": "401873119",
+      "day": "2026-12-13",
+      "starts": "2026-12-13T18:00Z",
+      "teams": [
+        "KC",
+        "CIN"
+      ],
+      "title": "Chiefs at Bengals",
+      "context": "Kansas City and Cincinnati meet in the early Sunday window after the NFL moved the game.",
+      "source": [
+        "CBS Sports Week 14 preview",
+        "https://www.cbssports.com/nfl/news/nfl-week-14-early-odds-packers-bills-chiefs-bengals-2026/"
+      ],
+      "selections": [
+        {
+          "row": 0,
+          "kind": 2,
+          "line": ""
+        },
+        {
+          "row": 0,
+          "kind": 1,
+          "line": "O 48.5"
+        }
+      ]
+    },
+    {
+      "league": "football/nfl",
+      "id": "401873111",
+      "day": "2026-12-13",
+      "starts": "2026-12-13T18:00Z",
+      "teams": [
+        "CHI",
+        "MIA"
+      ],
+      "title": "Bears at Dolphins",
+      "context": "Chicago visits Miami with one of the widest spreads on the Week 14 board.",
+      "source": [
+        "CBS Sports Week 14 preview",
+        "https://www.cbssports.com/nfl/news/nfl-week-14-early-odds-packers-bills-chiefs-bengals-2026/"
+      ],
+      "selections": [
+        {
+          "row": 0,
+          "kind": 0,
+          "line": "-17.5"
+        },
+        {
+          "row": 1,
+          "kind": 1,
+          "line": "U 43.5"
+        }
+      ]
+    },
+    {
+      "league": "football/nfl",
+      "id": "401873120",
+      "day": "2026-12-13",
+      "starts": "2026-12-13T21:25Z",
+      "teams": [
+        "LAR",
+        "SF"
+      ],
+      "title": "Rams at 49ers",
+      "context": "The NFC West rivals meet again, with the Rams coming off a longer break.",
+      "source": [
+        "CBS Sports Week 14 preview",
+        "https://www.cbssports.com/nfl/news/nfl-week-14-early-odds-packers-bills-chiefs-bengals-2026/"
+      ],
+      "selections": [
+        {
+          "row": 1,
+          "kind": 2,
+          "line": ""
+        },
+        {
+          "row": 1,
+          "kind": 1,
+          "line": "U 46.5"
+        }
+      ]
+    },
+    {
+      "league": "basketball/nba",
+      "id": "401937103",
+      "day": "2026-12-07",
+      "starts": "2026-12-08T00:00Z",
+      "teams": [
+        "MIA",
+        "IND"
+      ],
+      "title": "Heat at Pacers",
+      "context": "Indiana hosts Miami in a regular-season game added after NBA Cup group play.",
+      "source": [
+        "Pacers schedule update",
+        "https://www.nba.com/pacers/news/pacers-schedule-updated-after-2026-nba-cup-group-play"
+      ],
+      "selections": [
+        {
+          "row": 1,
+          "kind": 0,
+          "line": "-2.5"
+        },
+        {
+          "row": 0,
+          "kind": 1,
+          "line": "O 235.5"
+        }
+      ]
+    },
+    {
+      "league": "basketball/nba",
+      "id": "401937105",
+      "day": "2026-12-07",
+      "starts": "2026-12-08T01:00Z",
+      "teams": [
+        "BKN",
+        "CHI"
+      ],
+      "title": "Nets at Bulls",
+      "context": "Brooklyn gets another look at Chicago after the teams met last week.",
+      "source": [
+        "NetsDaily matchup preview",
+        "https://www.netsdaily.com/nets-game-previews/117079/nets-bulls-preview-brooklyn-chicago-nba-mikel-brown-jr"
+      ],
+      "selections": [
+        {
+          "row": 1,
+          "kind": 0,
+          "line": "-3.5"
+        },
+        {
+          "row": 1,
+          "kind": 1,
+          "line": "U 229.5"
+        }
+      ]
+    },
+    {
+      "league": "basketball/nba",
+      "id": "401937079",
+      "day": "2026-12-08",
+      "starts": "2026-12-09T00:00Z",
+      "teams": [
+        "BOS",
+        "ATL"
+      ],
+      "title": "Celtics at Hawks",
+      "context": "Boston travels to Atlanta for the Eastern NBA Cup semifinal.",
+      "source": [
+        "NBA Cup semifinal coverage",
+        "https://www.nba.com/news/emirates-nba-cup-key-dates-schedule"
+      ],
+      "selections": [
+        {
+          "row": 0,
+          "kind": 2,
+          "line": ""
+        },
+        {
+          "row": 1,
+          "kind": 1,
+          "line": "U 214.5"
+        }
+      ]
+    },
+    {
+      "league": "hockey/nhl",
+      "id": "401892878",
+      "day": "2026-12-07",
+      "starts": "2026-12-08T00:00Z",
+      "teams": [
+        "CBJ",
+        "TB"
+      ],
+      "title": "Blue Jackets at Lightning",
+      "context": "Tampa Bay opens its three-game homestand as Columbus wraps up a road trip.",
+      "source": [
+        "Tampa Bay Lightning preview",
+        "https://www.nhl.com/lightning/news/nuts-bolts-opening-a-three-game-homestand-dec-7-2026"
+      ],
+      "selections": [
+        {
+          "row": 1,
+          "kind": 2,
+          "line": ""
+        },
+        {
+          "row": 1,
+          "kind": 1,
+          "line": "U 5.5"
+        }
+      ]
+    },
+    {
+      "league": "hockey/nhl",
+      "id": "401892880",
+      "day": "2026-12-07",
+      "starts": "2026-12-08T02:00Z",
+      "teams": [
+        "WSH",
+        "VAN"
+      ],
+      "title": "Capitals at Canucks",
+      "context": "Washington visits Vancouver for the second meeting of their season series.",
+      "source": [
+        "Vancouver Canucks preview",
+        "https://www.nhl.com/canucks/news/canucks-host-capitals-at-rogers-arena-on-monday-night"
+      ],
+      "selections": [
+        {
+          "row": 0,
+          "kind": 2,
+          "line": ""
+        },
+        {
+          "row": 0,
+          "kind": 1,
+          "line": "O 6.5"
+        }
+      ]
+    },
+    {
+      "league": "hockey/nhl",
+      "id": "401892884",
+      "day": "2026-12-08",
+      "starts": "2026-12-09T00:30Z",
+      "teams": [
+        "CHI",
+        "PIT"
+      ],
+      "title": "Blackhawks at Penguins",
+      "context": "Chicago visits Pittsburgh in one of Tuesday’s nationally televised games.",
+      "source": [
+        "NHL national matchup preview",
+        "https://www.nhl.com/news/nhl-nationally-televised-games-for-week-of-december-7-2026"
+      ],
+      "selections": [
+        {
+          "row": 1,
+          "kind": 2,
+          "line": ""
+        },
+        {
+          "row": 1,
+          "kind": 1,
+          "line": "U 6.5"
+        }
+      ]
     }
   ]
 }
