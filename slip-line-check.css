@@ -9,3 +9,34 @@
   border-inline-start:2px solid #e1b914; padding-inline-start:.5rem;
 }
 .bg-redesign .slip-pick .slip-line-note .slip-line-alert { color:#e1b914; }
+
+.bg-redesign .quickpick-line-review {
+  display:grid; gap:.6rem; list-style:none; padding:0; margin:.75rem 0;
+}
+.bg-redesign .quickpick-line-row {
+  background:#171717; border:1px solid #3f3f3f; border-radius:.55rem;
+  padding:.7rem; min-width:0; overflow-wrap:anywhere;
+}
+.bg-redesign .quickpick-line-header {
+  display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:.4rem;
+}
+.bg-redesign .quickpick-line-state {
+  color:#f5f5f5; font-size:.78rem; font-weight:700;
+}
+.bg-redesign [data-check-status="changed"] .quickpick-line-state,
+.bg-redesign [data-check-status="price-changed"] .quickpick-line-state { color:#e1b914; }
+.bg-redesign .quickpick-line-values {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; margin-top:.5rem;
+}
+.bg-redesign .quickpick-line-cell {
+  display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.4rem;
+  padding:.45rem .5rem; border-radius:.35rem; background:#222;
+}
+.bg-redesign .quickpick-line-caption {
+  color:#b2b2b2; font-size:.75rem; font-weight:700;
+}
+.bg-redesign .quickpick-line-cell .quickpick-line-caption { flex-basis:100%; }
+.bg-redesign .quickpick-line-odds { color:#b2b2b2; font-size:.8rem; }
+.bg-redesign #copystatus .quickpick-line-source,
+.bg-redesign #copystatus .quickpick-line-alternates p { color:#b2b2b2; margin:.45rem 0 0; font-size:.78rem; }
+.bg-redesign .quickpick-line-alternate-actions { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.3rem; }
