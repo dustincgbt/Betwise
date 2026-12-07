@@ -1,0 +1,22 @@
+.bg-redesign nav#nav{grid-template-columns:repeat(7,minmax(0,1fr))}
+.bg-trending{scroll-margin-top:170px}
+.bg-trending .trending-intro{max-width:65ch;color:#eee}
+.trending-status,.trending-time,.trending-unavailable{color:#b2b2b2;font-size:.87rem}
+.trending-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:12px}
+.trending-card{min-width:0;padding:16px;border:1px solid #555;border-top:3px solid #e1b914;border-radius:12px;background:linear-gradient(145deg,#222,#131313);overflow-wrap:anywhere}
+.trending-card h3{margin:.55rem 0 .2rem;color:#fff}
+.trending-badge{color:#e1b914;font-weight:700;font-size:.79rem}
+.trending-card-context p{margin:.55rem 0 .3rem}
+.trending-card a{color:#f1cc3c;display:inline-block;padding:.3rem 0;text-decoration:underline}
+.trending-card ul{background:#0d0d0d;border:1px solid #3f3f3f;border-radius:8px;padding:.6rem .6rem .6rem 1.65rem}
+.trending-card li+li{margin-top:.25rem}
+.bg-redesign .trending-card button{min-height:44px;background:#e1b914;color:#000;border-color:#e1b914;font-weight:700}
+.bg-redesign .trending-card button:disabled{opacity:.65}
+.trending-card :focus-visible{outline:2px solid #fff;outline-offset:3px}
+.trending-feedback:empty{display:none}
+@media(max-width:760px){.bg-redesign nav#nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.trending-market-menu{margin:.8rem 0;border:1px solid #666;border-radius:8px;padding:0 .65rem;background:#151515}
+.trending-market-menu summary{padding:.68rem 0;min-height:44px;cursor:pointer;color:#f1cc3c;font-weight:700}
+.trending-market-menu h4{margin:.62rem 0 .3rem;color:#eee}
+.trending-market-options{display:grid;gap:.35rem;padding-bottom:.55rem}
+.bg-redesign .trending-market-options button{width:100%;text-align:left;background:#292929;color:#fff;border-color:#6f642f}

@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {matchFeature,isUpcoming,cleanCatalog}=require('../trending-slips-leagues.js');
+const {matchFeature,isUpcoming,cleanCatalog}=require('../trending-slips-markets.js');
 const catalog=require('../trending-slips-leagues-data.json');
 const {features}=cleanCatalog(catalog);
 const feature=features[0], start=Date.parse(feature.starts);
@@ -52,4 +52,23 @@ test('all site leagues share the exact verification path without a hard-coded NF
     assert.equal(matchFeature(candidate,listing(),()=>board('O 52'),start-1),null);
   }
   assert.equal(matchFeature({...feature,league:'football/unknown'},listing(),()=>board(),start-1),null);
+});
+
+test('each upcoming matchup shows only listed options, even when its preset is unavailable',()=>{
+  const {matchBoard,listedOptions,recheckOption}=require('../trending-slips-markets.js');
+  const moved=matchBoard(feature,listing(),()=>board('O 52'),start-1);
+  const options=listedOptions(moved);
+  assert.deepEqual(options.map(({row,kind})=>[row,kind]),[[1,2],[0,1]]);
+  assert.equal(matchFeature(feature,listing(),()=>board('O 52'),start-1),null);
+  assert.equal(recheckOption(moved,options[1]).markets[0].line,'O 52');
+  assert.equal(recheckOption(matchBoard(feature,listing(),()=>board(),start-1),options[1]),null);
+  assert.equal(recheckOption({...moved,board:{...moved.board,providerId:'other'}},options[1]),null);
+  assert.equal(matchBoard(feature,listing(),()=>board(),start),null);
+  assert.deepEqual(listedOptions(null),[]);
+});
+
+test('the site loads the expanded catalog view and supports adding individual lines in place',()=>{
+  const page=require('node:fs').readFileSync(require.resolve('../index.html'),'utf8');
+  assert.match(page,/<script src="trending-slips-markets\.js">/);
+  assert.match(page,/if\(single\)return picks\.length/);
 });
