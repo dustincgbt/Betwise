@@ -80,7 +80,7 @@
 <div class="slip-actions"><button type="button" id="open-dk" hidden>Open in DraftKings</button><button type="button" id="copyslip">Check &amp; copy for QuickPick</button></div>
 <p id="handoff-status" role="status"></p><a id="open-dk-ready" href="" rel="noreferrer" hidden>Continue to DraftKings</a>
 <p id="copystatus" role="status"></p>
-<div id="quickpick-fallback" hidden><p>Paste into QuickPickBot’s <strong>Text</strong> tab. Check that every pick and line matches.</p><a href="https://quickpick.pikkit.com/" target="_blank" rel="noopener noreferrer">Open Pikkit QuickPickBot ↗</a></div>
+<div id="quickpick-fallback" hidden><p>Paste into QuickPickBot’s <strong>Text</strong> tab. If it can’t find a prop, come back here and use another listed line if one is available.</p><a href="https://quickpick.pikkit.com/" target="_blank" rel="noopener noreferrer">Open Pikkit QuickPickBot ↗</a></div>
 </div>
 <div class="slip-tools" id="slip-tools" hidden>
 <div class="slip-aux"><button type="button" id="shareslip">Share slip link</button><button type="button" id="clear">Clear all</button></div>
@@ -138,7 +138,7 @@
 <h2 id="slip-demo-title" tabindex="-1"></h2>
 <div id="slip-demo-body"></div>
 </dialog>
-</main><script src="game-lines.js?v=4"></script><script src="games-market-expander.js?v=4"></script><script src="research-workflow.js?v=1"></script><script src="matchup-prop-board.js?v=10"></script><script src="slip-handoff.js?v=21"></script><script src="slip-review.js?v=3"></script><script src="matchup-builder.js?v=9"></script><script src="team-data/pro.js?v=1"></script><script src="team-data/college-hoops.js?v=1"></script><script src="team-data/college-football.js?v=1"></script><script src="team-data/college-diamond.js?v=1"></script><script src="team-directory.js?v=1"></script><script src="game-days.js?v=2"></script><script src="team-colors.js?v=3"></script><script src="upcoming-scoreboard.js?v=1"></script><script src="team-badges.js?v=3"></script><script src="team-backdrop.js?v=1"></script><script src="player-forecast.js?v=3"></script><script src="player-line-lab.js?v=1"></script><script src="team-injuries.js?v=1"></script><script src="team-schedule.js?v=1"></script><script src="team-record.js?v=1"></script><script src="slip-line-check.js?v=2"></script><script src="player-prop-research.js?v=3"></script><script>
+</main><script src="game-lines.js?v=4"></script><script src="games-market-expander.js?v=4"></script><script src="research-workflow.js?v=1"></script><script src="matchup-prop-board.js?v=10"></script><script src="slip-handoff.js?v=22"></script><script src="slip-review.js?v=3"></script><script src="matchup-builder.js?v=9"></script><script src="team-data/pro.js?v=1"></script><script src="team-data/college-hoops.js?v=1"></script><script src="team-data/college-football.js?v=1"></script><script src="team-data/college-diamond.js?v=1"></script><script src="team-directory.js?v=1"></script><script src="game-days.js?v=2"></script><script src="team-colors.js?v=3"></script><script src="upcoming-scoreboard.js?v=1"></script><script src="team-badges.js?v=3"></script><script src="team-backdrop.js?v=1"></script><script src="player-forecast.js?v=3"></script><script src="player-line-lab.js?v=1"></script><script src="team-injuries.js?v=1"></script><script src="team-schedule.js?v=1"></script><script src="team-record.js?v=1"></script><script src="slip-line-check.js?v=3"></script><script src="player-prop-research.js?v=3"></script><script>
 const $=id=>document.getElementById(id),base='https://site.api.espn.com/apis/site/v2/sports/',core='https://site.web.api.espn.com/apis/common/v3/sports/';let players=[],limit=48,version=0,dv=0,failed=0,loading=false;async function get(url,options){const r=await fetch(url,options);if(!r.ok)throw Error(r.status);return r.json()}function node(tag,value,cls){const n=document.createElement(tag);n.textContent=value;if(cls)n.className=cls;return n}let teamList=[];
 const injuryPanel=$('team-injuries'),teamInjuries=BGTeamInjuries.mount({panel:injuryPanel,list:$('team-injury-list'),status:$('team-injury-status'),note:$('team-injury-note'),endpoint:base,get,context:()=>({league:$('league').value,id:$('team').value,players,loading})});
 const schedulePanel=$('team-schedule'),scheduleButton=$('scheduleopen'),scheduleSeason=$('schedule-season');
@@ -549,26 +549,57 @@ async function slipRoster(l,t){const v=++slipVersion,el=$('slipplayers');el.repl
   if(!legs.length){out.textContent='No selections to copy.';return;}
   if(!preparedCopy||Date.now()-preparedCopy.at>60000){
     const checking=++copyAttempt, snapshot=legs.slice();
-    button.disabled=true;button.textContent='Checking exact picks…';out.textContent='Checking the latest available lines. Your slip won’t change.';
+    button.disabled=true;button.textContent='Checking exact picks…';out.textContent='Checking the latest available lines. Thresholds won’t change unless you choose an alternative.';
     let timeout;
     const deadline=new Promise(resolve=>{timeout=setTimeout(()=>resolve(snapshot.map(()=>({status:'unavailable'}))),12000);});
     const checks=BGSlip.checkQuickPick(snapshot,(league,id)=>get(base+league+'/summary?event='+encodeURIComponent(id),{cache:'no-cache',signal:AbortSignal.timeout(8500)})).catch(()=>snapshot.map(()=>({status:'unavailable'})));
     const results=await Promise.race([checks,deadline]);clearTimeout(timeout);
-    const outcome=BGSlipLineCheck.quickPickStatus(results);
     if(checking!==copyAttempt)return;
-    preparedCopy={...outcome,at:Date.now(),value:BGSlipReview.quickPickText(snapshot)};
-    out.replaceChildren(node('p',outcome.message));
-    if(!outcome.clear){
-      const details=node('ul','');
-      results.forEach((r,i)=>{if(r.status!=='same')details.append(node('li',snapshot[i].name+' · '+({changed:'Listed line moved', 'line-not-listed':'Exact line no longer listed', 'price-changed':'Same selection, different odds', started:'Game started'}[r.status]||'Not verified')));});
-      out.append(details);
-    }
-    button.disabled=false;button.textContent=outcome.clear?'Copy checked picks':'Copy original picks anyway';
+    let refreshedPrices=0;
+    results.forEach((r,i)=>{
+      const updated=BGSlipLineCheck.updateExactPropPrice(snapshot[i],r);
+      if(!updated)return;
+      legs[i]=snapshot[i]=updated;refreshedPrices++;
+      results[i]={...r,status:'same'};
+    });
+    if(refreshedPrices)calculate();
+    const outcome=BGSlipLineCheck.quickPickStatus(results);
+    const message=(refreshedPrices?refreshedPrices+' prop '+(refreshedPrices===1?'price refreshed. ':'prices refreshed. '):'')+outcome.message;
+    const prep=preparedCopy={...outcome,message,at:Date.now(),value:BGSlipReview.quickPickText(snapshot)};
+    const notice=node('p',message);notice.id='quickpick-check-message';out.replaceChildren(notice);
+    const details=node('ul','');
+    results.forEach((r,i)=>{
+      const pick=snapshot[i];
+      const status={changed:'Listed line moved', 'line-not-listed':'Exact line no longer listed', 'price-changed':'Same selection, different odds', started:'Game started'}[r.status]||'Not verified';
+      if(r.status==='same'&&!r.alternates?.length)return;
+      const item=node('li',pick.name+(r.status==='same'?'':' · '+status));
+      if(r.alternates?.length){
+        const options=node('details',''), prompt=node('summary',r.status==='same'?'If QuickPick can’t find it, see other listed lines':'See other listed lines');
+        options.append(prompt,node('p','Same player, stat and side. These are from '+pick.lineRef.provider+', not confirmed by QuickPick.'));
+        for(const q of r.alternates){
+          const use=node('button','Use '+BGSlipLineCheck.display(pick.lineRef,q.line));
+          use.type='button';use.className='slip-secondary-copy';
+          use.onclick=()=>{
+            if(preparedCopy!==prep||legs[i]!==pick)return;
+            const next=BGSlipLineCheck.replacePropLine(pick,q,r);
+            if(!next){prompt.textContent='These lines expired. Recheck for current options.';preparedCopy=null;button.textContent='Check & copy for QuickPick';return;}
+            if(legs.some((l,j)=>i!==j&&l.propKey===next.propKey)){prompt.textContent='That exact line is already in your slip.';return;}
+            legs[i]=next;calculate();announcePick(next.name,true);button.focus();button.click();
+          };
+          options.append(use);
+        }
+        if(r.status!=='same')options.open=true;
+        item.append(options);
+      }
+      details.append(item);
+    });
+    if(details.childElementCount)out.append(details);
+    button.disabled=false;button.textContent=outcome.clear?'Copy checked picks':'Copy picks as shown';
     return;
   }
   const {value,message}=preparedCopy, attempt=++copyAttempt;
-  try{await navigator.clipboard.writeText(value);if(attempt!==copyAttempt)return;out.textContent=pickCount()+' copied. '+message;}
-  catch{if(attempt!==copyAttempt)return;const a=document.createElement('textarea');a.readOnly=true;a.setAttribute('aria-label','Selections to copy into QuickPickBot');a.value=value;out.replaceChildren(node('p','Copy the original selections below. '+message),a);a.focus();a.select();}
+  try{await navigator.clipboard.writeText(value);if(attempt!==copyAttempt)return;const notice=$('quickpick-check-message');if(notice)notice.textContent=pickCount()+' copied. '+message;}
+  catch{if(attempt!==copyAttempt)return;const a=document.createElement('textarea');a.readOnly=true;a.setAttribute('aria-label','Selections to copy into QuickPickBot');a.value=value;out.prepend(node('p','Copy the selections below.'),a);a.focus();a.select();}
   $('quickpick-fallback').hidden=false;
 };BGMatchups.connect({base,core,get,backup,gameCard:buildGameCard,forecast:renderForecast,draftKings:BGSlip.forMatchup});$('match-team').addEventListener('change',()=>themeDirectoryTeam('slip',$('match-team').value,leagueControl.value));$('slip-roster-fallback').ontoggle=()=>{if($('slip-roster-fallback').open)browseSlip()};BetterGamblersResearch.openWith(p=>{show('research');$('detail').hidden=false;details(p)});show('odds');function warmOddsIfVisible(){if(!document.hidden)BGSlip.warmLeague(leagueControl.value)}
 if(document.readyState==='complete')warmOddsIfVisible();else window.addEventListener('load',warmOddsIfVisible,{once:true});

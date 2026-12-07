@@ -197,7 +197,7 @@ window.BGSlip = (() => {
          !Array.isArray(feed?.data?.rows))return {status:'unavailable'};
       const game={startsAt:ref.startsAt,teams:(contest.competitors||[]).map(t=>({...t.team,homeAway:t.homeAway}))};
       const quotes=feed.data.rows.filter(row=>sameMatch(row,game)).map(row=>({...row,market:row.market||feed.data.market}));
-      return checker.verifyPropQuote(ref,quotes,pick.p,currentTime);
+      return {...checker.verifyPropQuote(ref,quotes,pick.p,currentTime),validUntil:Math.min(checkedAt+board.freshMs,Date.parse(ref.startsAt))};
     }));
   }
   function render(){

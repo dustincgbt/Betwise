@@ -118,10 +118,35 @@
     if(!Array.isArray(rows))return {status:'unavailable'};
     const sameMarket=rows.filter(row=>row&&propGroup({
       provider:row.book,player:row.player,market:row.market,side:row.side
-    })===propGroup(ref)&&numeric(row.line)&&Number.isInteger(row.price)&&Math.abs(row.price)>=100);
+    })===propGroup(ref)&&numeric(row.line)&&Math.abs(row.line)<=1000000&&Number.isInteger(row.price)&&Math.abs(row.price)>=100);
     const exact=sameMarket.filter(row=>row.line===ref.original);
-    if(!exact.length)return {status:sameMarket.length?'line-not-listed':'unavailable'};
-    return {status:exact.some(row=>row.price===storedPrice)?'same':'price-changed'};
+    const uniquePrices=new Set(exact.map(row=>row.price));
+    const alternates=[];
+    for(const row of sameMarket.filter(row=>row.line!==ref.original)
+      .sort((a,b)=>Math.abs(a.line-ref.original)-Math.abs(b.line-ref.original)||a.line-b.line)){
+      if(!alternates.some(a=>a.line===row.line)&&new Set(sameMarket.filter(x=>x.line===row.line).map(x=>x.price)).size===1)
+        alternates.push({line:row.line,price:row.price});
+      if(alternates.length===3)break;
+    }
+    const status=!exact.length?(sameMarket.length?'line-not-listed':'unavailable'):
+      exact.some(row=>row.price===storedPrice)?'same':'price-changed';
+    return {status,alternates,price:uniquePrices.size===1?exact[0].price:null};
+  }
+  function updateExactPropPrice(pick,result,now=Date.now()){
+    const ref=clean(pick?.lineRef);
+    if(!ref||ref.kind!=='prop'||result?.status!=='price-changed'||!Number.isInteger(result.price)||
+      Math.abs(result.price)<100||!Number.isFinite(result.validUntil)||result.validUntil<=now||startPassed(ref,now))return null;
+    return {...pick,p:result.price,dk:null};
+  }
+  function replacePropLine(pick,quote,result,now=Date.now()){
+    const ref=clean(pick?.lineRef);
+    if(!ref||ref.kind!=='prop'||!Number.isFinite(result?.validUntil)||result.validUntil<=now||startPassed(ref,now)||
+      !result.alternates?.some(q=>q.line===quote?.line&&q.price===quote?.price))return null;
+    const lineRef=clean({...ref,original:quote.line});
+    if(!lineRef||quote.line===ref.original)return null;
+    const propKey='listed-prop/'+ref.event+'/'+JSON.stringify([keyText(ref.player),ref.market.toLowerCase(),quote.line,ref.side,ref.provider]);
+    return {...pick,name:ref.player+' · '+ref.side+' '+quote.line+' '+ref.market,
+      propKey,p:quote.price,lineRef,dk:null};
   }
   function quickPickStatus(results){
     const all=results.length>0&&results.every(r=>r.status==='same');
@@ -216,5 +241,5 @@
     function setActive(value){active=!!value;if(active)refresh();}
     return {note,refresh,setActive};
   }
-  return {capture,clean,evaluate,display,captureProp,rememberProps,evaluateProp,verifyPropQuote,quickPickStatus,mount};
+  return {capture,clean,evaluate,display,captureProp,rememberProps,evaluateProp,verifyPropQuote,updateExactPropPrice,replacePropLine,quickPickStatus,mount};
 });
