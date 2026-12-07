@@ -8,8 +8,11 @@ export default {async fetch(request,env,ctx){
     const event=url.pathname.slice('/api/metrics/'.length);
     if(url.origin!=='https://bettergamblers.com'||!['slip-built','draftkings','pikkit'].includes(event))return empty(404);
     if(request.method!=='POST')return empty(405);
-    if(request.headers.get('Origin')!==url.origin||request.headers.get('Sec-Fetch-Site')!=='same-origin'||
-       request.headers.get('X-BG-Metric')!==event||url.search||request.body!==null)return empty(403);
+    const site=request.headers.get('Sec-Fetch-Site');
+    const length=request.headers.get('Content-Length');
+    // The edge may expose an empty POST as a stream. Never read the body.
+    if(request.headers.get('Origin')!==url.origin||(site&&site!=='same-origin')||
+       request.headers.get('X-BG-Metric')!==event||url.search||(length&&length!=='0'))return empty(403);
     if(!env.SLIP_METRICS)return empty(503);
     try{
       if(event==='slip-built'){
