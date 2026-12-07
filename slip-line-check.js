@@ -112,6 +112,26 @@
     if(until===undefined||row.at>now||row.at<now-30*TTL)return {status:'unavailable'};
     return {status:row.stale||until<=now?'stale':'same',latest:ref.original};
   }
+  function verifyPropQuote(ref,rows,storedPrice,now=Date.now()){
+    if(!ref||ref.kind!=='prop')return {status:'unsupported'};
+    if(startPassed(ref,now))return {status:'started'};
+    if(!Array.isArray(rows))return {status:'unavailable'};
+    const sameMarket=rows.filter(row=>row&&propGroup({
+      provider:row.book,player:row.player,market:row.market,side:row.side
+    })===propGroup(ref)&&numeric(row.line)&&Number.isInteger(row.price)&&Math.abs(row.price)>=100);
+    const exact=sameMarket.filter(row=>row.line===ref.original);
+    if(!exact.length)return {status:sameMarket.length?'line-not-listed':'unavailable'};
+    return {status:exact.some(row=>row.price===storedPrice)?'same':'price-changed'};
+  }
+  function quickPickStatus(results){
+    const all=results.length>0&&results.every(r=>r.status==='same');
+    if(all)return {clear:true,message:'Exact picks found in our feed. Confirm lines in your sportsbook.'};
+    const changed=results.filter(r=>['changed','line-not-listed','price-changed'].includes(r.status)).length;
+    const unverified=results.filter(r=>!['changed','line-not-listed','price-changed','same'].includes(r.status)).length;
+    const details=[changed?changed+(changed===1?' pick changed or lost its exact quote':' picks changed or lost their exact quotes'):'',
+      unverified?unverified+(unverified===1?' pick could not be verified':' picks could not be verified'):''].filter(Boolean);
+    return {clear:false,message:details.join(' · ')+'. No substitutions were made.'};
+  }
   const matchKey=ref=>ref.league+'/'+ref.event;
   function mount({doc,getSummary,onSummary}){
     const entries=new Map(),received=new Map(),pending=new Map();let active=false;
@@ -196,5 +216,5 @@
     function setActive(value){active=!!value;if(active)refresh();}
     return {note,refresh,setActive};
   }
-  return {capture,clean,evaluate,display,captureProp,rememberProps,evaluateProp,mount};
+  return {capture,clean,evaluate,display,captureProp,rememberProps,evaluateProp,verifyPropQuote,quickPickStatus,mount};
 });
