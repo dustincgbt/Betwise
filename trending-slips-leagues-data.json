@@ -532,6 +532,90 @@
           "line": "U 6.5"
         }
       ]
+    },
+    {
+      "id": "401892889",
+      "day": "2026-12-08",
+      "starts": "2026-12-09T01:00Z",
+      "teams": [
+        "EDM",
+        "MIN"
+      ],
+      "title": "Oilers at Wild",
+      "context": "Edmonton brings a four-game win streak to Minnesota, where the Wild have allowed the second-fewest goals per game.",
+      "source": [
+        "NHL weekly preview",
+        "https://www.nhl.com/news/nhl-nationally-televised-games-for-week-of-december-7-2026"
+      ],
+      "selections": [
+        {
+          "row": 1,
+          "kind": 2,
+          "line": ""
+        },
+        {
+          "row": 1,
+          "kind": 1,
+          "line": "U 6.5"
+        }
+      ],
+      "league": "hockey/nhl"
+    },
+    {
+      "id": "401918458",
+      "day": "2026-12-07",
+      "starts": "2026-12-08T01:00Z",
+      "teams": [
+        "W&M",
+        "MISS"
+      ],
+      "title": "William & Mary at Ole Miss",
+      "context": "In their first meeting, watch how William & Mary handles an Ole Miss defense that leads the nation in steals.",
+      "source": [
+        "Ole Miss matchup preview",
+        "https://olemisssports.com/news/2026/12/3/mens-basketball-set-to-host-william-mary"
+      ],
+      "selections": [
+        {
+          "row": 1,
+          "kind": 0,
+          "line": "-21.5"
+        },
+        {
+          "row": 1,
+          "kind": 1,
+          "line": "U 156.5"
+        }
+      ],
+      "league": "basketball/mens-college-basketball"
+    },
+    {
+      "id": "401927073",
+      "day": "2026-12-07",
+      "starts": "2026-12-08T00:00Z",
+      "teams": [
+        "KENT",
+        "MICH"
+      ],
+      "title": "Kent State at Michigan",
+      "context": "Michigan had five starters score in double figures against Oklahoma. Check whether that balanced scoring carries over on a short turnaround.",
+      "source": [
+        "Michigan matchup preview",
+        "https://mgoblue.com/news/2026/12/6/womens-basketball-wolverines-look-to-keep-perfect-start-rolling-against-golden-flashes"
+      ],
+      "selections": [
+        {
+          "row": 1,
+          "kind": 0,
+          "line": "-57.5"
+        },
+        {
+          "row": 0,
+          "kind": 1,
+          "line": "O 150.5"
+        }
+      ],
+      "league": "basketball/womens-college-basketball"
     }
   ]
 }
