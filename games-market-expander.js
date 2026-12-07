@@ -158,7 +158,38 @@
     });
     return true;
   }
-  const api={marketBoard,moneylineOutlook,summaryOdds,expand};
+  function details(card,loadSummary){
+    const doc=card.ownerDocument;
+    const panel=node(doc,"details",null,"game-market-expander");
+    const summary=node(doc,"summary","Game details & props");
+    const body=node(doc,"div",null,"game-market-expander-body");
+    panel.append(summary,body);
+    card.append(panel);
+    let loaded=false,pending=false;
+    panel.addEventListener("toggle",async()=>{
+      if(!panel.open||loaded||pending)return;
+      pending=true;
+      const status=node(doc,"p","Loading game details…","line-meta");
+      status.setAttribute("role","status");
+      body.replaceChildren(status);
+      try{
+        const data=await loadSummary();
+        const content=[];
+        for(const t of data.boxscore?.teams||[]){
+          content.push(node(doc,"h4",t.team?.displayName||"Team"));
+          for(const s of t.statistics||[])content.push(node(doc,"p",(s.label||s.name)+": "+s.displayValue));
+        }
+        if(!content.length)content.push(node(doc,"p","No box score is listed for this game."));
+        content.push(node(doc,"p","Player prop prices are not reliably supplied by this free feed."));
+        body.replaceChildren(...content);
+        loaded=true;
+      }catch{
+        body.replaceChildren(node(doc,"p","Game data unavailable. Close and reopen to try again."));
+      }finally{pending=false;}
+    });
+    return panel;
+  }
+  const api={marketBoard,moneylineOutlook,summaryOdds,expand,details};
   if(typeof module==="object"&&module.exports)module.exports=api;
   else scope.BGGameMarkets=api;
 })(globalThis);
