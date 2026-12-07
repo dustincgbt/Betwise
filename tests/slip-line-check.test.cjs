@@ -97,3 +97,23 @@ test('QuickPick warnings cannot be labeled verified if any saved pick changed or
   assert.equal(report.clear,false);
   assert.match(report.message,/1 pick changed.*1 pick could not be verified.*No substitutions/);
 });
+test('offers closest available lines from the same provider; updates only an explicitly selected threshold',()=>{
+  const game={id:'9898',league,startsAt:date};
+  const q={player:'Example Player',market:'Receiving Yards',side:'Over',book:'DraftKings',line:50.5,price:-110};
+  const ref=line.captureProp({game,player:q.player,quote:q});
+  const original={name:'Example Player · Over 50.5 Receiving Yards',p:-110,lineRef:ref,dk:{offer:{id:'3'}}};
+  const rows=[{...q,line:52.5},{...q,line:48.5},{...q,line:55.5},{...q,line:51.5,book:'FanDuel'},{...q,line:50.5,side:'Under'}];
+  const result={...line.verifyPropQuote(ref,rows,-110,now),validUntil:now+5000};
+  assert.equal(result.status,'line-not-listed');
+  assert.deepEqual(result.alternates.map(q=>q.line),[48.5,52.5,55.5]);
+  const next=line.replacePropLine(original,result.alternates[1],result,now);
+  assert.equal(next.lineRef.original,52.5);
+  assert.equal(next.lineRef.event,original.lineRef.event);
+  assert.equal(next.dk,null);
+  assert.equal(original.lineRef.original,50.5);
+  assert.equal(line.replacePropLine(original,{line:51.5,price:-110},result,now),null);
+  assert.equal(line.replacePropLine(original,result.alternates[1],result,now+5000),null);
+  const price={...line.verifyPropQuote(ref,[{...q,price:-125}],-110,now),validUntil:now+5000};
+  assert.deepEqual(line.updateExactPropPrice(original,price,now),{...original,p:-125,dk:null});
+  assert.equal(line.updateExactPropPrice(original,{...price,price:null},now),null);
+});
