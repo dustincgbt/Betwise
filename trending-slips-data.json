@@ -26,8 +26,7 @@
           "kind": 1,
           "line": "O 51.5"
         }
-      ],
-      "league": "football/nfl"
+      ]
     },
     {
       "id": "401873109",
@@ -54,8 +53,7 @@
           "kind": 1,
           "line": "U 39.5"
         }
-      ],
-      "league": "football/nfl"
+      ]
     },
     {
       "id": "401873122",
@@ -81,203 +79,6 @@
           "row": 0,
           "kind": 1,
           "line": "O 49.5"
-        }
-      ],
-      "league": "football/nfl"
-    },
-    {
-      "league": "basketball/nba",
-      "id": "401937106",
-      "day": "2026-12-07",
-      "starts": "2026-12-08T01:00Z",
-      "teams": [
-        "GS",
-        "NO"
-      ],
-      "title": "Warriors at Pelicans",
-      "context": "Golden State returns from five days off as New Orleans hosts the rematch.",
-      "source": [
-        "Warriors game preview",
-        "https://www.nba.com/warriors/news/gameday-preview-20261207"
-      ],
-      "selections": [
-        {
-          "row": 0,
-          "kind": 2,
-          "line": ""
-        },
-        {
-          "row": 0,
-          "kind": 1,
-          "line": "O 232.5"
-        }
-      ]
-    },
-    {
-      "league": "basketball/nba",
-      "id": "401937080",
-      "day": "2026-12-08",
-      "starts": "2026-12-09T02:30Z",
-      "teams": [
-        "SA",
-        "MEM"
-      ],
-      "title": "Spurs at Grizzlies",
-      "context": "San Antonio visits Memphis with a spot in the NBA Cup final on the line.",
-      "source": [
-        "NBA Cup coverage",
-        "https://www.nba.com/news/emirates-nba-cup-key-dates-schedule?hidenav=true"
-      ],
-      "selections": [
-        {
-          "row": 0,
-          "kind": 0,
-          "line": "-7.5"
-        },
-        {
-          "row": 0,
-          "kind": 1,
-          "line": "O 221.5"
-        }
-      ]
-    },
-    {
-      "league": "hockey/nhl",
-      "id": "401892879",
-      "day": "2026-12-07",
-      "starts": "2026-12-08T00:00Z",
-      "teams": [
-        "NJ",
-        "NYR"
-      ],
-      "title": "Devils at Rangers",
-      "context": "New Jersey brings a winning streak into this rivalry game; check both teams’ projected lineups.",
-      "source": [
-        "New Jersey Devils game preview",
-        "https://www.nhl.com/devils/news/topic/game-day/njd-at-nyr/12-07-2026/2026020484/preview"
-      ],
-      "selections": [
-        {
-          "row": 0,
-          "kind": 2,
-          "line": ""
-        },
-        {
-          "row": 0,
-          "kind": 1,
-          "line": "O 6.5"
-        }
-      ]
-    },
-    {
-      "league": "hockey/nhl",
-      "id": "401892881",
-      "day": "2026-12-08",
-      "starts": "2026-12-09T00:00Z",
-      "teams": [
-        "VGK",
-        "MTL"
-      ],
-      "title": "Golden Knights at Canadiens",
-      "context": "Vegas opens its eastern Canadian road trip against a Montreal team it faced last week.",
-      "source": [
-        "NHL road trip preview",
-        "https://www.nhl.com/news/lawless-road-trip-ready"
-      ],
-      "selections": [
-        {
-          "row": 0,
-          "kind": 2,
-          "line": ""
-        },
-        {
-          "row": 0,
-          "kind": 1,
-          "line": "O 6.5"
-        }
-      ]
-    },
-    {
-      "league": "basketball/mens-college-basketball",
-      "id": "401921882",
-      "day": "2026-12-07",
-      "starts": "2026-12-08T00:00Z",
-      "teams": [
-        "IU",
-        "IOWA"
-      ],
-      "title": "Indiana at Iowa",
-      "context": "Iowa opens its Big Ten home schedule against a ranked Indiana team.",
-      "source": [
-        "Iowa game notes",
-        "https://hawkeyesports.com/news/2026/12/04/mbb-notes-hawkeyes-host-no-19-indiana-in-monday-gold-out"
-      ],
-      "selections": [
-        {
-          "row": 1,
-          "kind": 0,
-          "line": "-1.5"
-        },
-        {
-          "row": 1,
-          "kind": 1,
-          "line": "U 140.5"
-        }
-      ]
-    },
-    {
-      "league": "basketball/womens-college-basketball",
-      "id": "401918922",
-      "day": "2026-12-07",
-      "starts": "2026-12-08T00:00Z",
-      "teams": [
-        "LEH",
-        "MD"
-      ],
-      "title": "Lehigh at Maryland",
-      "context": "Maryland returns home after facing UConn and hosts Lehigh before its Big Ten opener.",
-      "source": [
-        "Maryland game preview",
-        "https://umterps.com/news/2026/12/6/womens-basketball-no-18-maryland-returns-home-to-host-lehigh-monday"
-      ],
-      "selections": [
-        {
-          "row": 1,
-          "kind": 0,
-          "line": "-32.5"
-        },
-        {
-          "row": 1,
-          "kind": 1,
-          "line": "U 144.5"
-        }
-      ]
-    },
-    {
-      "league": "football/college-football",
-      "id": "401862844",
-      "day": "2026-12-12",
-      "starts": "2026-12-12T20:00Z",
-      "teams": [
-        "NAVY",
-        "ARMY"
-      ],
-      "title": "Navy vs. Army",
-      "context": "The Army–Navy rivalry moves to MetLife Stadium for this year’s neutral-site matchup.",
-      "source": [
-        "Naval Academy game notes",
-        "https://navysports.com/news/2026/12/7/football-the-greatest-rivalry-in-sports-returns-saturday-as-army-and-navy-meet-for-127th-time.aspx"
-      ],
-      "selections": [
-        {
-          "row": 1,
-          "kind": 0,
-          "line": "-1.5"
-        },
-        {
-          "row": 1,
-          "kind": 1,
-          "line": "U 37.5"
         }
       ]
     }

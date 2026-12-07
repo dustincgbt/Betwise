@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {matchFeature,isUpcoming,cleanCatalog}=require('../trending-slips.js');
-const catalog=require('../trending-slips-data.json');
+const {matchFeature,isUpcoming,cleanCatalog}=require('../trending-slips-leagues.js');
+const catalog=require('../trending-slips-leagues-data.json');
 const {features}=cleanCatalog(catalog);
 const feature=features[0], start=Date.parse(feature.starts);
 const listing=()=>({events:[{id:feature.id,date:feature.starts,status:{type:{state:'pre'}},competitions:[{
