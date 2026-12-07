@@ -48,7 +48,7 @@ window.BGSlip = (() => {
     const pick=choose(current), token=++generation;
     resetLink();
     if(pick.reason) {update(current);return}
-    if(pick.href) { window.location.assign(pick.href);return }
+    if(pick.href) { window.recordSlipMetric?.("draftkings");window.location.assign(pick.href);return }
     button.disabled=true;
     button.textContent="Checking selections…";
     status.textContent="Checking whether all picks can transfer.";
@@ -71,6 +71,8 @@ window.BGSlip = (() => {
       link.href=safeLink(result.href);
       link.hidden=false;
       status.textContent="All picks are ready. If DraftKings doesn’t open automatically, use the link below.";
+      // Count the confirmed outbound attempt once, not again if the backup link is used.
+      window.recordSlipMetric?.("draftkings");
       window.location.assign(link.href);
     } catch {
       if(token===generation)status.textContent="The sportsbook link isn’t available right now. "+retryText;
