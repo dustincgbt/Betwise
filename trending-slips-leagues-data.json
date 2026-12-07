@@ -616,6 +616,62 @@
         }
       ],
       "league": "basketball/womens-college-basketball"
+    },
+    {
+      "id": "401892886",
+      "league": "hockey/nhl",
+      "title": "Colorado Avalanche at St. Louis Blues",
+      "day": "2026-12-08",
+      "context": "Colorado goes from a Monday matinee on Long Island to a Tuesday road game in St. Louis. Compare how the teams have played on short rest.",
+      "starts": "2026-12-09T01:00Z",
+      "teams": [
+        "COL",
+        "STL"
+      ],
+      "source": [
+        "NHL weekly preview",
+        "https://www.nhl.com/news/nhl-nationally-televised-games-for-week-of-december-7-2026"
+      ],
+      "selections": [
+        {
+          "row": 0,
+          "kind": 2,
+          "line": ""
+        },
+        {
+          "row": 1,
+          "kind": 1,
+          "line": "U 6.5"
+        }
+      ]
+    },
+    {
+      "id": "401921883",
+      "league": "basketball/mens-college-basketball",
+      "title": "Illinois at Minnesota",
+      "day": "2026-12-08",
+      "context": "Illinois leads the nation in scoring entering the matchup. Minnesota is back home for the first time since mid-November.",
+      "starts": "2026-12-09T00:00Z",
+      "teams": [
+        "ILL",
+        "MINN"
+      ],
+      "source": [
+        "Minnesota Athletics preview",
+        "https://gophersports.com/news/2026/12/7/mens-basketball-gophers-back-at-the-barn-to-face-no-2-illinois"
+      ],
+      "selections": [
+        {
+          "row": 0,
+          "kind": 0,
+          "line": "-11.5"
+        },
+        {
+          "row": 0,
+          "kind": 1,
+          "line": "O 156.5"
+        }
+      ]
     }
   ]
 }
