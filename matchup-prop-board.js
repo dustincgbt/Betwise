@@ -251,7 +251,25 @@
     }
     return [...map.values()];
   }
-  const api={roster,depthFor,depthInfo,depthOrder,getDepth,applyDepth,identify,tabs,tabName,cards,teamView,nflRoute,earlyFeed,snapshotStore,freshMs,displayMs,forecastMarket,closestMarkets,marketGroups,distinctSelections};
+  function playerLineBadge(markets,{now=Date.now(),pregame=true,supported=false,checking=false,confirmed=false}={}){
+    if(!pregame)return {kind:"closed",label:"Pregame lines closed"};
+    const names=new Set();
+    let lastSeen=false;
+    for(const row of markets||[]){
+      const name=normalize(row.market);
+      if(!name||!Array.isArray(row.offers)||!row.offers.length)continue;
+      lastSeen=true;
+      if(row.offers.some(o=>(o.offer?.until||o.until)>now))names.add(name);
+    }
+    const count=names.size;
+    if(count)return {kind:"listed",label:count+(count===1?" market":" markets")};
+    if(!supported)return {kind:"unsupported",label:"Lines not covered"};
+    if(lastSeen)return {kind:"last-seen",label:"Last seen · read-only"};
+    if(checking)return {kind:"checking",label:"Checking…"};
+    if(confirmed)return {kind:"not-posted",label:"No line posted"};
+    return {kind:"unavailable",label:"Lines unavailable"};
+  }
+  const api={playerLineBadge,roster,depthFor,depthInfo,depthOrder,getDepth,applyDepth,identify,tabs,tabName,cards,teamView,nflRoute,earlyFeed,snapshotStore,freshMs,displayMs,forecastMarket,closestMarkets,marketGroups,distinctSelections};
   if(typeof module==="object"&&module.exports)module.exports=api;
   else root.BGMatchupPropBoard=api;
 })(globalThis);
