@@ -55,3 +55,7 @@
 .bg-redesign .bg-draft-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0}
 .bg-redesign .bg-draft-chips button{min-height:44px;padding:.3rem .6rem;background:#364821;border:1px solid #879e63;color:#effacc;font-weight:700}
 .bg-redesign .bg-draft-note {font-size:.88rem;color:#c8dccf}
+.bg-redesign #dk-board .dk-player-depth{font-size:.75rem;color:#e1b914;border:1px solid #695820;border-radius:12px;padding:.15rem .5rem}
+.bg-redesign #dk-board .dk-player-market-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
+.bg-redesign #dk-board .dk-player-market-tabs button{background:#252525;color:#fff;border:1px solid #666;border-radius:7px;min-height:38px;font-size:.82rem;padding:.35rem .6rem}
+.bg-redesign #dk-board .dk-player-market-tabs button[aria-pressed=true]{background:#e1b914;color:#000;border-color:#e1b914}
