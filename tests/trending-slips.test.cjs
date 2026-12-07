@@ -1,0 +1,41 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {matchFeature,isUpcoming,cleanCatalog}=require('../trending-slips.js');
+const catalog=require('../trending-slips-data.json');
+const {features}=cleanCatalog(catalog);
+const feature=features[0], start=Date.parse(feature.starts);
+const listing=()=>({events:[{id:feature.id,date:feature.starts,status:{type:{state:'pre'}},competitions:[{
+  competitors:[{homeAway:'away',team:{abbreviation:'DAL'}},{homeAway:'home',team:{abbreviation:'SEA'}}]
+}]}]});
+const board=(line='O 51.5')=>({providerId:'provider',rows:[
+  {markets:[null,{name:'Over 51.5',line,price:-110},null]},
+  {markets:[null,null,{name:'Seattle Seahawks moneyline',line:'',price:-180}]}
+]});
+test('requires both exact selections from the same board for a verified upcoming game',()=>{
+  const result=matchFeature(feature,listing(),()=>board(),start-1);
+  assert.deepEqual(result.markets.map(m=>m.name),['Seattle Seahawks moneyline','Over 51.5']);
+  assert.equal(matchFeature(feature,listing(),()=>board('O 52'),start-1),null);
+  assert.equal(matchFeature(feature,listing(),()=>({rows:board().rows}),start-1),null);
+  assert.equal(matchFeature(feature,null,()=>board(),start-1),null);
+});
+test('expired, started, postponed and different events cannot be added',()=>{
+  assert.equal(isUpcoming(feature,start),false);
+  assert.equal(matchFeature(feature,listing(),()=>board(),start),null);
+  for(const mutate of [
+    event=>event.status.type.state='in',
+    event=>event.status.type.completed=true,
+    event=>event.date='2026-12-10T01:15Z',
+    event=>event.id='123',
+    event=>event.competitions[0].competitors[0].team.abbreviation='LAR'
+  ]){
+    const list=listing();mutate(list.events[0]);assert.equal(matchFeature(feature,list,()=>board(),start-1),null);
+  }
+});
+
+test('rejects unsafe source URLs and repeated market kinds',()=>{
+  assert.equal(features.length,catalog.features.length);
+  const data=structuredClone(catalog); data.features[0].source[1]='javascript:alert(1)';
+  data.features[1].selections.push(data.features[1].selections[0]);
+  assert.equal(cleanCatalog(data).features.length,features.length-2);
+  assert.throws(()=>cleanCatalog(null));
+});

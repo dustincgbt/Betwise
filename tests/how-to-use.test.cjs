@@ -5,7 +5,8 @@ const vm=require('node:vm');
 const page=fs.readFileSync(require.resolve('../index.html'),'utf8');
 test('guide is a registered and deep-linkable view while Games remains the default',()=>{
   assert.ok(page.includes("['how-to-use','How to Use']"));
-  assert.ok(page.includes("location.hash==='#how-to-use';show(guideEntry?'how-to-use':'odds')"));
+  assert.ok(page.includes("location.hash==='#how-to-use'?'how-to-use'"));
+  assert.ok(page.includes("show(initialView||'odds')"));
   for(const m of page.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
 });
 test('guide covers the current research and Pikkit flow with a local practice button',()=>{
