@@ -19,13 +19,10 @@ SELECT utc_day, total FROM slip_build_counts ORDER BY utc_day DESC;
 SELECT COALESCE(SUM(total), 0) AS slips_built FROM slip_build_counts;
 ```
 
-DraftKings transfers are counted when a validated outbound handoff is opened.
-QuickPickBot is counted separately when someone uses the slip's Pikkit link.
-A click is not confirmation of a sportsbook arrival or wager. The site cannot
-see the sportsbook selected inside Pikkit. Count those opens as Pikkit, not
-FanDuel or any other sportsbook, unless a future authorized integration
-reports the final choice. No user-level link is stored between the counters.
+Pikkit QuickPickBot opens are counted when someone uses the slip’s Pikkit
+link. A click is not a confirmed sportsbook arrival or wager. The site cannot
+see which sportsbook is selected inside Pikkit. Older destination totals in
+D1 are retained, but no longer displayed or collected.
 ```sql
-SELECT destination, SUM(total) AS outbound_opens
-FROM slip_destination_counts GROUP BY destination ORDER BY destination;
+SELECT * FROM slip_counter_summary;
 ```
