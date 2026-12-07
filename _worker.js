@@ -3,15 +3,20 @@ const leagues=new Set(['football/nfl','football/college-football','basketball/nb
 const json=(value,status=200,age=0)=>Response.json(value,{status,headers:{'Cache-Control':age?'public, max-age='+age:'no-store','X-Content-Type-Options':'nosniff'}});
 export default {async fetch(request,env,ctx){
   const url=new URL(request.url);
-  if(url.pathname==='/api/metrics/slip-built'){
+  if(url.pathname.startsWith('/api/metrics/')){
     const empty=status=>new Response(null,{status,headers:{'Cache-Control':'no-store'}});
-    if(url.origin!=='https://bettergamblers.com')return empty(404);
+    const event=url.pathname.slice('/api/metrics/'.length);
+    if(url.origin!=='https://bettergamblers.com'||!['slip-built','draftkings','pikkit'].includes(event))return empty(404);
     if(request.method!=='POST')return empty(405);
     if(request.headers.get('Origin')!==url.origin||request.headers.get('Sec-Fetch-Site')!=='same-origin'||
-       request.headers.get('X-BG-Metric')!=='slip-built'||url.search||request.body!==null)return empty(403);
+       request.headers.get('X-BG-Metric')!==event||url.search||request.body!==null)return empty(403);
     if(!env.SLIP_METRICS)return empty(503);
     try{
-      await env.SLIP_METRICS.prepare("INSERT INTO slip_build_counts(utc_day,total) VALUES(date('now'),1) ON CONFLICT(utc_day) DO UPDATE SET total=total+1").run();
+      if(event==='slip-built'){
+        await env.SLIP_METRICS.prepare("INSERT INTO slip_build_counts(utc_day,total) VALUES(date('now'),1) ON CONFLICT(utc_day) DO UPDATE SET total=total+1").run();
+      }else{
+        await env.SLIP_METRICS.prepare("INSERT INTO slip_destination_counts(utc_day,destination,total) VALUES(date('now'),?,1) ON CONFLICT(utc_day,destination) DO UPDATE SET total=total+1").bind(event).run();
+      }
       return empty(204);
     }catch{return empty(503);}
   }
