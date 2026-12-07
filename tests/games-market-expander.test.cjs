@@ -96,3 +96,23 @@ test("direct DraftKings handoff only uses the exact trusted game selection link"
  assert.equal(get({...link,href:link.href+'&preurl='+encodeURIComponent(destination)}),undefined);
  assert.equal(get({...link,href:link.href+'&redirect=https://other.example'}),undefined);
 });
+
+test("completed game details alternate open and closed without duplicating panels or in-flight requests",async()=>{
+ const {details}=require("../games-market-expander.js");
+ const element=tag=>({tag,children:[],handlers:{},open:false,
+   append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes},
+   setAttribute(){},addEventListener(type,fn){this.handlers[type]=fn}});
+ const card=element("article");card.ownerDocument={createElement:element};
+ let resolve,fetched=0;
+ const panel=details(card,()=>{fetched++;return new Promise(r=>{resolve=r})});
+ const toggle=()=>{panel.open=!panel.open;return panel.handlers.toggle()};
+ const result=toggle();await toggle();await toggle();await toggle();
+ assert.equal(card.children.length,1);assert.equal(panel.children.length,2);
+ assert.equal(fetched,1);assert.equal(panel.open,false);
+ resolve({boxscore:{teams:[{team:{displayName:"Home"},statistics:[{label:"Yards",displayValue:"203"}]}]}});
+ await result;
+ assert.equal(panel.open,false);
+ assert.deepEqual(panel.children[1].children.map(n=>n.textContent),["Home","Yards: 203","Player prop prices are not reliably supplied by this free feed."]);
+ await toggle();await toggle();await toggle();
+ assert.equal(panel.open,true);assert.equal(fetched,1);assert.equal(card.children.length,1);
+});
