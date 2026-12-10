@@ -1,745 +1,491 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Better Gamblers | Less guessing. More research.</title><style>*{box-sizing:border-box}body{margin:0;background:#101820;color:#f2f5f7;font:16px system-ui}main,header{max-width:1000px;margin:auto;padding:24px}header{border-bottom:1px solid #34434c;color:#e1b914;font-size:28px;font-weight:900}p{color:#b8c8d1;line-height:1.6}.controls,#results{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:24px 0}label{display:grid;gap:8px}input,select,button{font:inherit;padding:13px;border-radius:10px;border:1px solid #455761;background:#1b2933;color:white;min-width:0}button{background:#e1b914;color:#241b03;font-weight:700;cursor:pointer}.player{background:#1b2933;border-radius:14px;padding:18px;display:grid;gap:10px}.player h3{margin:0}a{color:#e1b914}#detail{overflow:auto}table{border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #455761;text-align:left}footer{color:#b8c8d1;font-size:13px;margin-top:40px}nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}nav button[aria-pressed=true]{background:#e1b914;color:#241b03}nav button{background:#263844;color:white}#games,#past-games,#legs{display:grid;gap:12px;margin:16px 0}.market{display:flex;gap:8px;flex-wrap:wrap}.market button{font-size:14px}#slip label,#odds label{margin:12px 0} [hidden]{display:none!important}body{background:#0b1424;color:#f6f8fc}header{position:sticky;top:0;z-index:5;background:#102441;display:flex;justify-content:space-between;align-items:center;padding:16px 20px;color:#72d9ff}header small{font-size:11px;letter-spacing:2px;color:#b9d5ed}main{max-width:1180px;padding:16px 16px 100px}h1{font-size:32px;margin:20px 0 4px}h2{font-size:21px}#sportsbar{display:flex;overflow:auto;gap:8px;padding:8px 0}#sportsbar button{white-space:nowrap;background:#182c46;color:#dce9f7;border:1px solid #304c69}#sportsbar button[aria-pressed=true]{background:#1675d1;color:white}main>label{display:none}nav{position:sticky;top:65px;z-index:4;background:#0b1424;padding:10px 0;display:grid;grid-template-columns:repeat(3,1fr)}nav button{font-size:14px;padding:12px 5px;background:#182c46}nav button[aria-pressed=true]{background:#1675d1;color:white}.player{background:#14243a;border:1px solid #29415d;border-radius:10px}.market{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}.market button{background:#203b5c;color:#91d9ff;border:1px solid #395d85}button{background:#1675d1;color:white}input,select{background:#14243a;border-color:#39516d}.controls{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}#results{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}.intro{margin-top:0}#games .player h3{font-size:18px}#detail{border-radius:12px;background:#14243a;padding:12px}#detail:empty{display:none}@media(min-width:850px){#games,#past-games{grid-template-columns:repeat(2,minmax(0,1fr))}}#teamtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin:12px 0;max-height:320px;overflow:auto}#teamtiles button{background:#203b5c;font-size:13px;padding:10px}#teamtiles img{display:block;width:38px;height:38px;object-fit:contain;margin:auto auto 5px}#teamstats{overflow:auto}.scoreline{display:flex;justify-content:space-between;align-items:center;font-weight:700}.live{color:#ff7777;font-weight:800}.statusnote{font-size:13px;color:#a9c7e6}.analysis{background:#102e48;border-left:3px solid #72d9ff;padding:12px;border-radius:8px;font-size:14px}.analysis p{margin:5px 0}#results{display:block;overflow:auto;margin:12px 0}#results table{width:100%;font-size:14px}#results th{background:#203b5c;text-align:left}#results td,#results th{padding:9px 6px}#results td button{padding:8px;font-size:12px}#results td img{width:32px;height:32px;object-fit:contain;vertical-align:middle;margin-right:6px}.rostername{display:flex;align-items:center;min-width:130px}.rosterstat{min-width:115px;font-size:12px;color:#c1d8ed}#teamtiles button.selected{outline:2px solid #72d9ff}#results tr:nth-child(even){background:#14243a}#sportsbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;overflow:visible;padding:12px 0}#sportsbar button{white-space:normal;min-height:48px;padding:10px 8px;font-size:14px;line-height:1.25;border-radius:10px;touch-action:manipulation}#sportsbar button[aria-pressed=true]{background:#1675d1;border:2px solid #91d9ff;box-shadow:0 0 0 1px #91d9ff}nav{grid-template-columns:repeat(2,minmax(0,1fr));position:static;gap:10px}#teamtiles{max-height:none;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}#teamtiles button{min-height:76px;touch-action:manipulation}@media(min-width:850px){nav{grid-template-columns:repeat(4,1fr)}}#playerpanel{margin:16px 0;scroll-margin-top:90px}#playerpanel button{min-height:48px}#teamstats{scroll-margin-top:90px}#rosterheading{scroll-margin-top:90px}.projectiontop{display:grid;gap:10px;margin:12px 0 20px}.projectiontop .analysis{padding:16px}.projectiontop .analysis strong{font-size:19px}.projectiontop .analysis p{margin:8px 0}.gamelogwrap{overflow-x:auto;max-width:100%;margin:12px 0 20px;border:1px solid #39516d;border-radius:8px}.gamelogwrap table{width:100%;white-space:nowrap;font-size:14px}.gamelogwrap th{background:#203b5c}.gamelogwrap td:first-child,.gamelogwrap th:first-child{position:sticky;left:0;background:#182c46}.gamelogwrap tr:nth-child(even){background:#14243a}.forecast table{min-width:440px}.forecast{overflow-x:auto}#slipteams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#slipteams button{min-height:65px}#slipteams img{width:32px;height:32px;display:block;margin:auto}#slipplayers button{display:block;width:100%;text-align:left;margin:5px 0}#slipplayers,#slipmarkets{scroll-margin-top:100px}#slipbrowse{margin-bottom:20px}#slipplayers .slippositions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}#slipplayers .slippositions button{text-align:center;margin:0;min-height:44px;padding:8px 2px}#slipplayers .slippositions button[aria-pressed="true"]{background:#3677c8;color:white}#slipplayers .slippositionrows button{min-height:48px}</style><link rel="stylesheet" href="dashboard.css?v=5"><link rel="stylesheet" href="game-lines.css?v=7"><link rel="stylesheet" href="team-colors.css?v=2"><link rel="stylesheet" href="team-badges.css?v=2"><link rel="stylesheet" href="slip-review.css?v=5"><link rel="stylesheet" href="team-backdrop.css?v=1"><link rel="stylesheet" href="move-saved.css?v=2"><link rel="stylesheet" href="player-forecast.css?v=5"><link rel="stylesheet" href="games-market-expander.css?v=5"><link rel="stylesheet" href="matchup-prop-board.css?v=12"><link rel="stylesheet" href="charcoal-theme.css?v=4"><style>#team-injuries[hidden],#teamstats:not([hidden]) ~ #more{display:none}#team-injuries summary{cursor:pointer;padding-block:.5rem;font-weight:700;color:#e1b914}#team-injury-list{list-style:none;padding:0;margin:0}#team-injury-list li{padding:.65rem 0;border-top:1px solid #3f3f3f}#team-injury-list small{display:block;margin-top:.2rem;color:#b2b2b2}#team-injury-note{color:#b2b2b2;font-size:.9rem}</style><link rel="stylesheet" href="team-schedule.css?v=1"><style>#team-current-record{color:#e1b914;font-weight:800;font-variant-numeric:tabular-nums;border-inline-start:1px solid #3f3f3f;padding-inline-start:.55rem}#team-current-record[hidden]{display:none}</style><link rel="stylesheet" href="slip-line-check.css?v=2"><link rel="stylesheet" href="player-prop-research.css?v=2"><style>.bg-redesign .market-outlook .game-model-separator{border-top:1px solid #3f3f3f;padding-top:.55rem;margin-top:.55rem;color:#b2b2b2;font-size:.83rem}.slip-line-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:.4rem 0 .8rem}.slip-line-actions [role="status"]{color:#b2b2b2;font-size:.84rem}.slip-line-warning{color:#e1b914;font-weight:700;font-size:.86rem;margin:.4rem 0}</style><link rel="stylesheet" href="how-to-use.css?v=2"><link rel="stylesheet" href="trending-slips-markets.css"></head><body class="bg-redesign">
-<svg class="team-sport-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>
-<symbol id="bg-sport-football" viewBox="0 0 120 120"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M22 99C12 68 18 48 37 30S81 12 99 21c9 18 9 43-9 62S52 109 22 99Z"/><path d="M35 35c7 19 19 31 38 39M47 24c10 19 22 31 43 43M31 77l47-47m-37 30 9 9m1-19 9 9m1-19 9 9"/></g></symbol>
-<symbol id="bg-sport-basketball" viewBox="0 0 120 120"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
-<circle cx="60" cy="60" r="45"/><path d="M28 28l64 64m0-64L28 92m30-77c1 30 17 46 47 47M15 58c30 1 46 17 47 47"/></g></symbol>
-<symbol id="bg-sport-baseball" viewBox="0 0 120 120"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
-<circle cx="60" cy="60" r="44"/><path d="M23 39c34 0 58 24 58 58M39 23c0 34 24 58 58 58M31 34l-3 11m16-8-5 10m17-4-6 9m16 1-8 7m15 5-9 6m14 7-10 4m12 8-11 3m16-9 10-4m-23-1 9-7m-20 0 8-8m-18-2 6-9m-13-3 4-10m-9-3 2-11"/></g></symbol>
-<symbol id="bg-sport-softball" viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" fill="currentColor" opacity=".2"/><use href="#bg-sport-baseball"/><path d="M26 23l-9-9m22 6-4-12m-15 31L8 35" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
-<symbol id="bg-sport-hockey" viewBox="0 0 120 120"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-<path d="m94 16 8 6-51 66-22 2c-7 0-12-2-15-7l-4-7 9-4 4 5 22-3 49-58Z"/><ellipse cx="83" cy="94" rx="17" ry="6"/><path d="M66 94v7c0 8 34 8 34 0v-7"/></g></symbol>
-</defs></svg>
-<div id="team-backdrop" aria-hidden="true" hidden><span class="team-backdrop-code"></span><svg class="team-backdrop-art" viewBox="0 0 120 120" focusable="false"><use/></svg></div>
-<a class="skip" href="#nav">Skip to dashboard</a>
-<header class="site-header"><a class="wordmark" href="./" aria-label="Better Gamblers homepage"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path d="M6 25V15h5v10zm8 0V10h5v15zm8 0V5h5v20z" fill="currentColor"/><path d="M4 28h25" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Better<span class="wordmark-accent">Gamblers</span></span></a><small>Sports research dashboard</small></header>
-<main>
-<section class="dash-hero" aria-labelledby="dash-title">
-  <div class="hero-copy"><span class="eyebrow"><span class="status-dot"></span> GAME CENTER</span>
-  <h1 id="dash-title">Less guessing.<br><em>More research.</em></h1>
-  <p class="intro">Follow players, check their next matchup and recent form, then save your picks in a research slip. No wagers are placed here.</p>
-  <div class="hero-actions"><button type="button" class="hero-primary" data-dashboard-view="watchlist">Find players &amp; projections</button><button type="button" class="hero-secondary" data-dashboard-view="slip">Open my slip</button><button type="button" class="hero-secondary" data-start-slip-demo>Try the slip walkthrough</button></div></div>
-  <aside class="feed-summary" aria-label="Automatic odds coverage"><div class="feed-summary-head"><span class="eyebrow">YOUR RESEARCH FLOW</span><span class="feed-badge">NO WAGERS HERE</span></div><ul>
-  <li><strong>Follow</strong><span>Save players to your watchlist</span></li><li><strong>Research</strong><span>See next matchup and recent form</span></li><li><strong>Build</strong><span>Save picks in a research slip</span></li>
-  </ul><p>A sportsbook handles any wagering separately.</p></aside>
-</section>
-<div class="league-strip"><h2 class="eyebrow" id="league-picker-title">CHOOSE A LEAGUE</h2>
-<div id="sportsbar" aria-label="Sports leagues"></div>
-<div class="mobile-league-picker"><select id="mobile-league" aria-labelledby="league-picker-title"></select></div>
-</div>
-<nav id="nav" aria-label="Dashboard views"></nav>
-<section id="how-to-use" class="bg-how-to" aria-labelledby="guide-title" hidden>
-  <div class="guide-intro">
-    <span class="eyebrow">FIRST TIME HERE?</span>
-    <h2 id="guide-title" tabindex="-1">How to use Better Gamblers</h2>
-    <p>Find a matchup, check the stats, and build a research slip. No wagers are placed on Better Gamblers.</p>
-  </div>
-  <ol class="guide-steps" role="list">
-    <li><span class="guide-number" aria-hidden="true">01</span><div>
-      <h3>Find a game</h3>
-      <p>Choose a league at the top, then open <strong>Games</strong> and find an upcoming matchup. Looking for a final score? Use <strong>Past Games</strong>.</p>
-      <button type="button" class="guide-link" data-guide-view="odds">Go to Games</button>
-    </div></li>
-    <li><span class="guide-number" aria-hidden="true">02</span><div>
-      <h3>Check the player before adding a pick</h3>
-      <p>Open <strong>Players</strong>, choose a team, and expand <strong>Injured / out players</strong>. Select a player to see recent games and projections when available. Use <strong>Research</strong> to compare teams and see trends. Projections are estimates, not sportsbook lines.</p>
-      <button type="button" class="guide-link" data-guide-view="research">Browse Players</button>
-    </div></li>
-    <li><span class="guide-number" aria-hidden="true">03</span><div>
-      <h3>Add a selection to your research slip</h3>
-      <p>On a matchup in <strong>Games</strong>, tap <strong>Player props</strong>. Choose a team, position, player, and stat, then tap a listed line to add it. For moneyline, spread, or total, use <strong>Game markets</strong>. If no line is posted, check back later.</p>
-      <p class="guide-example"><strong>Example only:</strong> Seattle → QB → Passing yards → 242+</p>
-    </div></li>
-    <li><span class="guide-number" aria-hidden="true">04</span><div>
-      <h3>Review what you saved</h3>
-      <p>Tap <strong>Review slip</strong> or open <strong>Bet Slip</strong>. Remove any picks you don’t want. Tap <strong>Check &amp; copy for QuickPick</strong> to compare your original line with the latest one we can verify. If the line moved, you can keep it or choose a listed alternative yourself.</p>
-      <button type="button" class="guide-link" data-guide-view="slip">Open Bet Slip</button>
-    </div></li>
-    <li><span class="guide-number" aria-hidden="true">05</span><div>
-      <h3>Copy your picks into Pikkit</h3>
-      <p>Tap <strong>Copy checked picks</strong> or <strong>Copy picks as shown</strong>, then <strong>Open Pikkit QuickPickBot</strong>. In Pikkit’s <strong>Text</strong> tab, paste the picks and tap <strong>Generate</strong>. Check the player, stat, exact line, and odds against what you intended. If something doesn’t match, skip that pick.</p>
-    </div></li>
-  </ol>
-  <aside class="guide-practice" aria-labelledby="guide-practice-title">
-    <div><h3 id="guide-practice-title">Prefer to practice first?</h3><p>Use sample picks to try the steps without changing your real slip or sending anything to a sportsbook.</p></div>
-    <button type="button" data-start-slip-demo>Try the slip walkthrough</button>
-  </aside>
-</section>
-<section id="trending-slips" class="bg-trending" aria-labelledby="trending-title" hidden>
-<div class="section-title"><span class="eyebrow">MATCHUP WATCH</span><h2 id="trending-title" tabindex="-1">Trending Slips</h2></div>
-<p id="trending-league-label" class="trending-badge">NFL</p>
-<p class="trending-intro">Explore prebuilt research slips for matchups covered this week. Our pairings are editorial, not the most-bet combinations or a recommendation. Review a featured slip, or open More game lines to add individual picks without replacing your own.</p>
-<p id="trending-status" class="trending-status" role="status"></p>
-<div id="trending-grid" class="trending-grid"></div>
-<p><button type="button" id="trending-refresh">Recheck featured lines</button> <button type="button" id="trending-games">Go to Games</button></p>
-</section>
-<section id="odds" hidden><div class="section-title"><span class="eyebrow">SCOREBOARD</span><h2>Games &amp; schedule</h2></div>
-<div class="market date-controls"><button type="button" id="refresh">Refresh games</button><button type="button" id="go-past">Past games</button></div>
-<div id="games-today"><h3 id="games-day" class="games-day-label"></h3><p id="ostatus" role="status"></p><div id="games"></div></div>
-<p id="next-games-status" class="next-games-status" role="status"></p><div id="next-games"></div>
-<section id="games-final-section" aria-labelledby="games-final-title" hidden><h3 id="games-final-title" class="games-day-label">Final scores</h3>
-<div id="games-finals" class="next-game-list"></div></section></section>
-<section id="past" hidden><div class="section-title"><span class="eyebrow">RESULTS</span><h2>Past Games</h2></div>
-<div class="market date-controls past-controls"><button type="button" id="past-previous">Previous day</button><label>Date<input id="past-date" type="date" required></label><button type="button" id="past-next">Next day</button><button type="button" id="go-today">Today’s games</button></div>
-<p id="past-status" role="status"></p><div id="past-games"></div></section><section id="slip" hidden><div class="section-title"><span class="eyebrow">ODDS &amp; RESEARCH PICKS</span><h2>Build a bet slip</h2></div><div class="team-context-label" data-team-theme-view="slip" hidden><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use/></svg><span class="team-context-name"></span></div><div class="slip-path" role="group" aria-label="Bet slip steps">
-<button type="button" id="slip-build-jump"><span aria-hidden="true">1</span> Choose picks</button>
-<button type="button" id="slip-review-top"><span aria-hidden="true">2</span> <span id="slip-review-label">Review slip</span></button>
-</div>
-<div class="slip-layout">
-<section id="matchup-builder" class="matchup-builder" aria-labelledby="matchup-title">
-<div class="section-title"><span class="eyebrow">STEP 1</span><h3 id="matchup-title" tabindex="-1">Find a matchup</h3></div>
-<div class="controls match-controls">
-<label>Team<select id="match-team" disabled><option value="">Choose a team</option></select></label>
-<label>Matchup<select id="match-event" disabled><option value="">Choose a matchup</option></select></label>
-</div>
-<p id="matchup-status" role="status">Pick a team, choose a matchup, then tap any listed line to add it.</p>
-<div id="dk-board-home" hidden><details id="dk-board" hidden>
-<summary>Player props</summary>
-<p class="dk-scope"><span id="dk-feed-scope"></span> <time id="dk-last-checked" hidden></time></p>
-<p class="dk-step">1. Choose a team</p>
-<div id="dk-team-tabs" role="group" aria-label="Choose a matchup team"></div>
-<p id="dk-position-step" class="dk-step" hidden>2. Choose a position</p>
-<div id="dk-position-tabs" role="group" aria-label="Choose a player position" hidden></div>
-<p id="dk-player-step" class="dk-step" hidden>3. Tap a line to add a pick</p>
-<div id="dk-view-switch" class="dk-view-switch" role="group" aria-label="Arrange player props" hidden>
-  <button type="button" id="dk-by-market" aria-pressed="true">By bet type</button>
-  <button type="button" id="dk-by-player" aria-pressed="false">By player</button>
-</div>
-<div id="dk-closest" class="dk-closest" hidden></div>
-<p id="dk-board-status" role="status"></p>
-<ul id="dk-board-lines" aria-label="Players and listed prop odds"></ul>
-<p id="dk-pick-status" role="status"></p>
-<div class="dk-board-actions">
-<button type="button" id="dk-load" hidden>Refresh prop odds</button>
-</div>
-</details></div>
-<div id="matchup-card"></div>
-</section>
-<section class="slip-workbench" id="saved-picks" aria-labelledby="saved-picks-title">
-<div class="slip-head"><div class="section-title"><span class="eyebrow">STEP 2</span><div class="tracked-heading"><h3 id="saved-picks-title" tabindex="-1">Your bet slip</h3><span id="slip-count"></span></div></div></div>
-<div id="legs" aria-label="Picks in your slip"></div>
-<div id="slip-undo-area" class="slip-undo-area" hidden><span id="slip-undo-label" role="status"></span><button type="button" id="slip-undo">Undo</button></div>
-<div class="slip-bottom" id="slip-transfer" hidden>
-<p class="slip-review-note">Review the saved line against the latest listed line before copying. Your slip keeps the line you selected.</p>
-<div class="slip-line-actions"><button type="button" id="slip-recheck-lines">Refresh listed lines</button><span id="slip-recheck-status" role="status"></span></div>
-<p id="slip-line-warning" class="slip-line-warning" role="status" hidden></p>
-<div class="slip-actions"><button type="button" id="copyslip">Check &amp; copy for QuickPick</button></div>
-<div id="copystatus" role="status"></div>
-<div id="quickpick-fallback" hidden><p>Paste into QuickPickBot’s <strong>Text</strong> tab. If it can’t find a prop, come back here and use another listed line if one is available.</p><a id="open-quickpick" href="https://quickpick.pikkit.com/" target="_blank" rel="noopener noreferrer">Open Pikkit QuickPickBot ↗</a></div>
-</div>
-<div class="slip-tools" id="slip-tools" hidden>
-<div class="slip-aux"><button type="button" id="shareslip">Share slip link</button><button type="button" id="clear">Clear all</button></div>
-</div></section>
-</div>
-<div id="slip-review-bar" class="review-bar" hidden><span id="slip-bar-count"></span><button id="slip-review-jump" type="button">Review slip</button></div>
-<p id="slip-pick-announcement" class="slip-visually-hidden" role="status" aria-atomic="true"></p>
-<section class="tracked-panel ai-predictions-panel" id="ai-predictions" aria-labelledby="ai-predictions-title">
-<div class="section-title"><span class="eyebrow">PLAYER RESEARCH</span><h3 id="ai-predictions-title">AI Predictions</h3></div>
-<p>Pick a team and matchup above, then choose a player here. The player model uses game logs and shows its estimate and past error. Sportsbook lines are separate. Save an estimate-based milestone as a draft, or choose an exact listed line above.</p>
-<div class="match-player-area" id="match-player-area" hidden>
-<p>Choose a player from either team to see their projections and add more stat selections to your slip.</p>
-<div class="controls match-controls">
-<label>Roster<select id="match-roster-team" disabled><option value="">Choose a roster</option></select></label>
-<label>Player<select id="match-player" disabled><option value="">Choose a player</option></select></label></div>
-<p id="match-player-status" role="status"></p><div id="match-player-props"></div><a href="#saved-picks">Review saved picks</a>
-</div>
-</section>
-<section class="tracked-panel" aria-labelledby="slip-splits-title">
-<div class="section-title"><span class="eyebrow">MARKET RESEARCH</span><h3 id="slip-splits-title">Public betting splits</h3></div>
-<p>Bet % is the share of tickets; money % is the share of dollars wagered. Each source covers a different sample. We don’t have permission to display either feed on this site.</p>
-<div class="slip-sources"><article><h4>Action Network</h4><p>Compare ticket and money percentages on its public betting board.</p><a href="https://www.actionnetwork.com/public-betting" target="_blank" rel="noopener noreferrer">View public splits ↗</a></article>
-<article><h4>Pikkit</h4><p>See community betting trends. This is not a comprehensive sportsbook splits feed.</p><a href="https://pikkit.com/resources/discover" target="_blank" rel="noopener noreferrer">Explore Pikkit trends ↗</a></article></div>
-</section>
-<aside class="slip-demo-callout"><strong>Want to see the sportsbook handoff?</strong><p>Try it with sample lines first. The walkthrough never sends picks to a sportsbook.</p><button type="button" data-start-slip-demo>Try the slip walkthrough</button></aside>
-
-<details id="connected-props"><summary>Compare sportsbook player props</summary><p>Delayed odds for selected pregame markets. The sportsbook confirms the current price and availability.</p><div class="controls"><label>Prop league<select id="feed-league"><option value="nba">NBA · Free throws made</option><option value="nfl">NFL · Passing yards</option><option value="nhl">NHL · Shots on goal</option></select></label><button type="button" id="feed-load">Load props</button><label>Search players, games or books<input type="search" id="feed-search" disabled></label></div><p id="feed-status" role="status">Choose Load props to see available lines. Other sports are available for research; automatic prop odds are not verified for them yet.</p><ul id="feed-list" style="display:grid;gap:8px;padding:0;list-style:none"></ul><button type="button" id="feed-more" hidden>Show more</button></details><div id="slipbrowse"><details id="slip-roster-fallback"><summary>Browse teams for more player picks</summary><h3>Choose a team</h3><div id="slipteams"></div><div id="slipplayers"></div><div id="slipmarkets"></div></details></div></section><section id="insights" hidden><div class="section-title"><span class="eyebrow">CONTEXT</span><h2>League research</h2></div><div class="market"><button id="stand">Standings</button><button id="inj">Injuries</button><button id="sched">Schedule</button></div><div id="insightbody"></div><h2>Compare teams</h2><select id="first"></select><select id="second"></select><button id="compare">Compare</button><div id="comparison"></div></section><section id="research" hidden><div class="section-title"><span class="eyebrow">ROSTERS & PLAYER STATS</span><h2>Player research</h2></div><div class="team-context-label" data-team-theme-view="research" hidden><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use/></svg><span class="team-context-name"></span><span id="team-current-record" aria-live="polite" hidden></span></div>
-<section class="tracked-panel" id="tracked-players" aria-labelledby="watchlist-heading">
-<div class="tracked-heading"><h3 id="watchlist-heading" tabindex="-1">Your player watchlist</h3><span id="tracked-count"></span></div>
-<ul class="tracked-list"></ul><p id="tracked-status" role="status"></p></section>
-<h3>Browse players by team</h3><div class="controls"><label>League<select id="league"><option value="football/nfl">NFL</option><option value="basketball/nba">NBA</option><option value="baseball/mlb">MLB</option><option value="hockey/nhl">NHL</option><option value="football/college-football">NCAAF</option><option value="basketball/mens-college-basketball">NCAAM</option><option value="basketball/womens-college-basketball">NCAAW</option><option value="basketball/wnba">WNBA</option><option value="baseball/college-baseball">NCAA Baseball</option><option value="baseball/college-softball">NCAA Softball</option></select></label><label>Search players<input id="search" type="search" placeholder="Player name"></label><label>Team<select id="team"><option value="">All teams</option></select></label><label>Roster status<select id="availability"><option value="">All rostered players</option><option value="active">Reported active</option><option value="other">Other reported status</option><option value="unknown">Unknown status</option></select></label><label>Position<select id="position"><option value="">All positions</option></select></label></div><label class="team-badge-search">Find a team<input type="search" id="team-badge-query" placeholder="Team name or abbreviation"></label><p id="team-badge-status" role="status"></p><div id="teamtiles" aria-label="Teams"></div><button type="button" id="team-badge-more" hidden>Show more teams</button><p class="team-palette-note">Teams without a published color in the directory use an original badge palette.</p><div id="playerpanel" hidden class="market"><button id="playersopen">Players</button><button id="teamstatsopen" aria-controls="teamstats" aria-expanded="false">Team Stats</button><button type="button" id="scheduleopen" aria-controls="team-schedule" aria-expanded="false">Schedule</button></div><div id="teamstats" hidden></div>
-<section id="team-schedule" class="tracked-panel" aria-labelledby="schedule-heading" hidden>
-<h3 id="schedule-heading">Schedule</h3>
-<div class="schedule-filters">
-<label>Schedule view<select id="schedule-scope"><option value="team">This team</option><option value="league">Entire league</option></select></label>
-<label id="schedule-season-controls">Season<select id="schedule-season"><option value="">Latest published</option></select></label>
-<div id="schedule-month-controls" class="schedule-month" hidden><button type="button" id="schedule-prev">Previous month</button><label>Month<input type="month" id="schedule-month"></label><button type="button" id="schedule-next">Next month</button></div>
-</div>
-<p id="schedule-status" role="status"></p>
-<div id="schedule-games"></div><button type="button" id="schedule-more" hidden>Show more games</button>
-<p class="schedule-game-meta">Source: ESPN. Times are shown in your local time. Unannounced games aren’t listed.</p>
-</section><details id="team-injuries" class="tracked-panel" hidden><summary>Injured / out players</summary><p id="team-injury-status" role="status"></p><ul id="team-injury-list"></ul><p id="team-injury-note" hidden></p></details><p id="status" role="status"></p><h3 id="rosterheading">Full team roster</h3><section id="results"></section><button id="more" hidden>Show more</button><section id="detail" aria-live="polite"></section></section><footer><strong>Better Gamblers</strong><br>Data requested from ESPN public endpoints. Availability and accuracy are not guaranteed. Not affiliated with ESPN. Statistics are informational, not predictions.<p>21+ where legal. No wagers are placed here. If you or someone you know has a gambling problem, call 1-800-GAMBLER.</p>
-<details id="move-saved" class="move-saved-panel">
-<summary id="move-saved-title">Saved items backup</summary>
-<p id="move-saved-old-help" hidden>This address still works. To move your saved items, download the backup here, then <a href="https://better-gamblers.pages.dev/#move-saved">open the new address</a> and choose that file.</p>
-<p>Backups stay on your device and include only watchlist players and research picks. Imports add to what is already saved.</p>
-<div class="move-saved-controls">
-<button type="button" id="move-saved-download">Download saved items</button>
-<label>Import saved items <input id="move-saved-file" type="file" accept=".json,application/json"></label>
-</div>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-92Y+arfwrVOg9OW/jRG8ygD2yLap+gA4UslharKlQdY='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Better Gamblers has moved</title>
+<style>
+body{margin:0;background:linear-gradient(155deg,#000,#292929);min-height:100vh;color:#fff;font:16px/1.65 system-ui}
+main{box-sizing:border-box;width:min(46rem,100% - 2rem);margin:clamp(1rem,8vw,5rem) auto;padding:clamp(1rem,4vw,2rem);background:#161616;border:1px solid #3f3f3f;border-radius:1rem}
+h1{line-height:1.15}a{color:#e1b914}button{font:700 1rem system-ui;color:#171202;background:#e1b914;padding:.7rem 1rem;min-height:44px;border:0;border-radius:.55rem;cursor:pointer}a:focus-visible,button:focus-visible{outline:2px solid white;outline-offset:4px}p{max-width:62ch}
+</style></head>
+<body><main><h1>Better Gamblers has moved</h1>
+<p>Use <a href="https://bettergamblers.com/">BetterGamblers.com</a> for the current site.</p>
+<section id="move-saved"><h2>Back up saved items from this browser</h2>
+<p>If you used this old address, you can download a copy of what you saved here before moving on. This doesn’t change or upload anything in your browser.</p>
+<p><button type="button" id="move-saved-download">Download saved items</button></p>
 <p id="move-saved-status" role="status"></p>
-</details>
-</footer><dialog id="slip-demo-dialog" aria-labelledby="slip-demo-title">
-<div class="tracked-heading"><p id="slip-demo-step"></p><button id="close-slip-demo" type="button" class="slip-demo-secondary" aria-label="Close walkthrough">Close</button></div>
-<h2 id="slip-demo-title" tabindex="-1"></h2>
-<div id="slip-demo-body"></div>
-</dialog>
-</main><script src="game-lines.js?v=5"></script><script src="games-market-expander.js?v=7"></script><script src="research-workflow.js?v=1"></script><script src="matchup-prop-board.js?v=13"></script><script src="slip-handoff.js?v=26"></script><script src="slip-review.js?v=3"></script><script src="matchup-builder.js?v=9"></script><script src="team-data/pro.js?v=1"></script><script src="team-data/college-hoops.js?v=1"></script><script src="team-data/college-football.js?v=1"></script><script src="team-data/college-diamond.js?v=1"></script><script src="team-directory.js?v=1"></script><script src="game-days.js?v=3"></script><script src="trending-slips-markets.js"></script><script src="team-colors.js?v=3"></script><script src="upcoming-scoreboard.js?v=1"></script><script src="team-badges.js?v=3"></script><script src="team-backdrop.js?v=1"></script><script src="player-forecast.js?v=3"></script><script src="player-line-lab.js?v=1"></script><script src="team-injuries.js?v=1"></script><script src="team-schedule.js?v=1"></script><script src="team-record.js?v=1"></script><script src="slip-line-check.js?v=4"></script><script src="player-prop-research.js?v=3"></script><script>
-const $=id=>document.getElementById(id),base='https://site.api.espn.com/apis/site/v2/sports/',core='https://site.web.api.espn.com/apis/common/v3/sports/';let players=[],limit=48,version=0,dv=0,failed=0,loading=false;async function get(url,options){const r=await fetch(url,options);if(!r.ok)throw Error(r.status);return r.json()}function node(tag,value,cls){const n=document.createElement(tag);n.textContent=value;if(cls)n.className=cls;return n}let teamList=[];
-const injuryPanel=$('team-injuries'),teamInjuries=BGTeamInjuries.mount({panel:injuryPanel,list:$('team-injury-list'),status:$('team-injury-status'),note:$('team-injury-note'),endpoint:base,get,context:()=>({league:$('league').value,id:$('team').value,players,loading})});
-const schedulePanel=$('team-schedule'),scheduleButton=$('scheduleopen'),scheduleSeason=$('schedule-season');
-for(let year=new Date().getFullYear()+1, end=year-6;year>=end;year--)scheduleSeason.add(new Option(String(year),String(year)));
-const schedule=BGTeamSchedule.mount({
-  panel:schedulePanel,scope:$('schedule-scope'),season:scheduleSeason,month:$('schedule-month'),
-  monthControls:$('schedule-month-controls'),seasonControls:$('schedule-season-controls'),
-  prev:$('schedule-prev'),next:$('schedule-next'),heading:$('schedule-heading'),status:$('schedule-status'),
-  list:$('schedule-games'),more:$('schedule-more'),get,base,
-  context:()=>({league:leagueControl.value,leagueName:leagueControl.selectedOptions[0]?.text||'League',
-    id:$('team').value,team:$('team').selectedOptions[0]?.text||'Team'})
-});
-function backup(league){return BGTeamDirectory.teams(league)}
-function publishTeams(list){teamList=list.sort((a,b)=>a.displayName.localeCompare(b.displayName));$('team').replaceChildren(new Option('Choose a team',''));for(const t of teamList)$('team').add(new Option(t.displayName,t.id));loading=false;render();tiles();fillCompare();$('status').textContent=teamList.length+' teams available · choose a team';}function load(){
-  version++;dv++;players=[];teamList=[];loading=true;shownTeamBadges=64;
-  $('detail').replaceChildren();$('teamstats').replaceChildren();$('teamtiles').replaceChildren();
-  $('team').replaceChildren(new Option('Choose a team',''));$('position').replaceChildren(new Option('All positions',''));
-  $('search').value='';$('availability').value='';injuryPanel.open=false;injuryPanel.hidden=true;teamInjuries.render();$('playerpanel').hidden=true;setTeamStats(false);
-  $('results').hidden=false;$('rosterheading').hidden=false;$('detail').hidden=false;
-  const list=backup(leagueControl.value);
-  publishTeams(list);
-  if(!list.length)$('status').textContent='The team directory couldn’t load. Try refreshing.';
-}
-async function roster(){const v=++version;dv++;players=[];loading=true;$('detail').replaceChildren();$('position').replaceChildren(new Option('All positions',''));render();const t=teamList.find(t=>String(t.id)===$('team').value);if(!t){loading=false;render();teamInjuries.render();return}teamInjuries.render();const league=$('league').value;try{const r=await get(base+league+'/teams/'+t.id+'/roster');if(v!==version)return;players=(r.athletes||r.team?.athletes||[]).flatMap(x=>Array.isArray(x.items)?x.items:[x]).map(x=>x.athlete||x).filter(a=>a.id&&(a.displayName||a.fullName)).map(a=>({id:a.id,name:a.displayName||a.fullName,jersey:a.jersey||'',pos:a.position?.abbreviation||'Unknown',team:t.displayName,league,photo:a.headshot?.href,status:a.status?.type||a.status?.name||a.status?.displayName||'',injuries:a.injuries||[]})).sort((a,b)=>a.name.localeCompare(b.name));for(const p of [...new Set(players.map(p=>p.pos))].sort())$('position').add(new Option(p,p));loading=false;render();teamInjuries.render()}catch(e){if(v===version){loading=false;$('status').textContent='Roster unavailable for this team.';teamInjuries.render()}}}let rowVersion=0;function render(){const rv=++rowVersion,q=$('search').value.trim().toLowerCase(),pos=$('position').value,list=players.filter(p=>(!q||p.name.toLowerCase().includes(q))&&(!pos||p.pos===pos)&&(!$('availability').value||availability(p)===$('availability').value));$('status').textContent=loading?'Loading roster…':!$('team').value?'Choose a team above to browse its roster.':list.length+' of '+players.length+' rostered players';$('rosterheading').textContent=(teamList.find(t=>String(t.id)===$('team').value)?.displayName||'Full team')+' roster';$('results').replaceChildren();$('more').hidden=true;if(!list.length)return;const table=document.createElement('table'),head=document.createElement('tr');head.append(...['#','Player','Pos','Status','Season stats',''].map(x=>node('th',x)));table.append(head);const jobs=[];let lastPos=null;const orders={football:['QB','RB','WR','TE','K','FB','OT','T','OG','G','C','OL','DE','DT','NT','DL','LB','OLB','ILB','MLB','CB','S','FS','SS','DB','P','LS'],basketball:['PG','SG','SF','PF','C','G','F','G-F','F-C'],baseball:['SP','RP','P','C','1B','2B','3B','SS','LF','CF','RF','OF','DH','IF'],softball:['P','C','1B','2B','3B','SS','LF','CF','RF','OF','DP','UT'],hockey:['C','LW','RW','F','D','G']};const order=orders[$('league').value.endsWith('/college-softball')?'softball':$('league').value.split('/')[0]]||[];const rank=p=>{const i=order.indexOf(p.pos);return i<0?999:i};list.sort((a,b)=>rank(a)-rank(b)||a.pos.localeCompare(b.pos)||a.name.localeCompare(b.name));for(const p of list){if(p.pos!==lastPos){const group=document.createElement('tr'),cell=node('th',p.pos);cell.colSpan=6;group.append(cell);table.append(group);lastPos=p.pos}const row=document.createElement('tr'),name=node('td',''),wrap=node('div','','rostername');if(p.photo){const im=document.createElement('img');im.src=p.photo;im.alt='';im.loading='lazy';im.onerror=()=>im.remove();wrap.append(im)}wrap.append(node('span',p.name));name.append(wrap);const stats=node('td','Loading…','rosterstat'),action=node('td',''),button=node('button','Details');button.onclick=()=>details(p);action.append(button);row.append(node('td',p.jersey||'—'),name,node('td',p.pos),node('td',statusLabel(p),'statusnote'),stats,action);table.append(row);jobs.push({p,stats})}$('results').append(table);loadRowStats(jobs,rv)}const rowCache=new Map();async function loadRowStats(jobs,rv){let i=0;async function worker(){while(i<jobs.length&&rv===rowVersion){const {p,stats}=jobs[i++],key=p.league+'/'+p.id;try{let summary=rowCache.get(key);if(summary===undefined){const d=await get(core+p.league+'/athletes/'+p.id+'/stats');const parts=[];for(const c of d.categories||[]){const labels=c.labels||c.names||[],s=(c.statistics||[]).find(x=>x.stats?.length);if(!s)continue;const wanted=labels.map((x,j)=>({x,j})).filter(o=>/^(GP|G|PTS|PPG|YDS|TD|AST|REB|HR|AVG|ERA|SV|SO|REC|RUSH|PASS|GOALS|A|P)$/i.test(o.x));for(const {x,j} of (wanted.length?wanted:labels.slice(0,2).map((x,j)=>({x,j})))){const raw=s.stats[j],value=typeof raw==='object'?raw?.displayValue:raw;if(value!==undefined&&value!==null)parts.push(x+' '+value)}if(parts.length>=5)break}summary=parts.slice(0,5).join(' · ')||'Unavailable';rowCache.set(key,summary)}if(rv===rowVersion)stats.textContent=summary}catch(e){if(rv===rowVersion)stats.textContent='Unavailable'}}}await Promise.all(Array.from({length:4},worker))}let selectedPlayer=null,selectedVersion=0;async function details(raw){const p={...raw,teamId:raw.teamId||$('team').value};
-const focusTeam=backup(p.league).find(t=>t.displayName===p.team||t.id===String(raw.teamId));
-if(focusTeam)themeTeam('research',focusTeam,p.league);
-const v=++dv,el=$('detail');selectedPlayer=p;selectedVersion=v;el.replaceChildren(node('h2',p.name),node('p','Loading statistics…'));el.scrollIntoView({behavior:'smooth'});try{const d=await get(core+p.league+'/athletes/'+p.id+'/stats');if(v!==dv)return;el.replaceChildren(node('h2',p.name),node('p',p.team+' · '+p.pos+' · Jersey #'+(p.jersey||'—')),node('p',statusLabel(p)));let count=0;for(const c of d.categories||[]){const labels=c.labels||c.names||[];if(!labels.length)continue;const table=document.createElement('table'),head=document.createElement('tr');head.append(node('th','Season'),...labels.map(x=>node('th',x)));table.append(head);for(const s of c.statistics||[]){const values=s.stats||[];if(!values.length)continue;const row=document.createElement('tr');row.append(node('td',s.season?.displayName||s.season?.year||s.displayName||'Season'),...values.map(x=>node('td',typeof x==='object'?(x?.displayValue??'—'):String(x))));table.append(row);count++}if(table.rows.length>1)el.append(node('h3',c.displayName||c.name||'Statistics'),table)}if(!count)el.append(node('p','No structured statistics available from the provider.'))}catch(e){if(v!==dv)return;el.replaceChildren(node('h2',p.name),node('p','Statistics temporarily unavailable.'))}if(v!==dv)return;const projection=node('div','','projectiontop');el.insertBefore(projection,el.children[3]||null);el.insertBefore(BetterGamblersResearch.followButton(p),projection);nextGame(p,projection,v);profile(p,el,v,projection)}$('league').onchange=()=>{limit=48;load()};$('team').onchange=()=>{themeDirectoryTeam('research',$('team').value,leagueControl.value);BGTeamBadges.mark($('teamtiles'),$('team').value);$('playerpanel').hidden=!$('team').value;injuryPanel.hidden=!$('team').value;if(injuryPanel.hidden)injuryPanel.open=false;limit=48;$('search').value='';$('availability').value='';setTeamStats(false);$('detail').hidden=false;$('teamstats').replaceChildren();$('results').hidden=false;$('rosterheading').hidden=false;roster()};$('search').oninput=$('availability').onchange=$('position').onchange=()=>{limit=48;render()};$('more').onclick=()=>{limit+=48;render()};
-const leagueControl=$('league');document.querySelector('main').insertBefore(leagueControl.parentElement,$('nav'));let active='odds',legs=[],ov=0;
-const themeSelections={research:null,slip:null};
-const slipLineCheck=BGSlipLineCheck.mount({
-  doc:document,
-  getSummary:(league,eventId)=>get(base+league+'/summary?event='+encodeURIComponent(eventId),{cache:'no-cache',signal:AbortSignal.timeout(8500)}),
-  onSummary:({changed,checking})=>{
-    const alert=$('slip-line-warning');
-    const message=changed?changed+(changed===1?' listed line changed.':' listed lines changed.')+' Copy keeps your original picks.':
-      checking?'Checking the latest lines. Copy keeps your original picks.':'';
-    if(alert.textContent!==message)alert.textContent=message;
-    alert.hidden=!message;
+<p>On the new site, open <strong>Saved items backup</strong> to import. Some older player entries or picks may no longer be supported. Keep the file as a copy.</p>
+<span id="move-saved-old-help" hidden></span><input type="file" id="move-saved-file" hidden disabled>
+</section></main>
+<script>
+(function(root) {
+  "use strict";
+  const cleanText=(value,max)=>typeof value==="string"?value.replace(/[\x00-\x1f\x7f]/g," ").trim().slice(0,max):"";
+  function milestones(stat,prediction){
+    if(typeof stat!=="string"||!Number.isFinite(prediction)||Math.abs(prediction)>100000)return [];
+    const step=/passing yards/i.test(stat)?25:/yards/i.test(stat)?10:1;
+    const center=Math.max(2*step,Math.round(prediction/step)*step);
+    return [center-step,center,center+step];
   }
-});
-const teamRecord=BGTeamRecord.mount({badge:$('team-current-record'),base,standingsBase:'https://site.api.espn.com/apis/v2/sports/',get,doc:document});
-function paintTheme(){
-  const selected=Object.hasOwn(themeSelections,active)?themeSelections[active]:null;
-  BGTeamBackdrop.paint(document,active,selected?.team,selected?.league);
-  teamRecord.select(active==='research'?selected?.league:null,active==='research'?selected?.team?.id:null);
-}
-function themeTeam(view,team,league){
-  themeSelections[view]=team?{team,league}:null;
-  if(active===view)paintTheme();
-}
-function themeDirectoryTeam(view,id,league){
-  themeTeam(view,id?backup(league).find(t=>t.id===String(id)):null,league);
-}
-BGSlip.connect(pick=>{
-  const i=legs.findIndex(l=>pick.propKey&&l.propKey===pick.propKey);
-  if(i!==-1){
-    const previous=legs[i];
-    if(previous.p===pick.p)return false;
-    legs[i]=pick;
-  }else{const wasEmpty=!legs.length;legs.push(pick);recordSlipBuild(wasEmpty);}
-  calculate();announcePick(pick.name,i!==-1);return true;
-},{getRoster:(league,team)=>BGMatchups.getRoster(league,team),inspectPlayer:(team,player)=>BGMatchups.inspectPlayer(team,player),reviewSlip:()=>{show('slip');jumpToReview()}});try{const stored=JSON.parse(localStorage.getItem('bg-slip-v1')||'[]');if(Array.isArray(stored))legs=stored.slice(0,100).filter(x=>x&&typeof x.name==='string'&&x.name.length<=300&&((Number.isFinite(x.p)&&Math.abs(x.p)>=100)||(x.p===null&&BGSlipReview.cleanDraft(x.draft)))).map(x=>({name:x.name,p:x.p,draft:BGSlipReview.cleanDraft(x.draft),event:typeof x.event==='string'?x.event:null,lineRef:BGSlipLineCheck.clean(x.lineRef),propKey:typeof x.propKey==='string'?x.propKey:null,matchup:typeof x.matchup==='string'?x.matchup.slice(0,180):null}));}catch{}for(const [id,label] of [['how-to-use','How to Use'],['odds','Games'],['past','Past Games'],['research','Players'],['slip','Bet Slip'],['trending-slips','Trending Slips'],['insights','Research']]){const b=node('button',label);b.onclick=()=>{show(id);if(id==='how-to-use'){$('how-to-use').scrollIntoView({block:'start'});$('guide-title').focus({preventScroll:true});}};b.dataset.tab=id;$('nav').append(b)}function show(id){
-  if(['how-to-use','trending-slips'].includes(id)&&(!location.hash||['#how-to-use','#trending-slips'].includes(location.hash)))history.replaceState(history.state,'','#'+id);
-  else if(!['how-to-use','trending-slips'].includes(id)&&['#how-to-use','#trending-slips'].includes(location.hash))history.replaceState(history.state,'',location.pathname+location.search);
-  active=id;for(const x of ['odds','past','research','slip','insights','how-to-use','trending-slips'])$(x).hidden=x!==id;BGSlip.showSurface(id==='odds'?'games':id==='slip'?'slip':'other');for(const b of $('nav').children)b.setAttribute('aria-pressed',String(b.dataset.tab===id));slipLineCheck.setActive(id==='slip');if(id==='research'&&!teamList.length&&!loading)load();if(id==='odds')odds();if(id==='past')pastGames();if(id==='slip'){calculate();BGMatchups.sync(leagueControl.value);if($('slip-roster-fallback').open)browseSlip()}if(id==='trending-slips')refreshTrending();if(id==='insights'){fillCompare();insight('standings')}paintTheme()}$('refresh').onclick=()=>{BGUpcoming.clear();odds();};
-for(const button of document.querySelectorAll('[data-guide-view]'))button.onclick=()=>{
-  const id=button.dataset.guideView;show(id);
-  $('nav').scrollIntoView({block:'start'});
-  $('nav').querySelector('[data-tab="'+id+'"]').focus({preventScroll:true});
-};
-$('go-past').onclick=()=>{show('past');$('past-date').focus()};
-$('go-today').onclick=()=>{show('odds');$('refresh').focus()};
-leagueControl.onchange=()=>{if(BGSlip.inlineGameKey()&&!BGSlip.inlineGameKey().startsWith(leagueControl.value+'|'))gameInlineProps.reset();themeSelections.research=null;themeSelections.slip=null;paintTheme();$('mobile-league').value=leagueControl.value;limit=48;$('team-badge-query').value='';$('team-badge-status').textContent='';for(const x of $('sportsbar').children)x.setAttribute('aria-pressed',String(x.dataset.league===leagueControl.value));$('games').replaceChildren();$('next-games').replaceChildren();$('games-finals').replaceChildren();$('games-final-section').hidden=true;$('past-games').replaceChildren();$('insightbody').replaceChildren();$('comparison').replaceChildren();load();if(active==='slip'){BGMatchups.sync(leagueControl.value);if($('slip-roster-fallback').open)browseSlip()};if(active==='odds')odds();if(active==='past')pastGames();if(active==='trending-slips')refreshTrending();if(active==='insights')insight('standings')};function recordSlipBuild(wasEmpty){
-  if(wasEmpty)recordSlipMetric('slip-built');
-}
-function recordSlipMetric(event){
-  if(!['slip-built','pikkit'].includes(event)||
-     location.origin!=='https://bettergamblers.com'||
-     navigator.globalPrivacyControl===true||navigator.doNotTrack==='1')return;
-  // Do not send picks, referrers, credentials, or identifiers, or wait on analytics.
-  void fetch('/api/metrics/'+event,{method:'POST',credentials:'omit',
-    referrerPolicy:'no-referrer',keepalive:true,headers:{'X-BG-Metric':event}}).catch(()=>{});
-}
-$('open-quickpick').addEventListener('click',()=>recordSlipMetric('pikkit'));
-function fmt(n){return n>0?'+'+n:String(n)}function add(name,p,event,inBuilder=false,matchup=null,lineRef=null){if(event&&!inBuilder&&legs.some(l=>l.event===event)){alert('Use Bet Slip to add multiple picks from this game.');return}const existing=event&&legs.find(l=>l.event===event&&l.name===name&&l.p===p);if(existing){if(matchup&&!existing.matchup)existing.matchup=matchup;if(lineRef&&!existing.lineRef)existing.lineRef=lineRef;calculate();return}const pick={name,p,event,matchup,lineRef};const wasEmpty=!legs.length;legs.push(pick);recordSlipBuild(wasEmpty);calculate();announcePick(pick.name)}const gameInlineProps=BGGameMarkets.inlinePicker(BGSlip);
-function buildGameCard(e,c,l,builder=false,scoreboardView="today"){
-  const card=node('article','','game-lines-card');
-  card.append(node('span',([...leagueControl.options].find(x=>x.value===l)?.text||'Matchup')+' · Game lines','line-kicker'),
-    node('h3',e.shortName||e.name),
-    node('p',new Date(e.date).toLocaleString()+' · '+(e.status?.type?.shortDetail||c.status?.type?.shortDetail||''),'line-meta'));
-  const state=e.status?.type?.state||c.status?.type?.state;
-  const board=BGGameMarkets.marketBoard(c,l);
-  function addGameLine(m,output,current=board){
-    if(Date.parse(e.date)<=Date.now()){output.textContent='This matchup has started. Pregame lines are no longer selectable.';return;}
-    const before=legs.length;
-    const matchup=/\s+moneyline$/i.test(m.name)?BGSlipReview.moneylineMatchup(c.competitors,e.date):null;
-    add(m.name,m.price,String(e.id),true,matchup,BGSlipLineCheck.capture({event:e,competition:c,league:l,board:current,market:m}));
-    output.textContent=legs.length>before?m.name+' added to your research slip.':'That selection is already in your research slip.';
+  function cleanDraft(draft){
+    if(!draft)return null;
+    const side=draft.side===undefined?"At least":draft.side, n=draft.threshold;
+    if(!["At least","Over","Under"].includes(side)||!Number.isFinite(n)||n<0||n>100050||
+       !Number.isSafeInteger(n*2)||(side==="At least"&&(!Number.isSafeInteger(n)||n<1)))return null;
+    const player=cleanText(draft.player,120),stat=cleanText(draft.stat,95);
+    if(!player||!stat)return null;
+    return {player,stat,threshold:n,...(side==="At least"?{}:{side})};
   }
-  const prices=node('div','','bg-game-price-section');
-  card.append(prices);
-  function paintGameLines(current){
-    const source=node('p',current.count?current.provider+' via ESPN · Listed lines, not confirmed offers':'No pregame lines listed yet.','line-meta');
-    const feedback=node('p',current.count?'Choose a listed line to save a research pick.':'Unlisted selections are unavailable. Open Game markets below to check for updates.','line-status');
-    feedback.setAttribute('role','status');
-    const table=BetterGamblersGameLines.marketTable(current.rows,{onLocal(m){addGameLine(m,feedback,current)}});
-    if(card.classList.contains('game-team-themed'))for(const [i,row] of [...table.tBodies[0].rows].entries()){
-      const team=c.competitors?.find(t=>t.homeAway===(i===0?'away':'home'))?.team;
-      if(team)for(const [key,value] of Object.entries(BGTeamColors.palette(team,l)))row.style.setProperty('--team-'+key,value);
-    }
-    prices.replaceChildren(source,table,feedback,marketOutlook(current));
+  function draftLine(d){
+    return d.side?d.side+" "+d.threshold+" "+d.stat:d.threshold+"+ "+d.stat;
   }
-  if(state==='pre')paintGameLines(board);
-  else{
-    for(const t of c.competitors||[]){
-      const line=node('div','','scoreline');
-      line.append(node('span',t.team?.displayName||'Team'),node('span',t.score??'—'));
-      prices.append(line);
-    }
-    if(state==='in')prices.append(node('p','Pregame selections are closed. Live lines aren’t available here.','line-meta'));
+  function draftPick(player,stat,threshold,game,side){
+    const data=cleanDraft({player,stat,threshold,side});
+    if(!data||!/^\d{1,20}$/.test(String(game?.id)))return null;
+    const match=cleanText(game.matchup,160);
+    const name=data.player+" · "+draftLine(data);
+    const parts=[data.player,data.stat,data.threshold];
+    if(data.side)parts.push(data.side);
+    return {name,p:null,event:String(game.id),matchup:match||null,
+      propKey:"draft/"+game.id+"/"+JSON.stringify(parts),draft:data};
   }
-  const inlineProps=!builder&&scoreboardView==='today'&&gameInlineProps.attach(card,e,c,l,{
-    inspectPlayer(teamId,playerId){
-      show('slip');
-      if(!BGMatchups.selectScoreboardGame(e,l))return;
-      themeDirectoryTeam('slip',$('match-team').value,l);
-      BGMatchups.inspectPlayer(teamId,playerId);
-    }
-  });
-  if(!builder&&BGGameMarkets.expand(card,e,c,l,{
-    inlineProps,researchOnly:scoreboardView!=='today',onBoard:paintGameLines,
-    getSummary:id=>get(base+l+'/summary?event='+encodeURIComponent(id)),
-    onLocal(m,control,message){addGameLine(m,message)},
-    onMatchup(event,competition,league){
-      show('slip');
-      if(BGMatchups.selectScoreboardGame(event,league))themeDirectoryTeam('slip',$('match-team').value,league);
-      jumpToBuilder();
-    }
-  }))return card;
-  BGGameMarkets.details(card,()=>get(base+l+'/summary?event='+encodeURIComponent(e.id)));
-  return card;
-}
-let pastVersion=0, carryoverDay="", carryoversByLeague=new Map();
-function boardForDate(l,day,options){
-  const extras=l.endsWith('/college-football')?'&groups=80':'';
-  return get(base+l+'/scoreboard?limit=1000&dates='+day.replaceAll('-','')+extras,options).then(data=>{
-    if(!Array.isArray(data.events))throw Error('Missing events');
-    return data;
-  });
-}
-const trendingSlips=BGTrendingSlips.mount({
-  container:$('trending-grid'),status:$('trending-status'),read:boardForDate,marketBoard:BGGameMarkets.marketBoard,
-  readCatalog:()=>get('./trending-slips-leagues-data.json',{cache:'no-store',signal:AbortSignal.timeout(8000)}),
-  onReview({event,competition,league,board,markets},{single=false}={}){
-    if(active!=='trending-slips'||leagueControl.value!==league)return 'Open Trending Slips to review these selections.';
-    const additions=markets.filter(m=>!legs.some(p=>p.event===String(event.id)&&p.name===m.name));
-    if(legs.length+additions.length>100)return 'There is not enough room. Remove a pick and try again.';
-    const picks=additions.map(m=>({
-      name:m.name,p:m.price,event:String(event.id),
-      matchup:/\s+moneyline$/i.test(m.name)?BGSlipReview.moneylineMatchup(competition.competitors,event.date):null,
-      lineRef:BGSlipLineCheck.capture({event,competition,league,board,market:m})
-    }));
-    if(picks.some(p=>!p.lineRef))return 'Could not verify all line details. Nothing was added.';
-    if(picks.length){const wasEmpty=!legs.length;legs.push(...picks);recordSlipBuild(wasEmpty);announcePick(picks.map(p=>p.name).join(' and '));}
-    if(single)return picks.length?'Added to your Bet Slip.':'This pick is already in your Bet Slip.';
-    show('slip');jumpToReview();
+  function moneylineMatchup(competitors,startsAt){
+    if(!Array.isArray(competitors))return null;
+    const names=["away","home"].map(side=>cleanText(competitors.find(t=>t?.homeAway===side)?.team?.displayName,56));
+    if(!names.every(Boolean))return null;
+    const date=typeof startsAt==="string"?new Date(startsAt):null;
+    const when=date&&Number.isFinite(date.valueOf())?new Intl.DateTimeFormat("en-US",{
+      timeZone:"America/Chicago",year:"numeric",month:"short",day:"numeric"
+    }).format(date):"";
+    return names.join(" @ ")+(when?", "+when:"");
   }
-});
-function refreshTrending(){
-  const label=leagueControl.selectedOptions[0]?.textContent||'this league';
-  $('trending-league-label').textContent=label;
-  return trendingSlips.refresh(leagueControl.value,label);
-}
-$('trending-refresh').onclick=refreshTrending;
-setInterval(()=>{
-  if(active==='trending-slips'&&!document.hidden&&!$('trending-grid').contains(document.activeElement))refreshTrending();
-},120000);
-$('trending-games').onclick=()=>{show('odds');$('refresh').focus();};
-function renderScoreCard(e,l,view="today"){return BGTeamColors.paint(buildGameCard(e,e.competitions[0],l,false,view),e.competitions[0],l)}
-BGUpcoming.connect({node,request:boardForDate,card:renderScoreCard,season:(l,year)=>{
-  const extras=l.endsWith('/college-football')?'&groups=80':'';
-  return get(base+l+'/scoreboard?limit=60&dates='+year+extras).then(d=>{
-    if(!Array.isArray(d.events))throw Error('Missing events');
-    return d;
-  });
-},matches:(day,l)=>l===leagueControl.value&&day===BGGameDays.dayKey(new Date())});
-const maxPast=()=>BGGameDays.shift(BGGameDays.dayKey(new Date()),-1);
-function pastDate(){
-  const date=$('past-date'), last=maxPast();
-  date.max=last;
-  if(!BGGameDays.parse(date.value)||date.value>last)date.value=last;
-  $('past-next').disabled=date.value>=last;
-  return date.value;
-}
-$('past-date').onchange=()=>pastGames();
-$('past-previous').onclick=()=>{$('past-date').value=BGGameDays.shift(pastDate(),-1);pastGames()};
-$('past-next').onclick=()=>{const day=pastDate();if(day<maxPast())$('past-date').value=BGGameDays.shift(day,1);pastGames()};
-async function drawScoreboard(view){
-  const isPast=view==='past', token=isPast?++pastVersion:++ov,l=leagueControl.value;
-  const day=isPast?pastDate():BGGameDays.dayKey(new Date());
-  const root=$(isPast?'past-games':'games'), label=$(isPast?'past-status':'ostatus');
-  const finalsRoot=$('games-finals'), finalsSection=$('games-final-section');
-  if(root.dataset.day!==day||root.dataset.league!==l)root.replaceChildren();
-  if(!isPast){
-    $('games-day').textContent='Live & upcoming today · '+new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
-    if(finalsRoot.dataset.day!==day||finalsRoot.dataset.league!==l){
-      finalsRoot.replaceChildren();finalsSection.hidden=true;
-    }
+  function quickPickText(legs){
+    return legs.map(l=>{
+      const draft=cleanDraft(l.draft), matchup=cleanText(l.matchup,160);
+      const name=draft?draft.player+" "+draftLine(draft):
+        cleanText(l.name,300).replace(/\s*\((?:DraftKings|FanDuel|BetMGM|Caesars|Fanatics|TheScore US)\)$/i,"").replace(/ · /g," ");
+      return name.replace(/\s+money\s*line$/i," Moneyline")+(matchup?" ("+matchup+")":"");
+    }).filter(Boolean).join("\n");
   }
-  if(!root.childElementCount)label.textContent=isPast?'Loading results…':'Loading today’s games…';
-  const requests=BGGameDays.nearby(day).map(date=>boardForDate(l,date).then(data=>({date,data})));
-  const settled=await Promise.allSettled(requests);
-  if((isPast?token!==pastVersion:token!==ov)||l!==leagueControl.value||
-     (isPast?$('past-date').value!==day:BGGameDays.dayKey(new Date())!==day))return;
-  const ready=settled.filter(x=>x.status==='fulfilled').map(x=>x.value),valid=ready.map(x=>x.data);
-  if(!valid.length){
-    const hasScores=root.childElementCount||(!isPast&&finalsRoot.childElementCount);
-    label.textContent=hasScores?'Couldn’t refresh. Showing the last available scores.':'Game data is unavailable right now.';
-    if(!isPast)BGUpcoming.draw(ready,day,l,root.childElementCount>0);
-    return;
-  }
-  const extra=valid.length<settled.length?' Some scores couldn’t be checked.':'';
-  if(isPast){
-    const games=BGGameDays.collect(valid,day,'past');
-    label.textContent=(games.length?games.length+' final '+(games.length===1?'score':'scores')+' for this date.':'No final scores listed for this date.')+extra;
-    paintScoreboard(root,games,day,l,'past');
-    return;
-  }
-  if(carryoverDay!==day){carryoverDay=day;carryoversByLeague=new Map();}
-  if(!carryoversByLeague.has(l))carryoversByLeague.set(l,new Set());
-  const {active:current,finals}=BGGameDays.scoreboardSections(valid,day,carryoversByLeague.get(l));
-  const live=current.filter(e=>BGGameDays.state(e)==='in').length;
-  label.textContent=(current.length?(live?live+' live · ':'')+current.length+' '+(current.length===1?'game':'games')+' listed.':'No live or upcoming games today.')+extra;
-  paintScoreboard(root,current,day,l,'today');
-  paintScoreboard(finalsRoot,finals,day,l,'final');
-  finalsSection.hidden=!finals.length;
-  BGUpcoming.draw(ready,day,l,current.length>0);
-}
-function paintScoreboard(root,games,day,l,view){
-  const data=JSON.stringify(games);
-  if(root.dataset.day===day&&root.dataset.league===l&&root.dataset.games===data&&root.childElementCount===games.length)return;
-  root.replaceChildren(...games.map(e=>renderScoreCard(e,l,view)));
-  root.dataset.day=day;root.dataset.league=l;root.dataset.games=data;
-}
-function odds(){return drawScoreboard('today')}
-function pastGames(){return drawScoreboard('past')}
-const reviewHeading=$('saved-picks-title');
-function jumpToSlip(target,heading){
-  heading.focus({preventScroll:true});
-  target.scrollIntoView({block:'start'});
-}
-function jumpToReview(){jumpToSlip($('saved-picks'),reviewHeading)}
-function jumpToBuilder(){jumpToSlip($('matchup-builder'),$('matchup-title'))}
-$('slip-review-jump').onclick=$('slip-review-top').onclick=jumpToReview;
-$('slip-build-jump').onclick=jumpToBuilder;
-let slipInView=false, undoPicks=null, copyAttempt=0, preparedCopy=null;
-const pickCount=()=>legs.length+' '+(legs.length===1?'pick':'picks');
-function updateReviewBar(){
-  $('slip-bar-count').textContent=pickCount()+' in your slip';
-  $('slip-review-bar').hidden=!legs.length||slipInView;
-}
-function announcePick(name,updated=false){
-  $('slip-pick-announcement').textContent=(updated?'Updated ':'Added ')+name+'. '+pickCount()+' in your slip.';
-}
-if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
-  slipInView=entry.isIntersecting;
-  updateReviewBar();
-},{rootMargin:'0px 0px -84px 0px'}).observe(reviewHeading);
-function removePicks(index=null){
-  undoPicks=index===null?legs.splice(0).map((pick,i)=>({pick,i})):[{pick:legs.splice(index,1)[0],i:index}];
-  $('slip-undo-label').textContent=undoPicks.length===1?'Pick removed.':undoPicks.length+' picks cleared.';
-  calculate();
-  ($('legs').querySelectorAll('.slip-pick button')[Math.min(index??0,legs.length-1)]||$('slip-undo')).focus({preventScroll:true});
-}
-$('slip-undo').onclick=()=>{
-  if(!undoPicks)return;
-  for(const {pick,i} of undoPicks){
-    const already=legs.some(l=>l===pick||(pick.propKey&&l.propKey===pick.propKey)||
-      (!pick.propKey&&!l.propKey&&l.event===pick.event&&l.name===pick.name&&l.p===pick.p));
-    if(!already)legs.splice(Math.min(i,legs.length),0,pick);
-  }
-  undoPicks=null;calculate();reviewHeading.focus({preventScroll:true});
-};
-function calculate(){
-  try{localStorage.setItem('bg-slip-v1',JSON.stringify(legs))}catch{}
-  const count=legs.length;
-  $('slip-count').textContent=pickCount();
-  $('slip-review-label').textContent='Review slip'+(count?' ('+count+')':'');
-  const tab=[...$('nav').children].find(b=>b.dataset.tab==='slip');
-  if(tab)tab.textContent='Bet Slip'+(count?' ('+count+')':'');
-  $('legs').replaceChildren();
-  if(!count){
-    const empty=node('div','','slip-empty');
-    const browse=node('button','Choose a pick');
-    browse.type='button';browse.onclick=jumpToBuilder;
-    empty.append(node('strong','No picks yet'),node('p','Tap a game line or player prop to add it here.'),browse);
-    $('legs').append(empty);
-  }
-  legs.forEach((l,i)=>{
-    const card=node('div','','slip-pick'),content=node('div','');
-    content.append(node('strong',l.name));
-    if(l.draft)content.append(node('span','Draft · Line not verified','slip-draft-note'));
-    if(l.matchup)content.append(node('span',l.matchup));
-    content.append(slipLineCheck.note(l));
-    const aside=node('div','','slip-pick-aside'),b=node('button','Remove');
-    b.type='button';
-    b.setAttribute('aria-label','Remove '+l.name);
-    b.onclick=()=>removePicks(i);
-    aside.append(b);card.append(content,aside);$('legs').append(card);
-  });
-  $('slip-transfer').hidden=$('slip-tools').hidden=!count;
-  $('slip-undo-area').hidden=!undoPicks;
-  $('quickpick-fallback').hidden=true;
-  $('copystatus').replaceChildren();
-  copyAttempt++;preparedCopy=null;
-  $('copyslip').disabled=false;$('copyslip').textContent='Check & copy for QuickPick';
-  BGSlip.update(legs);
-  if(active==='slip')slipLineCheck.refresh({force:false});
-  updateReviewBar();
-}
-$('clear').onclick=()=>removePicks();
-$('slip-recheck-lines').onclick=async()=>{
-  const button=$('slip-recheck-lines'), status=$('slip-recheck-status');
-  button.disabled=true;status.textContent='Checking listed lines…';
-  try{await slipLineCheck.refresh({force:true});status.textContent='Line check results are shown under each pick.'}
-  catch{status.textContent='Couldn’t refresh listed lines right now.'}
-  finally{button.disabled=false}
-};
-const mobileLeague=$('mobile-league');
-const leagueGroups=[document.createElement('optgroup'),document.createElement('optgroup')];
-leagueGroups[0].label='Pro leagues';leagueGroups[1].label='College sports';
-mobileLeague.append(...leagueGroups);
-function selectLeague(value){if(leagueControl.value!==value){leagueControl.value=value;leagueControl.onchange()}}
-for(const opt of leagueControl.options){
-  const b=node('button',opt.text);
-  b.type='button';b.dataset.league=opt.value;
-  b.onclick=()=>selectLeague(opt.value);
-  b.setAttribute('aria-pressed',String(opt.value===leagueControl.value));
-  $('sportsbar').append(b);
-  leagueGroups[Number(opt.value.includes('college-'))].append(new Option(opt.text,opt.value));
-}
-mobileLeague.value=leagueControl.value;
-mobileLeague.onchange=()=>selectLeague(mobileLeague.value);
-function fillCompare(){for(const id of ['first','second']){$(id).replaceChildren(new Option('Choose team',''));for(const t of teamList)$(id).add(new Option(t.displayName,t.id))}}async function insight(type){const el=$('insightbody');el.replaceChildren(node('p','Loading…'));try{const l=leagueControl.value,d=await get(type==='standings'?'https://site.api.espn.com/apis/v2/sports/'+l+'/standings':base+l+'/'+(type==='injuries'?'injuries':'scoreboard?limit=100'));el.replaceChildren(node('h3',type));let n=0;for(const g of d.children||[]){for(const e of g.standings?.entries||[]){el.append(node('p',(e.team?.displayName||'Team')+' · '+(e.stats?.find(s=>s.name==='overall'||s.name==='summary')?.displayValue||'Record unavailable')));n++}}for(const g of d.injuries||[]){for(const i of g.injuries||[]){el.append(node('p',(i.athlete?.displayName||'Player')+' · '+(i.status||'Unknown')));n++}}for(const e of d.events||[]){el.append(node('p',e.name+' · '+new Date(e.date).toLocaleString()));n++}if(!n)el.append(node('p','Data unavailable for this league.'))}catch(e){el.replaceChildren(node('p','Data unavailable.'))}}$('stand').onclick=()=>insight('standings');$('inj').onclick=()=>insight('injuries');$('sched').onclick=()=>insight('schedule');$('compare').onclick=async()=>{const el=$('comparison');el.replaceChildren();for(const id of [$('first').value,$('second').value]){if(!id)continue;try{const d=await get(base+leagueControl.value+'/teams/'+id),t=d.team;el.append(node('h3',t.displayName));for(const i of t.record?.items||[])el.append(node('p',(i.description||i.type)+': '+i.summary))}catch(e){el.append(node('p','Team record unavailable'))}}el.append(node('p','Team records only; historical head-to-head data unavailable.'))};async function profile(p,el,v,projection){try{const d=await get(core+p.league+'/athletes/'+p.id+'/gamelog');if(v!==dv)return;el.append(node('h3','Recent games'));renderForecast(d,projection||el,p);let n=0;for(const s of d.seasonTypes||[])for(const c of s.categories||[]){const events=(c.events||[]).slice(0,10);if(!events.length)continue;const wrap=node('div','','gamelogwrap'),table=document.createElement('table'),head=document.createElement('tr');head.append(node('th','Game date'),...(d.labels||[]).map(x=>node('th',x)));table.append(head);for(const e of events){const row=document.createElement('tr');row.append(node('td',d.events?.[e.eventId]?.gameDate?.slice(0,10)||e.eventId),...(e.stats||[]).map(x=>node('td',x??'—')));table.append(row);n++}if(c.displayName||s.displayName)el.append(node('h4',c.displayName||s.displayName));wrap.append(table);el.append(wrap)}if(!n)el.append(node('p','Recent games unavailable.'))}catch(e){if(v===dv){el.append(node('p','Recent games unavailable.'));if(projection)projection.append(node('p','Player projections unavailable: no recent game data.'))}}}
-let shownTeamBadges=64;
-function tiles(){
-  const container=$('teamtiles'),search=$('team-badge-query').value.trim(), league=leagueControl.value;
-  const matches=teamList.filter(t=>BGTeamBadges.match(t,league,search));
-  container.replaceChildren(...matches.slice(0,shownTeamBadges).map(t=>BGTeamBadges.build(document,t,league,()=>{
-    $('team').value=t.id;$('team').onchange();
-    $('playerpanel').hidden=false;
-    $('playerpanel').scrollIntoView({behavior:'smooth',block:'center'});
-  })));
-  const more=$('team-badge-more');
-  more.hidden=shownTeamBadges>=matches.length;
-  more.textContent='Show more teams ('+Math.max(0,matches.length-shownTeamBadges)+' left)';
-  BGTeamBadges.mark(container,$('team').value);
-  $('team-badge-status').textContent=search?(matches.length?matches.length+' '+(matches.length===1?'team':'teams')+' found.':'No teams match that search.'):'';
-}
-$('team-badge-query').oninput=()=>{shownTeamBadges=64;tiles()};
-$('team-badge-more').onclick=()=>{
-  const previous=shownTeamBadges;
-  shownTeamBadges+=64;tiles();
-  $('teamtiles').querySelectorAll('.bg-team-badge')[previous]?.focus();
-};
-let tv=0;async function teamStats(){const v=++tv,id=$('team').value,l=$('league').value,el=$('teamstats');el.replaceChildren();if(!id)return;el.append(node('p','Loading team statistics…'));const data=await Promise.allSettled([get(base+l+'/teams/'+id),get(base+l+'/teams/'+id+'/statistics'),get(base+l+'/teams/'+id+'/schedule')]);if(v!==tv||id!==$('team').value||l!==$('league').value)return;el.replaceChildren();const t=data[0].status==='fulfilled'?data[0].value.team:null;el.append(node('h2',t?.displayName||'Team statistics'));for(const item of t?.record?.items||[])el.append(node('p',(item.description||item.type||'Record')+': '+(item.summary||'—')));const d=data[1].status==='fulfilled'?data[1].value:null;let n=0;for(const c of d?.results?.stats?.categories||d?.statistics?.categories||[]){el.append(node('h3',c.displayName||c.name));for(const s of c.stats||[]){el.append(node('p',(s.displayName||s.name)+': '+(s.displayValue??s.value??'—')));n++}}if(!n)el.append(node('p','Detailed team statistics unavailable from provider.'));const events=data[2].status==='fulfilled'?data[2].value.events||[]:[];if(events.length){const details=document.createElement('details');details.append(node('summary','Team schedule'));for(const e of events)details.append(node('p',e.name+' · '+new Date(e.date).toLocaleString()+' · '+(e.competitions?.[0]?.status?.type?.shortDetail||'')));el.append(details)}}function availability(p){const s=String(p.status||'').toLowerCase();return p.injuries?.length?'other':s==='active'?'active':s?'other':'unknown'}function statusLabel(p){const injury=p.injuries?.map(i=>i.status||i.type?.description).filter(Boolean).join(', ');return injury?'Reported injury: '+injury:p.status?'Roster status: '+p.status:'Game availability unconfirmed'}function marketOutlook(board){
-  const box=node('div','','analysis market-outlook');
-  box.append(node('strong','Sportsbook market · Outright win outlook'));
-  const model=node('p','Model: no team spread or total projection. Player projections are separate, under Game markets & player props.','game-model-separator');
-  const market=BGGameMarkets.moneylineOutlook(board.rows);
-  if(!market){
-    box.append(node('p','No market favorite available. Both teams need a listed moneyline.'),model);
-    return box;
-  }
-  const favorite=market.favorite;
-  box.append(node('p',favorite===null?'Market favorite: Even':'Market favorite: '+board.rows[favorite].fullTeam,favorite===null?'':'market-favorite-label'));
-  const roundedAway=Math.round(market.shares[0]*100);
-  box.append(node('p',board.rows.map((row,i)=>row.team+' '+(i===0?roundedAway:100-roundedAway)+'%').join(' · ')),
-    node('p','Based on both listed moneylines, with the sportsbook margin removed. This estimates who wins, not who covers.'),model);
-  return box;
-}
-function renderForecast(d,el,player=selectedPlayer){
-  const old=el.querySelector('.forecast'),box=node('div','','analysis forecast');
-  const kickoff=Date.parse(player?.forecastAt),now=Date.now();
-  const started=Number.isFinite(kickoff)&&kickoff<=now;
-  box.append(node('strong','Player model · Stat projections'),
-    node('span',started?'Historical estimate using games before this matchup. Not a live pick.':
-      'Next-game estimates from recorded games. Conditional on the player playing.','bg-projection-kicker'));
-  const labels=d.labels||[],rows=BGPlayerForecast.games(d,Number.isFinite(kickoff)?Math.min(kickoff,now):now),table=document.createElement('table');
-  const head=document.createElement('tr');
-  for(const h of ['Statistic','Model estimate','Last 5 range']){const th=node('th',h);th.scope='col';head.append(th);}
-  table.append(head);
-  let count=0;
-  const canDraft=!started&&Boolean(player?.eventKey)&&Number.isFinite(kickoff);
-  const draftStatus=node('p','','bg-draft-note');draftStatus.setAttribute('role','status');
-  if(canDraft)box.append(node('p','Tap a milestone to save a draft. These are research targets, not confirmed sportsbook selections.','bg-draft-note'),draftStatus);
-  for(let i=0;i<labels.length;i++){
-    const code=String(labels[i]),label=String(d.displayNames?.[i]||d.names?.[i]||code);
-    if(/%|PCT|AVG|RATE|MIN|^GP$|^GS$|RATING|^RTG$|^QBR$|^W-L$/i.test(code)||/percentage|percent|average|rating|\bper (?:game|pass|rush|attempt|minute|inning)/i.test(label))continue;
-    const m=BGPlayerForecast.stat(rows,i);if(!m)continue;
-    const row=document.createElement('tr'),estimate=node('td','');
-    estimate.append(node('strong',m.prediction.toFixed(1),'bg-forecast-value'),
-      node('span',m.games+' games'+(m.error===null?' · limited history':' · avg. miss '+m.error.toFixed(1)),'bg-forecast-meta'));
-    estimate.title=m.method+(m.tested?' · checked on '+m.tested+' prior games':'');
-    const name=node('td',label);
-    const market=!started&&player?.eventKey&&player.league==='football/nfl'?BGMatchupPropBoard.forecastMarket(player.position,d.names?.[i],d.displayNames?.[i],label,code):null;
-    if(market){
-      const find=node('button','Find closest listed odds','dk-find-closest');find.type='button';
-      find.setAttribute('aria-label','Find closest listed odds for '+market);
-      find.onclick=()=>{
-        if(BGSlip.findClosest(player,market,m.prediction))return;
-        const note=node('span','This comparison is only available for the selected pregame matchup.','bg-forecast-meta');
-        note.setAttribute('role','status');find.replaceWith(note);
-      };
-      name.append(find);
-    }
-    if(canDraft){
-      const stat=market||label, chips=node('div','','bg-draft-chips');
-      for(const threshold of BGSlipReview.milestones(stat,m.prediction)){
-        const save=node('button',threshold+'+');save.type='button';
-        save.setAttribute('aria-label','Save draft: '+player.name+' '+threshold+'+ '+stat);
-        save.onclick=()=>{
-          const added=BGSlip.addStatDraft(player,stat,threshold);
-          draftStatus.textContent=added?player.name+' '+threshold+'+ '+stat+' added as a draft.':'This draft is already saved or the matchup is no longer eligible.';
-        };
-        chips.append(save);
+  function estimate(legs, mode, stake) {
+    if(legs.some(l=>l.draft))return {message:"Draft selections have no sportsbook odds."};
+    if (!legs.length) return { message: "Add a pick to see an estimate." };
+    if (mode === "parlay") {
+      if (legs.length < 2) return { message: "Add another pick to compare a parlay." };
+      // The odds feed and scoreboard use different event IDs. Don't infer that
+      // mixed sources, shared picks, or manually entered picks are independent.
+      const groups = legs.map(p => p.dk ? ["dk", p.dk.offer?.event] : ["scoreboard", p.event]);
+      if (groups.some(([feed, id]) => !id || feed !== groups[0][0])) {
+        return { message: "Can't verify these are separate games. Use Singles for an estimate." };
       }
-      name.append(chips);
+      if (new Set(groups.map(([,id]) => id)).size !== groups.length) {
+        return { message: "Same-game odds are set by the sportsbook. Use Singles for an estimate." };
+      }
     }
-    row.append(name,estimate,node('td',m.low+'–'+m.high));table.append(row);count++;
+    const odds = legs.map(({p}) => p > 0 ? 1 + p / 100 : 1 + 100 / Math.abs(p));
+    const total = mode === "parlay" ? stake : stake * odds.length;
+    const returned = mode === "parlay" ? stake * odds.reduce((a,b)=>a*b,1) : stake * odds.reduce((a,b)=>a+b,0);
+    if (!Number.isFinite(total) || !Number.isFinite(returned) || stake < 0 || odds.some(n => !Number.isFinite(n) || n <= 1)) {
+      return { message: "Enter a valid amount and odds." };
+    }
+    return { total, returned, profit: returned - total };
   }
-  if(count){
-    const scroll=node('div','','bg-forecast-scroll');
-    scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Player prediction table');
-    scroll.append(table);box.append(scroll);
-    const method=node('details','','bg-model-method');
-    method.append(node('summary','How the model works'),
-      node('p','The model fits a recent average, a recency-weighted average, and a damped trend using up to 18 recorded games. It favors the simple average unless another method does better on earlier games. Average miss compares each past forecast with the result, using only games played before that forecast.'),
-      node('p','The model doesn’t account for the opponent, injury updates, or projected minutes or playing time. Estimates are not odds or win probabilities. A draft milestone is not a listed sportsbook line.'));
-    box.append(method);
-  }else box.append(node('p','At least three recorded games with a usable stat are needed for an estimate.'));
-  BGLineLab.mount(el,d,rows,player);
-  if(old)old.replaceWith(box);else el.append(box);
-}
-function setTeamView(view){
-  const stats=view==='stats', calendar=view==='schedule', roster=view==='roster';
-  if(!calendar)schedule.close();
-  $('teamstats').hidden=!stats;
-  $('teamstatsopen').setAttribute('aria-expanded',String(stats));
-  scheduleButton.setAttribute('aria-expanded',String(calendar));
-  injuryPanel.hidden=!roster||!$('team').value;
-  for(const id of ['results','rosterheading','detail','status'])$(id).hidden=!roster;
-}
-function setTeamStats(open){setTeamView(open?'stats':'roster')}
-function returnToRoster(){
-  setTeamStats(false);
-  teamInjuries.render();
-  if(!players.length&&!loading)roster();
-}
-$('playersopen').onclick=returnToRoster;
-scheduleButton.onclick=()=>{
-  if(!$('team').value)return;
-  if(!schedulePanel.hidden){returnToRoster();return}
-  setTeamView('schedule');
-  teamInjuries.render();
-  schedule.start();
-};
-$('teamstatsopen').onclick=()=>{
-  if(!$('teamstats').hidden){returnToRoster();return}
-  setTeamStats(true);
-  teamInjuries.render();
-  teamStats();
-};
-let slipVersion=0;function browseSlip(){
-  slipVersion++;
-  const l=leagueControl.value, el=$('slipteams');
-  $('slipplayers').replaceChildren();$('slipmarkets').replaceChildren();
-  const teams=backup(l).sort((a,b)=>a.displayName.localeCompare(b.displayName));
-  el.replaceChildren(...teams.map(t=>BGTeamBadges.build(document,t,l,()=>{themeTeam('slip',t,l);slipRoster(l,t)},true)));
-  if(!teams.length)el.append(node('p','Team directory unavailable.'));
-}
-async function slipRoster(l,t){const v=++slipVersion,el=$('slipplayers');el.replaceChildren(node('h3',t.displayName),node('p','Loading players…'));$('slipmarkets').replaceChildren();try{const d=await get(base+l+'/teams/'+t.id+'/roster');if(v!==slipVersion)return;const list=(d.athletes||d.team?.athletes||[]).flatMap(x=>x.items||[x]).map(x=>x.athlete||x).filter(a=>a.id&&(a.displayName||a.fullName));el.replaceChildren(node('h3',t.displayName+' · Players by position'));if(!list.length){el.append(node('p','No roster supplied.'));return}const orders={football:['QB','RB','WR','TE','K','FB','OT','T','OG','G','C','OL','DE','DT','NT','DL','LB','OLB','ILB','MLB','CB','S','FS','SS','DB','P','LS'],basketball:['PG','SG','SF','PF','C','G','F','G-F','F-C'],baseball:['SP','RP','P','C','1B','2B','3B','SS','LF','CF','RF','OF','DH','IF'],softball:['P','C','1B','2B','3B','SS','LF','CF','RF','OF','DP','UT'],hockey:['C','LW','RW','F','D','G']};const order=orders[l.endsWith('/college-softball')?'softball':l.split('/')[0]]||[],pos=a=>a.position?.abbreviation||'Unknown',rank=x=>order.includes(x)?order.indexOf(x):999;const positions=[...new Set(list.map(pos))].sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b));const tabs=node('div','','slippositions'),rows=node('div','','slippositionrows');el.append(node('p','Choose a position'),tabs,rows);for(const x of positions){const group=list.filter(a=>pos(a)===x),button=node('button',x+' ('+group.length+')');button.setAttribute('aria-pressed','false');button.onclick=()=>{++slipVersion;for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab===button));$('slipmarkets').replaceChildren();rows.replaceChildren(node('h4',group[0]?.position?.displayName||x));for(const a of group.sort((a,b)=>(a.displayName||a.fullName).localeCompare(b.displayName||b.fullName))){const p={id:a.id,name:a.displayName||a.fullName,league:l,pos:pos(a),team:t.displayName};const btn=node('button',p.name+' · #'+(a.jersey||'—'));btn.onclick=()=>slipMarket(p);rows.append(btn)}};tabs.append(button)}rows.append(node('p','Select a position to view its players.'));el.scrollIntoView({behavior:'smooth'})}catch(e){if(v===slipVersion)el.replaceChildren(node('p','Roster unavailable.'))}}async function slipMarket(p){const v=++slipVersion,el=$('slipmarkets');el.replaceChildren(node('h3',p.name),node('p','Loading available statistics…'));try{const d=await get(core+p.league+'/athletes/'+p.id+'/gamelog');if(v!==slipVersion)return;el.replaceChildren(node('h3',p.name+' · Player markets'));renderForecast(d,el,p);el.scrollIntoView({behavior:'smooth'})}catch(e){if(v===slipVersion)el.append(node('p','Player data unavailable.'))}}$('copyslip').onclick=async()=>{
-  const button=$('copyslip'), out=$('copystatus');
-  if(!legs.length){out.textContent='No selections to copy.';return;}
-  if(!preparedCopy||Date.now()-preparedCopy.at>60000){
-    const checking=++copyAttempt, snapshot=legs.slice();
-    button.disabled=true;button.textContent='Checking exact picks…';out.textContent='Checking the latest available lines. Thresholds won’t change unless you choose an alternative.';
-    let timeout;
-    const deadline=new Promise(resolve=>{timeout=setTimeout(()=>resolve(snapshot.map(()=>({status:'unavailable'}))),12000);});
-    const checks=BGSlip.checkQuickPick(snapshot,(league,id)=>get(base+league+'/summary?event='+encodeURIComponent(id),{cache:'no-cache',signal:AbortSignal.timeout(8500)})).catch(()=>snapshot.map(()=>({status:'unavailable'})));
-    const results=await Promise.race([checks,deadline]);clearTimeout(timeout);
-    if(checking!==copyAttempt)return;
-    const originals=snapshot.slice(), refreshed=new Set();
-    results.forEach((r,i)=>{
-      const updated=BGSlipLineCheck.updateExactPropPrice(snapshot[i],r);
-      if(!updated)return;
-      legs[i]=snapshot[i]=updated;refreshed.add(i);
-    });
-    if(refreshed.size)calculate();
-    const rows=results.map((r,i)=>BGSlipLineCheck.quickPickRow(originals[i],r,{refreshed:refreshed.has(i)}));
-    const outcome=BGSlipLineCheck.quickPickStatus(rows.map((r,i)=>refreshed.has(i)&&r.status==='price-changed'?{status:'same'}:r));
-    const message=(refreshed.size?refreshed.size+' exact prop '+(refreshed.size===1?'price refreshed. ':'prices refreshed. '):'')+outcome.message;
-    const prep=preparedCopy={...outcome,message,at:Date.now(),value:BGSlipReview.quickPickText(snapshot)};
-    const notice=node('p',message);notice.id='quickpick-check-message';out.replaceChildren(notice);
-    const review=node('ul','','quickpick-line-review');
-    review.setAttribute('aria-label','Original vs latest listed lines');
-    const compareCell=(title,line,price)=>{
-      const cell=node('div','','quickpick-line-cell');
-      cell.append(node('span',title,'quickpick-line-caption'),node('strong',line));
-      if(price)cell.append(node('span',price,'quickpick-line-odds'));
-      return cell;
-    };
-    results.forEach((r,i)=>{
-      const pick=snapshot[i], row=rows[i];
-      const item=node('li','','quickpick-line-row');item.dataset.checkStatus=row.status;
-      const header=node('div','','quickpick-line-header');
-      header.append(node('strong',originals[i].name),node('span',row.label,'quickpick-line-state'));
-      const values=node('div','','quickpick-line-values');
-      values.append(compareCell('Original',row.original,row.originalPrice),compareCell('Latest in our feed',row.latest,row.latestPrice));
-      item.append(header,values);
-      if(row.provider||row.note)item.append(node('p',[row.provider,row.note].filter(Boolean).join(' · '),'quickpick-line-source'));
-      if(row.alternates.length){
-        const options=node('div','','quickpick-line-alternates'), prompt=node('p','Other listed lines for the same player, stat and side','quickpick-line-caption');
-        prompt.setAttribute('role','status');
-        options.append(prompt);
-        const actions=node('div','','quickpick-line-alternate-actions');
-        for(const q of row.alternates){
-          const use=node('button','Use '+BGSlipLineCheck.display(pick.lineRef,q.line));
-          use.type='button';use.className='slip-secondary-copy';
-          use.onclick=()=>{
-            if(preparedCopy!==prep||legs[i]!==pick)return;
-            const next=BGSlipLineCheck.replacePropLine(pick,q,r);
-            if(!next){prompt.textContent='These lines expired. Recheck for current options.';preparedCopy=null;button.textContent='Check & copy for QuickPick';return;}
-            if(legs.some((l,j)=>i!==j&&l.propKey===next.propKey)){prompt.textContent='That exact line is already in your slip.';return;}
-            legs[i]=next;calculate();announcePick(next.name,true);button.focus();button.click();
-          };
-          actions.append(use);
+  if (typeof module === "object" && module.exports) module.exports = { estimate, milestones, cleanDraft, draftPick, draftLine, moneylineMatchup, quickPickText };
+  else root.BGSlipReview = { estimate, milestones, cleanDraft, draftPick, draftLine, moneylineMatchup, quickPickText };
+})(typeof window === "undefined" ? globalThis : window);
+;
+(function(root,factory){
+  const api=factory(typeof module==='object'&&module.exports?require('./games-market-expander.js'):root.BGGameMarkets);
+  if(typeof module==='object'&&module.exports)module.exports=api;
+  else root.BGSlipLineCheck=api;
+})(globalThis,function(markets){
+  'use strict';
+  const LEAGUES=new Set(['football/nfl','football/college-football','basketball/nba','basketball/wnba','basketball/mens-college-basketball','basketball/womens-college-basketball','hockey/nhl','baseball/mlb','baseball/college-baseball','baseball/college-softball']);
+  const TYPES=['spread','total','moneyline'], SIDES=['away','home'];
+  const TTL=2*60000, MIN_RECHECK=8000;
+  const cleanText=(x,max)=>typeof x==='string'?x.trim().slice(0,max):'';
+  const identity=x=>/^[0-9]{1,20}$/.test(String(x??''))?String(x):'';
+  const time=x=>typeof x==='string'?Date.parse(x):NaN;
+  const numeric=x=>typeof x==='number'&&Number.isFinite(x);
+  const lineNumber=x=>typeof x==='string'&&/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(x.trim())?Number(x):NaN;
+  const keyText=x=>cleanText(x,100).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const sideTeam=(competition,side)=>competition?.competitors?.find(t=>t?.homeAway===side);
+  const teamId=t=>identity(t?.team?.id??t?.id);
+  function clean(raw){
+    if(!raw||!LEAGUES.has(raw.league))return null;
+    const event=identity(raw.event),start=time(raw.startsAt),provider=cleanText(raw.provider,60);
+    if(!event||!Number.isFinite(start)||!provider||!numeric(raw.original)||Math.abs(raw.original)>1000000)return null;
+    const common={league:raw.league,event,startsAt:new Date(start).toISOString(),provider,original:raw.original};
+    if(raw.kind==='prop'){
+      const player=cleanText(raw.player,90),market=cleanText(raw.market,100);
+      if(!player||!market||!['Over','Under'].includes(raw.side))return null;
+      return {...common,kind:'prop',player,market,side:raw.side};
+    }
+    const competition=identity(raw.competition),away=identity(raw.away),home=identity(raw.home),providerId=cleanText(raw.providerId,60);
+    if(!competition||!away||!home||away===home||!providerId||!TYPES.includes(raw.kind)||!SIDES.includes(raw.side))return null;
+    if(raw.kind==='moneyline'&&(!Number.isInteger(raw.original)||Math.abs(raw.original)<100))return null;
+    return {...common,kind:raw.kind,competition,away,home,providerId,side:raw.side};
+  }
+  function value(kind,market){
+    if(kind==='moneyline')return market?.price;
+    return lineNumber(kind==='total'?market?.line?.replace(/^[OU]\s+/i,''):market?.line);
+  }
+  function capture({event,competition,league,board,market}={}){
+    if(!market)return null;
+    const row=board?.rows?.findIndex(r=>r.markets?.includes(market));
+    const side=SIDES[row],kind=TYPES[board?.rows?.[row]?.markets?.indexOf(market)];
+    return clean({event:event?.id,competition:competition?.id,league,startsAt:event?.date,
+      away:teamId(sideTeam(competition,'away')),home:teamId(sideTeam(competition,'home')),
+      provider:board?.provider,providerId:board?.providerId,side,kind,original:value(kind,market)});
+  }
+  function captureProp({game,player,quote}={}){
+    return clean({kind:'prop',league:game?.league,event:game?.id,startsAt:game?.startsAt,
+      provider:quote?.book,player,market:quote?.market,side:quote?.side,original:quote?.line});
+  }
+  const sourceId=o=>String(o?.provider?.id||o?.provider?.name||o?.provider?.displayName||'').trim();
+  const stateOf=(h,c)=>c?.status?.type?.state||h?.status?.type?.state;
+  const startPassed=(ref,now)=>time(ref.startsAt)<=now;
+  function evaluate(ref,payload,now=Date.now()){
+    if(!ref||ref.kind==='prop')return {status:'unsupported'};
+    const header=payload?.header;
+    if(identity(header?.id)!==ref.event)return {status:startPassed(ref,now)?'started':'unavailable'};
+    const contest=header?.competitions?.find?.(c=>identity(c?.id)===ref.competition);
+    if(!contest||teamId(sideTeam(contest,'away'))!==ref.away||teamId(sideTeam(contest,'home'))!==ref.home)
+      return {status:startPassed(ref,now)?'started':'unavailable'};
+    const status=contest.status?.type||header.status?.type;
+    if(/cancel|postpon|suspend/i.test(status?.name||status?.description||''))return {status:'unavailable'};
+    const state=stateOf(header,contest), nowStart=time(contest.date||contest.startDate);
+    if(state==='in'||state==='post')return {status:'started'};
+    if(!Number.isFinite(nowStart)||nowStart!==time(ref.startsAt))return {status:'unavailable'};
+    if(startPassed(ref,now))return {status:'started'};
+    if(state!=='pre'||!Array.isArray(payload.pickcenter))return {status:'unavailable'};
+    const matching=payload.pickcenter.filter(o=>sourceId(o)===ref.providerId);
+    if(!matching.length)return {status:'unavailable'};
+    const selections=markets.marketBoard({...contest,odds:[]},ref.league,matching);
+    if(selections.providerId!==ref.providerId)return {status:'unavailable'};
+    const target=selections.rows[SIDES.indexOf(ref.side)]?.markets[TYPES.indexOf(ref.kind)];
+    const latest=value(ref.kind,target);
+    if(!numeric(latest))return {status:'unavailable'};
+    return {status:latest===ref.original?'same':'changed',latest};
+  }
+  function display(ref,x){
+    if(ref.kind==='total'||ref.kind==='prop')return (ref.kind==='prop'?ref.side:ref.side==='home'?'Under':'Over')+' '+x;
+    if(ref.kind==='spread'&&x===0)return 'Pick’em';
+    return x>0?'+'+x:String(x);
+  }
+  // Props can have many legitimate alternate thresholds. Only verify the specific saved line,
+  // never designate a different available threshold as the latest line.
+  const propContest=({league,event,startsAt})=>JSON.stringify([league,event,time(startsAt)]);
+  const propGroup=({provider,player,market,side})=>JSON.stringify([keyText(provider),keyText(player),keyText(market),side]);
+  const seenProps=new Map(),listeners=new Set();
+  function rememberProps(game,offers,{at=Date.now(),stale=false}={}){
+    if(!Array.isArray(offers)||!Number.isFinite(at))return;
+    const groups=new Map();let id='';
+    for(const quote of offers){
+      const ref=captureProp({game,player:quote?.player,quote});
+      if(!ref)continue;
+      id=propContest(ref);
+      const key=propGroup(ref),maxAge=Number.isFinite(quote.until)?Math.max(0,Math.min(5*60000,quote.until-at)):TTL;
+      if(!groups.has(key))groups.set(key,new Map());
+      groups.get(key).set(ref.original,at+maxAge);
+    }
+    if(!groups.size)return;
+    if(!seenProps.has(id))seenProps.set(id,new Map());
+    const store=seenProps.get(id);
+    for(const [key,lines] of groups){
+      const prev=store.get(key);
+      // Repeated requests cannot make an older/historical observation fresher.
+      if(!prev||at>prev.at||at===prev.at&&prev.stale&&!stale)store.set(key,{at,stale,lines});
+    }
+    if(store.size>2500)store.delete(store.keys().next().value);
+    if(seenProps.size>20)seenProps.delete(seenProps.keys().next().value);
+    for(const notify of listeners)notify();
+  }
+  function evaluateProp(ref,now=Date.now()){
+    if(startPassed(ref,now))return {status:'started'};
+    const row=seenProps.get(propContest(ref))?.get(propGroup(ref));
+    const until=row?.lines.get(ref.original);
+    if(until===undefined||row.at>now||row.at<now-30*TTL)return {status:'unavailable'};
+    return {status:row.stale||until<=now?'stale':'same',latest:ref.original};
+  }
+  function verifyPropQuote(ref,rows,storedPrice,now=Date.now()){
+    if(!ref||ref.kind!=='prop')return {status:'unsupported'};
+    if(startPassed(ref,now))return {status:'started'};
+    if(!Array.isArray(rows))return {status:'unavailable'};
+    const sameMarket=rows.filter(row=>row&&propGroup({
+      provider:row.book,player:row.player,market:row.market,side:row.side
+    })===propGroup(ref)&&numeric(row.line)&&Math.abs(row.line)<=1000000&&Number.isInteger(row.price)&&Math.abs(row.price)>=100);
+    const exact=sameMarket.filter(row=>row.line===ref.original);
+    const uniquePrices=new Set(exact.map(row=>row.price));
+    const alternates=[];
+    for(const row of sameMarket.filter(row=>row.line!==ref.original)
+      .sort((a,b)=>Math.abs(a.line-ref.original)-Math.abs(b.line-ref.original)||a.line-b.line)){
+      if(!alternates.some(a=>a.line===row.line)&&new Set(sameMarket.filter(x=>x.line===row.line).map(x=>x.price)).size===1)
+        alternates.push({line:row.line,price:row.price});
+      if(alternates.length===3)break;
+    }
+    const status=!exact.length?(sameMarket.length?'line-not-listed':'unavailable'):
+      exact.some(row=>row.price===storedPrice)?'same':'price-changed';
+    return {status,alternates,price:uniquePrices.size===1?exact[0].price:null};
+  }
+  function updateExactPropPrice(pick,result,now=Date.now()){
+    const ref=clean(pick?.lineRef);
+    if(!ref||ref.kind!=='prop'||result?.status!=='price-changed'||!Number.isInteger(result.price)||
+      Math.abs(result.price)<100||!Number.isFinite(result.validUntil)||result.validUntil<=now||startPassed(ref,now))return null;
+    return {...pick,p:result.price,dk:null};
+  }
+  function replacePropLine(pick,quote,result,now=Date.now()){
+    const ref=clean(pick?.lineRef);
+    if(!ref||ref.kind!=='prop'||!Number.isFinite(result?.validUntil)||result.validUntil<=now||startPassed(ref,now)||
+      !result.alternates?.some(q=>q.line===quote?.line&&q.price===quote?.price))return null;
+    const lineRef=clean({...ref,original:quote.line});
+    if(!lineRef||quote.line===ref.original)return null;
+    const propKey='listed-prop/'+ref.event+'/'+JSON.stringify([keyText(ref.player),ref.market.toLowerCase(),quote.line,ref.side,ref.provider]);
+    return {...pick,name:ref.player+' · '+ref.side+' '+quote.line+' '+ref.market,
+      propKey,p:quote.price,lineRef,dk:null};
+  }
+  function quickPickRow(pick,result,{refreshed=false,now=Date.now()}={}){
+    const ref=clean(pick?.lineRef),r=result||{};
+    const priceText=p=>Number.isInteger(p)&&Math.abs(p)>=100&&Math.abs(p)<=1000000?(p>0?'+'+p:String(p)):'';
+    const original=ref?display(ref,ref.original):cleanText(pick?.name,300)||'Saved pick';
+    const originalPrice=ref?.kind==='prop'?priceText(pick.p):'';
+    const provider=ref?.provider||'';
+    const out={original,originalPrice,latest:'Not verified',latestPrice:'',provider,
+      status:'unverified',label:'Couldn’t verify',note:'',alternates:[]};
+    if(r.status==='started'||(ref&&startPassed(ref,now))){
+      return {...out,latest:'Pregame line closed',note:'Game started.'};
+    }
+    if(!ref||pick.draft){
+      return {...out,note:pick.draft?'This is a research draft, not a listed quote.':'This saved pick has no verifiable source.'};
+    }
+    if(ref.kind==='prop'){
+      if(!Number.isFinite(r.validUntil)||r.validUntil<=now)return out;
+      if(Array.isArray(r.alternates))out.alternates=r.alternates;
+      if(r.status==='line-not-listed')return {...out,latest:'Exact line not listed',note:'Other thresholds are separate choices.'};
+      if(!['same','price-changed'].includes(r.status))return out;
+      const latestPrice=priceText(r.price);
+      if(r.status==='price-changed'&&!latestPrice)return {...out,latest:original,note:'The feed did not show one consistent set of odds.'};
+      if(r.status==='price-changed'){
+        return {...out,latest:original,latestPrice,status:'price-changed',label:'Odds changed',
+          note:refreshed?'Odds refreshed. Threshold unchanged.':'Same threshold, different odds.'};
+      }
+      return {...out,latest:original,latestPrice,status:'same',label:'Matched in our feed',
+        note:latestPrice?'':'The exact threshold is listed, but the feed showed multiple odds.'};
+    }
+    if((r.status==='same'||r.status==='changed')&&numeric(r.latest)){
+      const moved=r.status==='changed'&&r.latest!==ref.original;
+      return {...out,latest:display(ref,r.latest),status:moved?'changed':'same',label:moved?'Line moved':'Matched in our feed'};
+    }
+    if(r.status==='stale'&&numeric(r.latest))return {...out,latest:'Last seen '+display(ref,r.latest),note:'The current line is unverified.'};
+    return out;
+  }
+  function quickPickStatus(results){
+    const all=results.length>0&&results.every(r=>r.status==='same');
+    if(all)return {clear:true,message:'Picks matched in our feed. QuickPick and your sportsbook may differ.'};
+    const moved=results.filter(r=>r.status==='changed').length;
+    const prices=results.filter(r=>r.status==='price-changed').length;
+    const unverified=results.length-moved-prices-results.filter(r=>r.status==='same').length;
+    const details=[moved?moved+(moved===1?' line moved':' lines moved'):'',
+      prices?prices+(prices===1?' pick has different odds':' picks have different odds'):'',
+      unverified?unverified+(unverified===1?' pick couldn’t be verified':' picks couldn’t be verified'):''].filter(Boolean);
+    return {clear:false,message:(details.length?details.join(' · ')+'. ':'')+'No thresholds were substituted.'};
+  }
+  const matchKey=ref=>ref.league+'/'+ref.event;
+  function mount({doc,getSummary,onSummary}){
+    const entries=new Map(),received=new Map(),pending=new Map();let active=false;
+    function element(tag,text,cls){const e=doc.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;}
+    function snapshot(ref,now=Date.now()){
+      if(ref.kind==='prop')return evaluateProp(ref,now);
+      if(startPassed(ref,now))return {status:'started'};
+      const cached=received.get(matchKey(ref));
+      if(cached?.payload){
+        const result=evaluate(ref,cached.payload,now);
+        return cached.failed||cached.at+TTL<=now
+          ? result.latest===undefined?{status:'unavailable'}:{status:'stale',latest:result.latest}
+          : result;
+      }
+      if(cached?.failed)return {status:'unavailable'};
+      return {status:active?'checking':'not-checked'};
+    }
+    function paint(el,ref,s){
+      el.replaceChildren();el.dataset.lineStatus=s.status;
+      if(!ref){el.append(element('span','Latest line unsupported for this saved pick.'));return;}
+      const original=display(ref,ref.original), latest=s.latest===undefined?'':display(ref,s.latest);
+      el.append(element('span','Saved '+original,'slip-line-saved'));
+      if(s.status==='changed'){
+        el.append(element('strong','Line changed','slip-line-alert'),element('span','Latest listed '+latest));
+      }else if(s.status==='same')el.append(element('span','Latest listed '+latest+' · Same line'));
+      else if(s.status==='stale')el.append(element('span','Last seen '+latest+' · Not current'));
+      else if(s.status==='started')el.append(element('span','Game started · Pregame line closed'));
+      else if(s.status==='checking')el.append(element('span','Checking latest listed line…'));
+      else if(s.status==='not-checked')el.append(element('span','Open Bet Slip to check current lines.'));
+      else el.append(element('span',ref.kind==='prop'?'Latest exact line unavailable · check the matchup’s prop board':'Latest line unavailable from this sportsbook'));
+      el.append(element('span',ref.provider+(ref.kind==='prop'?'':' via ESPN'),'slip-line-source'));
+      if(s.status==='changed')el.setAttribute('aria-live','polite');
+    }
+    function repaint(){
+      const counts={changed:0,stale:0,unavailable:0,started:0,checking:0,same:0};
+      for(const [el,ref] of entries){
+        if(el.isConnected===false){entries.delete(el);continue;}
+        const current=snapshot(ref);
+        paint(el,ref,current);
+        if(Object.hasOwn(counts,current.status))counts[current.status]++;
+      }
+      onSummary?.(counts);
+      return counts;
+    }
+    listeners.add(repaint);
+    function note(pick){
+      const ref=clean(pick?.lineRef);
+      const el=element('div',null,'slip-line-note');
+      paint(el,ref,ref?snapshot(ref):{status:'unsupported'});
+      if(ref)entries.set(el,ref);
+      return el;
+    }
+    async function request(ref,force){
+      const key=matchKey(ref),now=Date.now(),prior=received.get(key);
+      if(pending.has(key))return pending.get(key);
+      if(prior&&now-prior.at<(force?MIN_RECHECK:TTL))return;
+      const promise=(async()=>{
+        try{
+          const payload=await Promise.resolve().then(()=>getSummary(ref.league,ref.event));
+          if(identity(payload?.header?.id)!==ref.event)throw Error('Wrong event');
+          received.set(key,{payload,at:Date.now(),failed:false});
+        }catch{
+          received.set(key,{payload:prior?.payload,at:Date.now(),failed:true});
+        }finally{
+          pending.delete(key);
+          if(received.size>120)received.delete(received.keys().next().value);
         }
-        options.append(actions);item.append(options);
-      }
-      review.append(item);
-    });
-    out.append(review);
-    button.disabled=false;button.textContent=outcome.clear?'Copy checked picks':'Copy picks as shown';
-    return;
+      })();
+      pending.set(key,promise);
+      return promise;
+    }
+    async function refresh({force=false}={}){
+      const before=repaint();
+      if(!active||doc.hidden||typeof getSummary!=='function')return before;
+      const games=[...new Map([...entries.values()].filter(ref=>ref?.kind!=='prop'&&!startPassed(ref,Date.now())).map(ref=>[matchKey(ref),ref])).values()];
+      let next=0;
+      await Promise.all(Array.from({length:Math.min(games.length,4)},async()=>{
+        while(active&&!doc.hidden&&next<games.length)await request(games[next++],force);
+      }));
+      return repaint();
+    }
+    function setActive(value){active=!!value;if(active)refresh();}
+    return {note,refresh,setActive};
   }
-  const {value,message}=preparedCopy, attempt=++copyAttempt;
-  try{await navigator.clipboard.writeText(value);if(attempt!==copyAttempt)return;const notice=$('quickpick-check-message');if(notice)notice.textContent=pickCount()+' copied. '+message;}
-  catch{if(attempt!==copyAttempt)return;const a=document.createElement('textarea');a.readOnly=true;a.setAttribute('aria-label','Selections to copy into QuickPickBot');a.value=value;out.prepend(node('p','Copy the selections below.'),a);a.focus();a.select();}
-  $('quickpick-fallback').hidden=false;
-};BGMatchups.connect({base,core,get,backup,gameCard:buildGameCard,forecast:renderForecast,draftKings:BGSlip.forMatchup});$('match-team').addEventListener('change',()=>themeDirectoryTeam('slip',$('match-team').value,leagueControl.value));$('slip-roster-fallback').ontoggle=()=>{if($('slip-roster-fallback').open)browseSlip()};BetterGamblersResearch.openWith(p=>{show('research');$('detail').hidden=false;details(p)});const entryView=()=>location.hash==='#how-to-use'?'how-to-use':location.hash==='#trending-slips'?'trending-slips':null;
-const initialView=entryView();show(initialView||'odds');
-if(initialView)requestAnimationFrame(()=>{if(active===initialView)$(initialView).scrollIntoView({block:'start'});});
-window.addEventListener('hashchange',()=>{const target=entryView();if(target&&active!==target){show(target);$(target).scrollIntoView({block:'start'});}});
-function warmOddsIfVisible(){if(!document.hidden)BGSlip.warmLeague(leagueControl.value)}
-if(document.readyState==='complete')warmOddsIfVisible();else window.addEventListener('load',warmOddsIfVisible,{once:true});
-leagueControl.addEventListener('change',warmOddsIfVisible);document.addEventListener('visibilitychange',warmOddsIfVisible);
-let refreshing=false;async function refreshVisible(){if(document.hidden||refreshing)return;refreshing=true;try{if(active==='odds')await odds();else if(active==='slip')await Promise.allSettled([BGMatchups.refreshLines(),slipLineCheck.refresh({force:false})]);else if(active==='research'&&selectedPlayer&&selectedVersion===dv&&!$('detail').hidden){const p=selectedPlayer,v=dv,el=$('detail').querySelector('.projectiontop');if(el){try{const d=await get(core+p.league+'/athletes/'+p.id+'/gamelog');if(v===dv)renderForecast(d,el)}catch(e){}}}else if(active==='research'&&$('team').value&&!$('teamstats').hidden)await teamStats()}finally{refreshing=false}}setInterval(refreshVisible,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshVisible()});async function nextGame(p,el,v){const box=node('div','','analysis');box.append(node('h3','Next scheduled matchup'));el.append(box);try{const id=p.teamId;if(!id)throw Error('Team unavailable');const d=await get(base+p.league+'/teams/'+encodeURIComponent(id)+'/schedule');if(v!==dv)return;const e=(d.events||[]).filter(e=>new Date(e.date)>new Date()).sort((a,b)=>new Date(a.date)-new Date(b.date))[0];box.append(node('p',e?e.name+' · '+new Date(e.date).toLocaleString():'No upcoming game supplied.'))}catch(e){if(v===dv)box.append(node('p','Next game unavailable.'))}if(v===dv)box.append(node('p','Player projections use recent performances and assume the player participates. Opponent adjustments are not included.'))}
-$('shareslip').onclick=async()=>{if(!legs.length){$('copystatus').textContent='No selections to share.';return}const url=new URL(location.href);url.hash='slip='+encodeURIComponent(JSON.stringify(legs.map(l=>({name:l.name,p:l.p,draft:l.draft||null,matchup:l.matchup||null,propKey:l.propKey||null,lineRef:BGSlipLineCheck.clean(l.lineRef)}))));try{if(navigator.share)await navigator.share({title:'Better Gamblers selections',url:url.href});else{await navigator.clipboard.writeText(url.href);$('copystatus').textContent='Slip link copied.'}}catch(e){if(e?.name==='AbortError')return;const a=document.createElement('textarea');a.readOnly=true;a.setAttribute('aria-label','Research slip link');a.value=url.href;$('copystatus').replaceChildren(node('p','Copy the slip link below.'),a);a.focus();a.select()}};function restoreSharedSlip(){if(!location.hash.startsWith('#slip='))return;try{const data=JSON.parse(decodeURIComponent(location.hash.slice(6)));if(!Array.isArray(data)||data.length>100)return;const imported=[];for(const l of data){if(typeof l.name!=='string'||l.name.length>300||!((Number.isFinite(l.p)&&Math.abs(l.p)>=100)||(l.p===null&&BGSlipReview.cleanDraft(l.draft))))continue;imported.push({name:l.name,p:l.p,event:null,lineRef:BGSlipLineCheck.clean(l.lineRef),draft:BGSlipReview.cleanDraft(l.draft),matchup:typeof l.matchup==='string'?l.matchup.slice(0,160):null,propKey:typeof l.propKey==='string'?l.propKey:null})}for(const l of imported){if(!legs.some(x=>x.name===l.name&&x.p===l.p))legs.push(l)}show('slip');calculate()}catch(e){}};calculate();restoreSharedSlip();</script><script src="site-odds.js?v=7" defer></script><script src="dashboard.js?v=2" defer></script><script src="slip-demo.js?v=4" defer></script><script src="move-saved.js?v=5" defer></script></body></html>
+  return {capture,clean,evaluate,display,captureProp,rememberProps,evaluateProp,verifyPropQuote,updateExactPropPrice,replacePropLine,quickPickRow,quickPickStatus,mount};
+});
+;
+(function(root){
+  "use strict";
+  const watchKey="better-gamblers-player-watchlist-v1",slipKey="bg-slip-v1",noticeKey="bg-move-result";
+  const groups=[{key:watchKey,field:"players",max:40,clean:player,identity:x=>x.league+"/"+x.id},
+                {key:slipKey,field:"picks",max:100,clean:pick,identity:x=>JSON.stringify([x.name,x.p])}];
+  const kind="better-gamblers-saved-items",maxBytes=180000;
+  const allowed=new Set(["football/nfl","football/college-football","basketball/nba","basketball/wnba",
+    "basketball/mens-college-basketball","basketball/womens-college-basketball","hockey/nhl",
+    "baseball/mlb","baseball/college-baseball","baseball/college-softball"]);
+  const str=(x,n)=>typeof x==="string"?x.trim().slice(0,n):"";
+  const id=x=>typeof x==="string"||typeof x==="number"?(/^\d{1,16}$/.test(String(x))?String(x):""):"";
+  function player(v){
+    if(!v||!id(v.id)||!allowed.has(v.league)||!str(v.name,120))return null;
+    return {id:id(v.id),league:v.league,name:str(v.name,120),team:str(v.team,120),teamId:id(v.teamId),
+      pos:str(v.pos,24),jersey:str(v.jersey,12)};
+  }
+  function pick(v){
+    if(!v||!str(v.name,300))return null;
+    const helpers=root.BGSlipReview||(typeof module==="object"&&module.exports?require("./slip-review.js"):null);
+    const draft=v.p===null?helpers?.cleanDraft(v.draft):null;
+    if(!draft&&(!Number.isFinite(v.p)||Math.abs(v.p)<100||Math.abs(v.p)>10000000))return null;
+    const lineRef=root.BGSlipLineCheck?.clean(v.lineRef);
+    return draft?{name:str(v.name,300),p:null,draft,matchup:str(v.matchup,160)||null,propKey:str(v.propKey,300)||null}:
+      {name:str(v.name,300),p:v.p,propKey:str(v.propKey,300)||null,...(lineRef?{lineRef}:{}),...(str(v.matchup,160)?{matchup:str(v.matchup,160)}:{})};
+  }
+  function list(raw){
+    try{const a=JSON.parse(raw||"[]");return Array.isArray(a)?a:[];}catch{return [];}
+  }
+  function snapshot(storage){
+    const data={kind,version:1};
+    for(const g of groups)data[g.field]=list(storage.getItem(g.key)).slice(0,g.max).map(g.clean).filter(Boolean);
+    return data;
+  }
+  function parse(raw){
+    if(typeof raw!=="string"||new TextEncoder().encode(raw).byteLength>maxBytes)throw Error("Choose a Better Gamblers backup file under 180 KB.");
+    let data;
+    try{data=JSON.parse(raw);}catch{throw Error("This isn’t a readable Better Gamblers backup file.");}
+    if(!data||data.kind!==kind||data.version!==1||groups.some(g=>!Array.isArray(data[g.field])||data[g.field].length>g.max))
+      throw Error("This isn’t a supported Better Gamblers backup file.");
+    return data;
+  }
+  function importSaved(raw,storage){
+    const data=parse(raw), writes=[];
+    const result={players:0,picks:0,duplicates:0,skipped:0};
+    for(const g of groups){
+      const previous=storage.getItem(g.key), current=list(previous);
+      const known=new Set(current.map(g.clean).filter(Boolean).map(g.identity));
+      for(const raw of data[g.field]){
+        const entry=g.clean(raw);
+        if(!entry){result.skipped++;continue;}
+        const identifier=g.identity(entry);
+        if(known.has(identifier)){result.duplicates++;continue;}
+        if(current.length>=g.max){result.skipped++;continue;}
+        current.push(entry);known.add(identifier);result[g.field]++;
+      }
+      if(result[g.field])writes.push({key:g.key,previous,next:JSON.stringify(current)});
+    }
+    const applied=[];
+    try{for(const w of writes){storage.setItem(w.key,w.next);applied.push(w);}}
+    catch{
+      for(const w of applied.reverse())try{
+        if(w.previous===null)storage.removeItem(w.key);else storage.setItem(w.key,w.previous);
+      }catch{}
+      throw Error("Your browser couldn’t save the import. Try again in a regular tab with browser storage enabled.");
+    }
+    return result;
+  }
+  if(typeof module==="object"&&module.exports){module.exports={snapshot,importSaved,watchKey,slipKey};return;}
+  const $=id=>root.document.getElementById(id);
+  const panel=$("move-saved"), message=$("move-saved-status"), archive=$("move-saved-file");
+  if(!panel||!message||!archive)return;
+  const old=root.location.origin==="https://dustincgbt.github.io";
+  $("move-saved-old-help").hidden=!old;
+  panel.open=root.location.hash==="#move-saved";
+  root.addEventListener("hashchange",()=>{if(root.location.hash==="#move-saved")panel.open=true;});
+  try{
+    const prior=root.sessionStorage.getItem(noticeKey);
+    if(prior){message.textContent=prior;panel.open=true;root.sessionStorage.removeItem(noticeKey);}
+  }catch{}
+  $("move-saved-download").onclick=()=>{
+    try{
+      const data=snapshot(root.localStorage);
+      if(!data.players.length&&!data.picks.length){message.textContent="There are no saved players or picks in this browser at this address.";return;}
+      const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
+      const a=root.document.createElement("a");
+      a.href=url;a.download="better-gamblers-saved-items.json";root.document.body.append(a);a.click();a.remove();
+      root.setTimeout(()=>URL.revokeObjectURL(url),15000);
+      message.textContent="Backup downloaded. Open the new site and choose the file under Import saved items.";
+    }catch{message.textContent="Couldn’t download a backup from this browser.";}
+  };
+  archive.onchange=async()=>{
+    const file=archive.files?.[0];if(!file)return;
+    archive.disabled=true;
+    try{
+      if(file.size>maxBytes)throw Error("Choose a Better Gamblers backup file under 180 KB.");
+      const report=importSaved(await file.text(),root.localStorage);
+      const count=(n,one,many)=>n+" "+(n===1?one:many);
+      let text="Added "+count(report.players,"watchlist player","watchlist players")+" and "+count(report.picks,"research pick","research picks")+".";
+      if(report.duplicates)text+=" "+count(report.duplicates,"duplicate","duplicates")+" skipped.";
+      if(report.skipped)text+=" "+count(report.skipped,"item was","items were")+" invalid or over the saved-list limits.";
+      if(report.players||report.picks){
+        try{root.sessionStorage.setItem(noticeKey,text);}catch{}
+        root.location.reload();
+        return;
+      }
+      message.textContent=text;
+    }catch(e){message.textContent=e.message||"Couldn’t import this file.";}
+    archive.value="";archive.disabled=false;
+  };
+})(globalThis);
+</script>
+</body></html>
